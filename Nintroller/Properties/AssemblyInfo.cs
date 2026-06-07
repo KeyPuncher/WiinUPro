@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 using System.Runtime.InteropServices;
 
 // General Information about an assembly is controlled through the following 
@@ -28,5 +28,5 @@ using System.Runtime.InteropServices;
 //      Patch Number
 //      Revision <- Updated by pre-build script using git commit count.
 //
-[assembly: AssemblyVersion("2.8.0.772")]
-[assembly: AssemblyFileVersion("2.8.0.772")]
+[assembly: AssemblyVersion("2.8.0.773")]
+[assembly: AssemblyFileVersion("2.8.0.773")]

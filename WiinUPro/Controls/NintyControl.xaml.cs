@@ -370,6 +370,9 @@ namespace WiinUPro
 
                 case ControllerType.Wiimote:
                 case ControllerType.PartiallyInserted:
+                case ControllerType.MotionPlus:
+                case ControllerType.MotionPlusNunchuk:
+                case ControllerType.MotionPlusCC:
                 case ControllerType.Nunchuk:
                 case ControllerType.NunchukB:
                 case ControllerType.ClassicController:

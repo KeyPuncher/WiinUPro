@@ -41,6 +41,11 @@ namespace Shared
                 DeviceType = ControllerType.ProController;
                 ConfigureProController((ProController)state);
             }
+            else if (state is WiimotePlus)
+            {
+                DeviceType = ControllerType.MotionPlus;
+                ConfigureWiimotePlus((WiimotePlus)state);
+            }
             else if (state is Wiimote)
             {
                 DeviceType = ControllerType.Wiimote;
@@ -112,6 +117,12 @@ namespace Shared
                     ConfigureWiimote(takio.wiimote);
                     break;
 
+                case ControllerType.MotionPlus:
+                    var mpState = new WiimotePlus();
+                    mpState.SetCalibration(Calibrations.CalibrationPreset.Default);
+                    ConfigureWiimotePlus(mpState);
+                    break;
+
                 default:
                     // Invalid
                     return;
@@ -172,6 +183,15 @@ namespace Shared
             guitar.joystick.rawX = (short)guitar.joystick.centerX;
             guitar.joystick.rawY = (short)guitar.joystick.centerY;
             State = guitar;
+        }
+
+        public void ConfigureWiimotePlus(WiimotePlus mpState)
+        {
+            ConfigureWiimote(mpState.wiimote);
+            mpState.gyroscope.rawX = mpState.gyroscope.centerX;
+            mpState.gyroscope.rawY = mpState.gyroscope.centerY;
+            mpState.gyroscope.rawZ = mpState.gyroscope.centerZ;
+            State = mpState;
         }
 
         public void ConfigureGameCubeAdapter(GameCubeAdapter gState)
@@ -921,6 +941,16 @@ namespace Shared
                 buf[5] += (byte)(!g.Blue ? 0x20 : 0x00);
                 buf[5] += (byte)(!g.Red ? 0x40 : 0x00);
                 buf[5] += (byte)(!g.Orange ? 0x80 : 0x00);
+            }
+            else if (DeviceType == ControllerType.MotionPlus)
+            {
+                var mp = (WiimotePlus)State;
+                buf[0] = (byte)(mp.gyroscope.rawY & 0xFF);
+                buf[1] = (byte)(mp.gyroscope.rawZ & 0xFF);
+                buf[2] = (byte)(mp.gyroscope.rawX & 0xFF);
+                buf[3] = (byte)(((mp.gyroscope.rawY >> 6) & 0xFC) | (mp.gyroscope.slowY ? 0x02 : 0x00) | (mp.gyroscope.slowX ? 0x01 : 0x00));
+                buf[4] = (byte)(((mp.gyroscope.rawZ >> 6) & 0xFC) | (mp.gyroscope.slowZ ? 0x02 : 0x00) | (mp.gyroscope.extensionConnected ? 0x01 : 0x00));
+                buf[5] = (byte)((mp.gyroscope.rawX >> 6) & 0xFC);
             }
             else if (DeviceType == ControllerType.TaikoDrum)
             {

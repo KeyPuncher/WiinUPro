@@ -131,6 +131,46 @@
                 }
             };
 
+            public WiimotePlus MotionPlusRaw = new WiimotePlus()
+            {
+                wiimote = new Wiimote()
+                {
+                    accelerometer = new Accelerometer()
+                    {
+                        centerX = 127,
+                        minX    = 95,
+                        maxX    = 159,
+                        deadX   = 0,
+
+                        centerY = 127,
+                        minY    = 95,
+                        maxY    = 159,
+                        deadY   = 0,
+
+                        centerZ = 127,
+                        minZ    = 95,
+                        maxZ    = 159,
+                        deadZ   = 0
+                    },
+
+                    irSensor = new IR()
+                    {
+                        deadArea = new SquareBoundry()
+                        {
+                            center_x = 512,
+                            center_y = 768 / 2,
+                            width = 0,
+                            height = 0
+                        },
+                        leftBounds = 0,
+                        rightBounds = 1023,
+                        topBounds = 0,
+                        bottomBounds = 767
+                    }
+                },
+                gyroscope = new Gyroscope() { centerX = 8192, centerY = 8192, centerZ = 8192 }
+            };
+
             /// <summary>
             /// Raw calibration for the Wii Nunchuk
             /// </summary>
@@ -375,6 +415,29 @@
                     topBounds = 3,
                     bottomBounds = 764
                 }
+            };
+
+            public WiimotePlus MotionPlusMinimal = new WiimotePlus()
+            {
+                wiimote = new Wiimote()
+                {
+                    accelerometer = new Accelerometer()
+                    {
+                        centerX = 127,
+                        minX = 79,
+                        maxX = 175,
+                        deadX = 4,
+                        centerY = 127,
+                        minY = 79,
+                        maxY = 175,
+                        deadY = 4,
+                        centerZ = 127,
+                        minZ = 79,
+                        maxZ = 175,
+                        deadZ = 4
+                    }
+                },
+                gyroscope = new Gyroscope() { centerX = 8192, centerY = 8192, centerZ = 8192 }
             };
 
             /// <summary>
@@ -636,6 +699,46 @@
                     topBounds = 42,
                     bottomBounds = 767 - 42
                 }
+            };
+
+            public WiimotePlus MotionPlusDefault = new WiimotePlus()
+            {
+                wiimote = new Wiimote()
+                {
+                    accelerometer = new Accelerometer()
+                    {
+                        rawX    = 127,
+                        centerX = 127,
+                        minX    = 79 + 32,
+                        maxX    = 175 - 32,
+                        deadX   = 4,
+                        rawY    = 127,
+                        centerY = 127,
+                        minY    = 79 + 32,
+                        maxY    = 175 - 32,
+                        deadY   = 4,
+                        rawZ    = 127,
+                        centerZ = 127,
+                        minZ    = 79 + 32,
+                        maxZ    = 175 - 32,
+                        deadZ   = 4
+                    },
+                    irSensor = new IR()
+                    {
+                        deadArea = new SquareBoundry()
+                        {
+                            center_x = 512,
+                            center_y = 768 / 2,
+                            width = 128,
+                            height = 96
+                        },
+                        leftBounds = 60,
+                        rightBounds = 1023 - 60,
+                        topBounds = 42,
+                        bottomBounds = 767 - 42
+                    }
+                },
+                gyroscope = new Gyroscope() { centerX = 8192, centerY = 8192, centerZ = 8192 }
             };
 
             /// <summary>
@@ -1072,6 +1175,29 @@
                     max = 180
                 }
             };
+
+            public WiimotePlus MotionPlusModest = new WiimotePlus()
+            {
+                wiimote = new Wiimote()
+                {
+                    accelerometer = new Accelerometer()
+                    {
+                        centerX = 127,
+                        minX = 83 + 32,
+                        maxX = 171 - 32,
+                        deadX = 8,
+                        centerY = 127,
+                        minY = 83 + 32,
+                        maxY = 171 - 32,
+                        deadY = 8,
+                        centerZ = 127,
+                        minZ = 83 + 32,
+                        maxZ = 171 - 32,
+                        deadZ = 8
+                    }
+                },
+                gyroscope = new Gyroscope() { centerX = 8192, centerY = 8192, centerZ = 8192 }
+            };
         }
 
         /// <summary>
@@ -1147,6 +1273,46 @@
                     topBounds = 120,
                     bottomBounds = 767 - 120
                 }
+            };
+
+            public WiimotePlus MotionPlusExtra = new WiimotePlus()
+            {
+                wiimote = new Wiimote()
+                {
+                    accelerometer = new Accelerometer()
+                    {
+                        centerX = 127,
+                        minX    = 91 + 32,
+                        maxX    = 163 - 32,
+                        deadX   = 12,
+
+                        centerY = 127,
+                        minY    = 91 + 32,
+                        maxY    = 163 - 32,
+                        deadY   = 12,
+
+                        centerZ = 127,
+                        minZ    = 91 + 32,
+                        maxZ    = 163 - 32,
+                        deadZ   = 12
+                    },
+
+                    irSensor = new IR()
+                    {
+                        deadArea = new SquareBoundry()
+                        {
+                            center_x = 512,
+                            center_y = 768 / 2,
+                            width = 224,
+                            height = 168
+                        },
+                        leftBounds = 220,
+                        rightBounds = 1023 - 220,
+                        topBounds = 120,
+                        bottomBounds = 767 - 120
+                    }
+                },
+                gyroscope = new Gyroscope() { centerX = 8192, centerY = 8192, centerZ = 8192 }
             };
 
             /// <summary>
@@ -1352,6 +1518,8 @@
 
         public Guitar GuitarCalibration;
 
+        public WiimotePlus MotionPlusCalibration;
+
         /// <summary>
         /// Default constructor setting all calibrations to their defaults.
         /// </summary>
@@ -1359,6 +1527,7 @@
         {
             ProCalibration        = Calibrations.Defaults.ProControllerDefault;
             WiimoteCalibration    = Calibrations.Defaults.WiimoteDefault;
+            MotionPlusCalibration = Calibrations.Defaults.MotionPlusDefault;
             NunchukCalibration    = Calibrations.Defaults.NunchukDefault;
             ClassicCalibration    = Calibrations.Defaults.ClassicControllerDefault;
             ClassicProCalibration = Calibrations.Defaults.ClassicControllerProDefault;
@@ -1398,6 +1567,10 @@
                 {
                     WiimoteCalibration.SetCalibration(calStr);
                 }
+                else if (calStr.StartsWith("mp"))
+                {
+                    MotionPlusCalibration.SetCalibration(calStr);
+                }
                 else if (calStr.StartsWith("nun"))
                 {
                     NunchukCalibration.SetCalibration(calStr);
@@ -1436,6 +1609,7 @@
                 case Calibrations.CalibrationPreset.Default:
                     ProCalibration        = Calibrations.Defaults.ProControllerDefault;
                     WiimoteCalibration    = Calibrations.Defaults.WiimoteDefault;
+                    MotionPlusCalibration = Calibrations.Defaults.MotionPlusDefault;
                     NunchukCalibration    = Calibrations.Defaults.NunchukDefault;
                     ClassicCalibration    = Calibrations.Defaults.ClassicControllerDefault;
                     ClassicProCalibration = Calibrations.Defaults.ClassicControllerProDefault;
@@ -1452,6 +1626,7 @@
                 case Calibrations.CalibrationPreset.Modest:
                     ProCalibration        = Calibrations.Moderate.ProControllerModest;
                     WiimoteCalibration    = Calibrations.Moderate.WiimoteModest;
+                    MotionPlusCalibration = Calibrations.Moderate.MotionPlusModest;
                     NunchukCalibration    = Calibrations.Moderate.NunchukModest;
                     ClassicCalibration    = Calibrations.Moderate.ClassicControllerModest;
                     ClassicProCalibration = Calibrations.Moderate.ClassicControllerProModest;
@@ -1468,6 +1643,7 @@
                 case Calibrations.CalibrationPreset.Extra:
                     ProCalibration        = Calibrations.Extras.ProControllerExtra;
                     WiimoteCalibration    = Calibrations.Extras.WiimoteExtra;
+                    MotionPlusCalibration = Calibrations.Extras.MotionPlusExtra;
                     NunchukCalibration    = Calibrations.Extras.NunchukExtra;
                     ClassicCalibration    = Calibrations.Extras.ClassicControllerExtra;
                     ClassicProCalibration = Calibrations.Extras.ClassicControllerProExtra;
@@ -1484,6 +1660,7 @@
                 case Calibrations.CalibrationPreset.Minimum:
                     ProCalibration        = Calibrations.Minimum.ProControllerMinimal;
                     WiimoteCalibration    = Calibrations.Minimum.WiimoteMinimal;
+                    MotionPlusCalibration = Calibrations.Minimum.MotionPlusMinimal;
                     NunchukCalibration    = Calibrations.Minimum.NunchukMinimal;
                     ClassicCalibration    = Calibrations.Minimum.ClassicControllerMinimal;
                     ClassicProCalibration = Calibrations.Minimum.ClassicControllerProMinimal;
@@ -1500,6 +1677,7 @@
                 case Calibrations.CalibrationPreset.None:
                     ProCalibration        = Calibrations.None.ProControllerRaw;
                     WiimoteCalibration    = Calibrations.None.WiimoteRaw;
+                    MotionPlusCalibration = Calibrations.None.MotionPlusRaw;
                     NunchukCalibration    = Calibrations.None.NunchukRaw;
                     ClassicCalibration    = Calibrations.None.ClassicControllerRaw;
                     ClassicProCalibration = Calibrations.None.ClassicControllerProRaw;
@@ -1524,6 +1702,7 @@
             string text = "";
 
             text += WiimoteCalibration.GetCalibrationString();
+            text += MotionPlusCalibration.GetCalibrationString();
             text += NunchukCalibration.GetCalibrationString();
             text += ClassicCalibration.GetCalibrationString();
             text += ClassicProCalibration.GetCalibrationString();

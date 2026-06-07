@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
 
@@ -47,5 +47,5 @@ using System.Windows;
 //      Revision <- Updated by pre-build script using git commit count.
 //
 // When updating, the last number should be 190 + the number of commits in GitHub + 1 for this commit + # of unpushed local commits.
-[assembly: AssemblyVersion("0.9.9.772")]
-[assembly: AssemblyFileVersion("0.9.9.772")]
+[assembly: AssemblyVersion("0.9.9.773")]
+[assembly: AssemblyFileVersion("0.9.9.773")]

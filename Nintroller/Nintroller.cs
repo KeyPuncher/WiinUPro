@@ -877,6 +877,13 @@ namespace NintrollerLib
 
                                 switch(newType)
                                 {
+                                    case ControllerType.InactiveMotionPlus:
+                                    case ControllerType.InactiveMotionPlusB:
+                                    case ControllerType.InactiveMotionPlusNC:
+                                    case ControllerType.InactiveMotionPlusCC:
+                                        StartMotionPlus();
+                                        return;
+
                                     case ControllerType.Wiimote:
                                         _state = new Wiimote();
                                         applyReport = InputReport.BtnsAccIR;
@@ -970,7 +977,7 @@ namespace NintrollerLib
                                         break;
 
                                     case ControllerType.MotionPlus:
-                                        _state = new WiimotePlus();
+                                        _state = new WiimotePlus(report);
                                         // TODO: Calibration: apply stored motion plus calibration
                                         if (_irMode == IRCamMode.Off)
                                         {
@@ -1463,10 +1470,7 @@ namespace NintrollerLib
 
         private void StartMotionPlus()
         {
-            // TODO: Motion Plus
-            // determine if we need to pass through Nunchuck or Classic Controller
-            //WriteByte(Constants.REGISTER_MOTIONPLUS_INIT, 0x04);
-            //WriteToMemory(Constants.REGISTER_MOTIONPLUS_INIT, new byte[] { 0x04 });
+            WriteToMemory(Constants.REGISTER_MOTIONPLUS_INIT, new byte[] { 0x04 });
         }
 
         /// <summary>

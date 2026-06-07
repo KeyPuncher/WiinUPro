@@ -234,6 +234,16 @@
             public const string GYRORIGHT    = "mpGYRORIGHT";
             public const string GYROFORWARD  = "mpGYROFORWARD";
             public const string GYROBACKWARD = "mpGYROBACKWARD";
+
+            public const string RAW_X        = "mpRawX";
+            public const string RAW_Y        = "mpRawY";
+            public const string RAW_Z        = "mpRawZ";
+            public const string SPEED_X      = "mpSpeedX";
+            public const string SPEED_Y      = "mpSpeedY";
+            public const string SPEED_Z      = "mpSpeedZ";
+            public const string ANGLE_X      = "mpAngleX";
+            public const string ANGLE_Y      = "mpAngleY";
+            public const string ANGLE_Z      = "mpAngleZ";
         }
 
         public static class GCN_ADAPTER

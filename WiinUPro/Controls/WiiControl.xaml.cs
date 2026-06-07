@@ -51,8 +51,28 @@ namespace WiinUPro
                 if (viewClassicControllerPro.Visibility == Visibility.Visible) viewClassicControllerPro.Visibility = Visibility.Collapsed;
                 if (viewGuitar.Visibility == Visibility.Visible) viewGuitar.Visibility = Visibility.Collapsed;
                 if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
+                if (viewMotionPlus.Visibility == Visibility.Visible) viewMotionPlus.Visibility = Visibility.Collapsed;
 
                 UpdateWiimoteVisual((Wiimote)state);
+            }
+            else if (state is WiimotePlus)
+            {
+                if (viewNunchuk.Visibility == Visibility.Visible) viewNunchuk.Visibility = Visibility.Collapsed;
+                if (viewClassicController.Visibility == Visibility.Visible) viewClassicController.Visibility = Visibility.Collapsed;
+                if (viewClassicControllerPro.Visibility == Visibility.Visible) viewClassicControllerPro.Visibility = Visibility.Collapsed;
+                if (viewGuitar.Visibility == Visibility.Visible) viewGuitar.Visibility = Visibility.Collapsed;
+                if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
+                if (viewMotionPlus.Visibility != Visibility.Visible) viewMotionPlus.Visibility = Visibility.Visible;
+
+                var mp = (WiimotePlus)state;
+                UpdateWiimoteVisual(mp.wiimote);
+
+                txtGyroX.Text = string.Format("Pitch: {0:0.00}", mp.gyroscope.XSpeed);
+                txtGyroY.Text = string.Format("Yaw:   {0:0.00}", mp.gyroscope.YSpeed);
+                txtGyroZ.Text = string.Format("Roll:  {0:0.00}", mp.gyroscope.ZSpeed);
+                txtGyroAngleX.Text = string.Format("Pitch Ang: {0:0.00}°", mp.gyroscope.Pitch);
+                txtGyroAngleY.Text = string.Format("Yaw Ang:   {0:0.00}°", mp.gyroscope.Yaw);
+                txtGyroAngleZ.Text = string.Format("Roll Ang:  {0:0.00}°", mp.gyroscope.Roll);
             }
             else if (state is Nunchuk)
             {
@@ -349,6 +369,28 @@ namespace WiinUPro
                 case INPUT_NAMES.TAIKO_DRUM.CENTER_RIGHT: takR.ToolTip = tooltip; break;
                 case INPUT_NAMES.TAIKO_DRUM.RIM_LEFT: takRimL.ToolTip = tooltip; break;
                 case INPUT_NAMES.TAIKO_DRUM.RIM_RIGHT: takRimR.ToolTip = tooltip; break;
+
+                case INPUT_NAMES.MOTION_PLUS.RAW_X: txtGyroX.ToolTip = tooltip; break;
+                case INPUT_NAMES.MOTION_PLUS.RAW_Y: txtGyroY.ToolTip = tooltip; break;
+                case INPUT_NAMES.MOTION_PLUS.RAW_Z: txtGyroZ.ToolTip = tooltip; break;
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_X: txtGyroAngleX.ToolTip = tooltip; break;
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_Y: txtGyroAngleY.ToolTip = tooltip; break;
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_Z: txtGyroAngleZ.ToolTip = tooltip; break;
+                case INPUT_NAMES.MOTION_PLUS.SPEED_X: 
+                case INPUT_NAMES.MOTION_PLUS.GYROUP:
+                case INPUT_NAMES.MOTION_PLUS.GYRODOWN:
+                    UpdateTooltipLine(txtGyroX, tooltip, 0); 
+                    break;
+                case INPUT_NAMES.MOTION_PLUS.SPEED_Y:
+                case INPUT_NAMES.MOTION_PLUS.GYROLEFT:
+                case INPUT_NAMES.MOTION_PLUS.GYRORIGHT:
+                    UpdateTooltipLine(txtGyroY, tooltip, 0);
+                    break;
+                case INPUT_NAMES.MOTION_PLUS.SPEED_Z:
+                case INPUT_NAMES.MOTION_PLUS.GYROFORWARD:
+                case INPUT_NAMES.MOTION_PLUS.GYROBACKWARD:
+                    UpdateTooltipLine(txtGyroZ, tooltip, 0);
+                    break;
             }
         }
 
@@ -677,6 +719,19 @@ namespace WiinUPro
                         OnChangeCameraSensitivty?.Invoke(camSen);
                     }
                 }
+            }
+        }
+
+        protected virtual void OpenGyroMenu(object sender, MouseButtonEventArgs e)
+        {
+            var item = sender as FrameworkElement;
+
+            if (item != null)
+            {
+                _menuOwnerTag = item.Tag as string;
+                SetupAnalogMenuForGyro();
+                _analogMenuInput = _inputPrefix + (item.Tag as string);
+                _analogMenu.IsOpen = true;
             }
         }
 

@@ -175,6 +175,26 @@ namespace WiinUPro
             }
         }
 
+        protected void SetupAnalogMenuForGyro()
+        {
+            int i = 0;
+            for (; i < 4; ++i)
+            {
+                (_analogMenu.Items[i] as MenuItem).Visibility = Visibility.Collapsed;
+            }
+
+            (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
+            (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
+            (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
+            (_analogMenu.Items[i++] as Separator).Visibility = Visibility.Collapsed;
+            (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Visible;
+            (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
+            (_analogMenu.Items[i++] as Separator).Visibility = Visibility.Visible;
+            (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
+            (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
+            (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Visible;
+        }
+
         protected void UpdateTooltipLine(FrameworkElement element, string update, int line)
         {
             if (!(element.ToolTip is string))

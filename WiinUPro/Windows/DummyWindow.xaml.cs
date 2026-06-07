@@ -215,6 +215,26 @@ namespace WiinUPro.Windows
                     groupTriggers.Visibility = Visibility.Hidden;
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Visible;
+                    groupGyro.Visibility = Visibility.Hidden;
+                    gcnGrid.Visibility = Visibility.Hidden;
+                    break;
+
+                case ControllerType.MotionPlus:
+                    if (init || Device.State == null || !(Device.State is WiimotePlus))
+                    {
+                        var mpState = new WiimotePlus();
+                        mpState.SetCalibration(Calibrations.Defaults.MotionPlusDefault);
+                        Device.State = mpState;
+                    }
+                    groupCore.Visibility = Visibility.Visible;
+                    wiimoteGrid.Visibility = Visibility.Visible;
+                    groupNun.Visibility = Visibility.Hidden;
+                    groupPad.Visibility = Visibility.Hidden;
+                    groupSticks.Visibility = Visibility.Hidden;
+                    groupTriggers.Visibility = Visibility.Hidden;
+                    groupGuitar.Visibility = Visibility.Hidden;
+                    groupTaiko.Visibility = Visibility.Hidden;
+                    groupGyro.Visibility = Visibility.Visible;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
@@ -375,6 +395,19 @@ namespace WiinUPro.Windows
             {
                 Device.State = ChangeWiiAnalog("w" + analogInput, value, (Wiimote)Device.State);
             }
+            else if (Device.State is WiimotePlus)
+            {
+                if (analogInput.StartsWith("Gyr"))
+                {
+                    Device.State = ChangeGyroAnalog("mp" + analogInput, value);
+                }
+                else
+                {
+                    var mp = (WiimotePlus)Device.State;
+                    mp.wiimote = ChangeWiiAnalog("w" + analogInput, value, mp.wiimote);
+                    Device.State = mp;
+                }
+            }
             else if (Device.State is IWiimoteExtension)
             {
                 ((IWiimoteExtension)Device.State).wiimote = ChangeWiiAnalog("w" + analogInput, value, ((IWiimoteExtension)Device.State).wiimote);
@@ -382,6 +415,29 @@ namespace WiinUPro.Windows
         }
 
         #region Analog Modification
+
+        private WiimotePlus ChangeGyroAnalog(string property, float value)
+        {
+            WiimotePlus mp = (WiimotePlus)Device.State;
+
+            switch (property)
+            {
+                case "mpGyrX":
+                    mp.gyroscope.XSpeed = value * 440; // Simulated range
+                    mp.gyroscope.rawX = CalculateRaw(0, 16383, value);
+                    break;
+                case "mpGyrY":
+                    mp.gyroscope.YSpeed = value * 440;
+                    mp.gyroscope.rawY = CalculateRaw(0, 16383, value);
+                    break;
+                case "mpGyrZ":
+                    mp.gyroscope.ZSpeed = value * 440;
+                    mp.gyroscope.rawZ = CalculateRaw(0, 16383, value);
+                    break;
+            }
+
+            return mp;
+        }
 
         private short CalculateRaw(int min, int max, float value)
         {

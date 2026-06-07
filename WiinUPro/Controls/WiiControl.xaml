@@ -171,5 +171,20 @@
                 </Grid>
             </Canvas>
         </Viewbox>
+        <!-- Motion Plus -->
+        <Viewbox x:Name="viewMotionPlus" Width="200" Visibility="Collapsed">
+            <Canvas Width="200" Height="400" Background="Transparent">
+                <StackPanel Canvas.Top="50">
+                    <TextBlock Text="Gyroscope" Foreground="White" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                    <TextBlock x:Name="txtGyroX" Text="Pitch: 0" Foreground="White" FontSize="14" Tag="mpRawX" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="OpenGyroMenu"/>
+                    <TextBlock x:Name="txtGyroY" Text="Yaw: 0" Foreground="White" FontSize="14" Tag="mpRawY" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="OpenGyroMenu"/>
+                    <TextBlock x:Name="txtGyroZ" Text="Roll: 0" Foreground="White" FontSize="14" Tag="mpRawZ" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="OpenGyroMenu"/>
+                    <Separator Margin="0,5"/>
+                    <TextBlock x:Name="txtGyroAngleX" Text="Angle X: 0" Foreground="White" FontSize="14" Tag="mpAngleX" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="OpenGyroMenu"/>
+                    <TextBlock x:Name="txtGyroAngleY" Text="Angle Y: 0" Foreground="White" FontSize="14" Tag="mpAngleY" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="OpenGyroMenu"/>
+                    <TextBlock x:Name="txtGyroAngleZ" Text="Angle Z: 0" Foreground="White" FontSize="14" Tag="mpAngleZ" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="OpenGyroMenu"/>
+                </StackPanel>
+            </Canvas>
+        </Viewbox>
     </StackPanel>
 </local:BaseControl>

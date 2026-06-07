@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
 
@@ -46,5 +46,5 @@ using System.Windows;
 //      Patch Number
 //      Revision <- Updated by pre-build script using git commit count.
 //
-[assembly: AssemblyVersion("3.5.1.761")]
-[assembly: AssemblyFileVersion("3.5.1.761")]
+[assembly: AssemblyVersion("3.5.1.773")]
+[assembly: AssemblyFileVersion("3.5.1.773")]
