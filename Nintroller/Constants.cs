@@ -23,7 +23,9 @@
         public const int REGISTER_EXTENSION_TYPE = 0x04a400fa;
         public const int REGISTER_EXTENSION_TYPE_2 = 0x04a400fe;
         public const int REGISTER_EXTENSION_CALIBRATION = 0x04a40020;
-        
+
+        // Read 6 btes from here to identify the extension
+        public const int REGISTER_MOTIONPLUS_ID = 0x04a600fa;
         // Write 0x04 to this register to init motion plus
         public const int REGISTER_MOTIONPLUS_INIT = 0x04a600fe;
         // Read 2 bytes from here to identify if motion plus connected

@@ -20,6 +20,12 @@
         TurnTable            = 0x0300A4200103,
         DrawTablet           = 0xFF00A4200013,
 
+        InactiveWiimotePlus  = 0x0000A4200005,  // Wiimote+ with inactive motion plus
+        InactiveMotionPlus   = 0x0000A6200005,  // Motion Plus inactive
+        InactiveMotionPlusB  = 0x0000A6200405,  // No longer active Motion Plus
+        InactiveMotionPlusNC = 0x0000A6200505,  // No longer active Motion Plus + Nunchuk passthrough
+        InactiveMotionPlusCC = 0x0000A6200705,  // No longer active Motion Plus + Classic Controller passthrough
+
         FalseState           = 0x010000000000,  // Seen when reconnecting to a Pro Controller
         PartiallyInserted    = 0xFFFFFFFFFFFF
     };
