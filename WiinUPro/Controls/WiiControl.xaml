@@ -1,4 +1,4 @@
-﻿<local:BaseControl x:Class="WiinUPro.WiiControl"
+<local:BaseControl x:Class="WiinUPro.WiiControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
@@ -33,7 +33,18 @@
                         <Ellipse x:Name="irPoint3" Fill="{StaticResource IRSensorPoint}" Height="5" Canvas.Left="0" StrokeThickness="0" Canvas.Top="0" Width="5" Visibility="Hidden"/>
                         <Ellipse x:Name="irPoint4" Fill="{StaticResource IRSensorPoint}" Height="5" Canvas.Left="0" StrokeThickness="0" Canvas.Top="0" Width="5" Visibility="Hidden"/>
                     </Canvas>
+                    <!-- Accelerometer -->
+                    <local:ArcGauge x:Name="gaugeAccelX" LabelText="X" Mode="Needle" AccentColor="#FFCC88" Margin="205,273,210,250"/>
+                    <local:ArcGauge x:Name="gaugeAccelY" LabelText="Y" Mode="Needle" AccentColor="#88CCFF" Margin="205,368,210,200"/>
+                    <local:ArcGauge x:Name="gaugeAccelZ" LabelText="Z" Mode="Needle" AccentColor="#AAFFAA" Margin="205,465,210,150"/>
                 </Grid>
+                <!-- Gyroscope (if connected) -->
+                <StackPanel Orientation="Vertical" x:Name="viewGyroRow" Visibility="Visible" Height="446" Width="173" Canvas.Left="397" Canvas.Top="177">
+                    <TextBlock Canvas.Left="0" Canvas.Top="2" Text="Gyroscope" Foreground="White" FontSize="20" TextAlignment="Center" Opacity="0.5"/>
+                    <local:ArcGauge x:Name="gaugeGyroPitch" Margin="0,12,0,0" LabelText="Pitch" Mode="FilledArc" AccentColor="#FF8844"/>
+                    <local:ArcGauge x:Name="gaugeGyroYaw"   Margin="0,12,0,0" LabelText="Yaw"   Mode="FilledArc" AccentColor="#4488FF"/>
+                    <local:ArcGauge x:Name="gaugeGyroRoll"  Margin="0,12,0,0" LabelText="Roll"  Mode="FilledArc" AccentColor="#44CC88"/>
+                </StackPanel>
             </Canvas>
         </Viewbox>
         <!-- Nunchuck -->
@@ -169,21 +180,6 @@
                         </Ellipse.Clip>
                     </Ellipse>
                 </Grid>
-            </Canvas>
-        </Viewbox>
-        <!-- Motion Plus -->
-        <Viewbox x:Name="viewMotionPlus" Width="200" Visibility="Collapsed">
-            <Canvas Width="200" Height="400" Background="Transparent">
-                <StackPanel Canvas.Top="50">
-                    <TextBlock Text="Gyroscope" Foreground="White" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,10"/>
-                    <TextBlock x:Name="txtGyroX" Text="Pitch: 0" Foreground="White" FontSize="14" Tag="mpRawX" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="OpenGyroMenu"/>
-                    <TextBlock x:Name="txtGyroY" Text="Yaw: 0" Foreground="White" FontSize="14" Tag="mpRawY" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="OpenGyroMenu"/>
-                    <TextBlock x:Name="txtGyroZ" Text="Roll: 0" Foreground="White" FontSize="14" Tag="mpRawZ" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="OpenGyroMenu"/>
-                    <Separator Margin="0,5"/>
-                    <TextBlock x:Name="txtGyroAngleX" Text="Angle X: 0" Foreground="White" FontSize="14" Tag="mpAngleX" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="OpenGyroMenu"/>
-                    <TextBlock x:Name="txtGyroAngleY" Text="Angle Y: 0" Foreground="White" FontSize="14" Tag="mpAngleY" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="OpenGyroMenu"/>
-                    <TextBlock x:Name="txtGyroAngleZ" Text="Angle Z: 0" Foreground="White" FontSize="14" Tag="mpAngleZ" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="OpenGyroMenu"/>
-                </StackPanel>
             </Canvas>
         </Viewbox>
     </StackPanel>

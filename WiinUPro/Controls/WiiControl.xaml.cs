@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
@@ -51,7 +51,7 @@ namespace WiinUPro
                 if (viewClassicControllerPro.Visibility == Visibility.Visible) viewClassicControllerPro.Visibility = Visibility.Collapsed;
                 if (viewGuitar.Visibility == Visibility.Visible) viewGuitar.Visibility = Visibility.Collapsed;
                 if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
-                if (viewMotionPlus.Visibility == Visibility.Visible) viewMotionPlus.Visibility = Visibility.Collapsed;
+                if (viewGyroRow.Visibility == Visibility.Visible) viewGyroRow.Visibility = Visibility.Collapsed;
 
                 UpdateWiimoteVisual((Wiimote)state);
             }
@@ -62,17 +62,16 @@ namespace WiinUPro
                 if (viewClassicControllerPro.Visibility == Visibility.Visible) viewClassicControllerPro.Visibility = Visibility.Collapsed;
                 if (viewGuitar.Visibility == Visibility.Visible) viewGuitar.Visibility = Visibility.Collapsed;
                 if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
-                if (viewMotionPlus.Visibility != Visibility.Visible) viewMotionPlus.Visibility = Visibility.Visible;
+                if (viewGyroRow.Visibility != Visibility.Visible) viewGyroRow.Visibility = Visibility.Visible;
 
                 var mp = (WiimotePlus)state;
                 UpdateWiimoteVisual(mp.wiimote);
 
-                txtGyroX.Text = string.Format("Pitch: {0:0.00}", mp.gyroscope.XSpeed);
-                txtGyroY.Text = string.Format("Yaw:   {0:0.00}", mp.gyroscope.YSpeed);
-                txtGyroZ.Text = string.Format("Roll:  {0:0.00}", mp.gyroscope.ZSpeed);
-                txtGyroAngleX.Text = string.Format("Pitch Ang: {0:0.00}°", mp.gyroscope.Pitch);
-                txtGyroAngleY.Text = string.Format("Yaw Ang:   {0:0.00}°", mp.gyroscope.Yaw);
-                txtGyroAngleZ.Text = string.Format("Roll Ang:  {0:0.00}°", mp.gyroscope.Roll);
+                // Gyroscope: scale deg/s into -1..+1 against slow-mode ceiling (440 deg/s)
+                const double gyroScale = 1.0 / 440.0;
+                gaugeGyroPitch.Value = Math.Max(-1.0, Math.Min(1.0, mp.gyroscope.XSpeed * gyroScale));
+                gaugeGyroYaw.Value   = Math.Max(-1.0, Math.Min(1.0, mp.gyroscope.YSpeed * gyroScale));
+                gaugeGyroRoll.Value  = Math.Max(-1.0, Math.Min(1.0, mp.gyroscope.ZSpeed * gyroScale));
             }
             else if (state is Nunchuk)
             {
@@ -370,26 +369,26 @@ namespace WiinUPro
                 case INPUT_NAMES.TAIKO_DRUM.RIM_LEFT: takRimL.ToolTip = tooltip; break;
                 case INPUT_NAMES.TAIKO_DRUM.RIM_RIGHT: takRimR.ToolTip = tooltip; break;
 
-                case INPUT_NAMES.MOTION_PLUS.RAW_X: txtGyroX.ToolTip = tooltip; break;
-                case INPUT_NAMES.MOTION_PLUS.RAW_Y: txtGyroY.ToolTip = tooltip; break;
-                case INPUT_NAMES.MOTION_PLUS.RAW_Z: txtGyroZ.ToolTip = tooltip; break;
-                case INPUT_NAMES.MOTION_PLUS.ANGLE_X: txtGyroAngleX.ToolTip = tooltip; break;
-                case INPUT_NAMES.MOTION_PLUS.ANGLE_Y: txtGyroAngleY.ToolTip = tooltip; break;
-                case INPUT_NAMES.MOTION_PLUS.ANGLE_Z: txtGyroAngleZ.ToolTip = tooltip; break;
-                case INPUT_NAMES.MOTION_PLUS.SPEED_X: 
+                case INPUT_NAMES.MOTION_PLUS.RAW_X:
+                case INPUT_NAMES.MOTION_PLUS.SPEED_X:
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_X:
                 case INPUT_NAMES.MOTION_PLUS.GYROUP:
                 case INPUT_NAMES.MOTION_PLUS.GYRODOWN:
-                    UpdateTooltipLine(txtGyroX, tooltip, 0); 
+                    gaugeGyroPitch.ToolTip = tooltip;
                     break;
+                case INPUT_NAMES.MOTION_PLUS.RAW_Y:
                 case INPUT_NAMES.MOTION_PLUS.SPEED_Y:
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_Y:
                 case INPUT_NAMES.MOTION_PLUS.GYROLEFT:
                 case INPUT_NAMES.MOTION_PLUS.GYRORIGHT:
-                    UpdateTooltipLine(txtGyroY, tooltip, 0);
+                    gaugeGyroYaw.ToolTip = tooltip;
                     break;
+                case INPUT_NAMES.MOTION_PLUS.RAW_Z:
                 case INPUT_NAMES.MOTION_PLUS.SPEED_Z:
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_Z:
                 case INPUT_NAMES.MOTION_PLUS.GYROFORWARD:
                 case INPUT_NAMES.MOTION_PLUS.GYROBACKWARD:
-                    UpdateTooltipLine(txtGyroZ, tooltip, 0);
+                    gaugeGyroRoll.ToolTip = tooltip;
                     break;
             }
         }
@@ -621,6 +620,10 @@ namespace WiinUPro
             irPoint2.Visibility = wiimote.irSensor.point2.visible ? Visibility.Visible : Visibility.Collapsed;
             irPoint3.Visibility = wiimote.irSensor.point3.visible ? Visibility.Visible : Visibility.Collapsed;
             irPoint4.Visibility = wiimote.irSensor.point4.visible ? Visibility.Visible : Visibility.Collapsed;
+
+            gaugeAccelX.Value = wiimote.accelerometer.X;
+            gaugeAccelY.Value = wiimote.accelerometer.Y;
+            gaugeAccelZ.Value = wiimote.accelerometer.Z;
 
             if (wiimote.irSensor.point1.visible)
             {

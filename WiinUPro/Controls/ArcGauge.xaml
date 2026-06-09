@@ -1,0 +1,32 @@
+<UserControl x:Class="WiinUPro.ArcGauge"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Canvas Width="100" Height="55">
+
+        <!-- Static track arc -->
+        <Path x:Name="trackPath"
+              Data="M 10,55 A 40,40 0 0 1 90,55"
+              Stroke="#A0000000" StrokeThickness="10"
+              StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+
+        <!-- Filled arc -->
+        <Path x:Name="activePath"
+              Stroke="White" StrokeThickness="10"
+              StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+              Visibility="Collapsed"/>
+
+        <!-- Tick marker -->
+        <Line x:Name="tickLine"
+              Stroke="White" StrokeThickness="8"
+              StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+              Visibility="Collapsed"/>
+
+        <!-- Label -->
+        <TextBlock x:Name="labelBlock"
+                   Text="X"
+                   Canvas.Left="24" Canvas.Top="26"
+                   Width="50" TextAlignment="Center"
+                   FontSize="24" Foreground="#CC333333" Height="29"/>
+
+    </Canvas>
+</UserControl>
