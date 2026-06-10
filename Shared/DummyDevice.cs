@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using NintrollerLib;
@@ -8,7 +8,7 @@ namespace Shared
     public class DummyDevice : Stream
     {
         #region Properties
-        public ControllerType DeviceType { get; private set; }
+        public ControllerType DeviceType { get; set; }
 
         public INintrollerState State { get; set; }
 
@@ -56,10 +56,21 @@ namespace Shared
                 DeviceType = ControllerType.Other;
                 ConfigureGameCubeAdapter((GameCubeAdapter)state);
             }
-            else
-            {
-                State = state;
-            }
+
+            State = state;
+
+            // Signal Nintroller to detect the extension type immediately on connect
+            _nextQueue.Enqueue(InputReport.Status);
+        }
+
+        /// <summary>
+        /// Signals Nintroller to re-detect the controller type.
+        /// Call this after changing DeviceType or State mid-stream.
+        /// </summary>
+        public void TriggerStatusReport()
+        {
+            DataReportMode = InputReport.BtnsOnly;
+            _nextQueue.Enqueue(InputReport.Status);
         }
 
         public void ChangeExtension(ControllerType type)
@@ -72,13 +83,16 @@ namespace Shared
                 case ControllerType.Wiimote:
                     if (State is IWiimoteExtension)
                     {
-                        ConfigureWiimote(((IWiimoteExtension)State).wiimote);
+                        var extWm = ((IWiimoteExtension)State).wiimote;
+                        extWm = ConfigureWiimote(extWm);
+                        ((IWiimoteExtension)State).wiimote = extWm;
                     }
                     else
                     {
                         var wState = new Wiimote();
                         wState.SetCalibration(Calibrations.CalibrationPreset.Default);
-                        ConfigureWiimote(wState);
+                        wState = ConfigureWiimote(wState);
+                        State = wState;
                     }
                     break;
 
@@ -87,40 +101,47 @@ namespace Shared
                     var nState = new Nunchuk();
                     nState.SetCalibration(Calibrations.CalibrationPreset.Default);
                     ConfigureNunchuk(nState);
-                    ConfigureWiimote(nState.wiimote);
+                    nState.wiimote = GetCurrentWiimote();
+                    State = nState;
                     break;
 
                 case ControllerType.ClassicController:
                     var cState = new ClassicController();
                     cState.SetCalibration(Calibrations.CalibrationPreset.Default);
                     ConfigureClassicController(cState);
-                    ConfigureWiimote(cState.wiimote);
+                    cState.wiimote = GetCurrentWiimote();
+                    State = cState;
                     break;
 
                 case ControllerType.ClassicControllerPro:
                     var ccpState = new ClassicControllerPro();
                     ccpState.SetCalibration(Calibrations.CalibrationPreset.Default);
                     ConfigureClassicControllerPro(ccpState);
-                    ConfigureWiimote(ccpState.wiimote);
+                    ccpState.wiimote = GetCurrentWiimote();
+                    State = ccpState;
                     break;
 
                 case ControllerType.Guitar:
                     var guitar = new Guitar();
                     guitar.SetCalibration(Calibrations.CalibrationPreset.Default);
                     ConfigureGuitar(guitar);
-                    ConfigureWiimote(guitar.wiimote);
+                    guitar.wiimote = GetCurrentWiimote();
+                    State = guitar;
                     break;
 
                 case ControllerType.TaikoDrum:
                     var takio = new TaikoDrum();
-                    takio.SetCalibration(Calibrations.CalibrationPreset.Default); // for wiimote
-                    ConfigureWiimote(takio.wiimote);
+                    takio.SetCalibration(Calibrations.CalibrationPreset.Default);
+                    takio.wiimote = GetCurrentWiimote();
+                    State = takio;
                     break;
 
                 case ControllerType.MotionPlus:
                     var mpState = new WiimotePlus();
                     mpState.SetCalibration(Calibrations.CalibrationPreset.Default);
                     ConfigureWiimotePlus(mpState);
+                    mpState.wiimote = GetCurrentWiimote();
+                    State = mpState;
                     break;
 
                 default:
@@ -133,21 +154,39 @@ namespace Shared
         }
 
         #region State Configs
+
+        /// <summary>
+        /// Returns a Wiimote sourced from the current State's wiimote (preserving its
+        /// calibration), with raw values reset to center. Falls back to WiimoteRaw on
+        /// first call before any State exists.
+        /// </summary>
+        private Wiimote GetCurrentWiimote()
+        {
+            Wiimote source;
+            if (State is Wiimote wm)
+                source = wm;
+            else if (State is IWiimoteExtension ext)
+                source = ext.wiimote;
+            else
+                source = Calibrations.None.WiimoteRaw;
+
+            return ConfigureWiimote(source); // resets rawX/Y/Z to center, keeps calibration
+        }
+
         public void ConfigureProController(ProController pState)
         {
             pState.LJoy.rawX = (short)pState.LJoy.centerX;
             pState.LJoy.rawY = (short)pState.LJoy.centerY;
             pState.RJoy.rawX = (short)pState.RJoy.centerX;
             pState.RJoy.rawY = (short)pState.RJoy.centerY;
-            State = pState;
         }
 
-        public void ConfigureWiimote(Wiimote wState)
+        public Wiimote ConfigureWiimote(Wiimote wState)
         {
             wState.accelerometer.rawX = (short)wState.accelerometer.centerX;
             wState.accelerometer.rawY = (short)wState.accelerometer.centerY;
             wState.accelerometer.rawZ = (short)wState.accelerometer.centerZ;
-            State = wState;
+            return wState;
         }
 
         public void ConfigureNunchuk(Nunchuk nState)
@@ -157,7 +196,6 @@ namespace Shared
             nState.accelerometer.rawX = (short)nState.accelerometer.centerX;
             nState.accelerometer.rawY = (short)nState.accelerometer.centerY;
             nState.accelerometer.rawZ = (short)nState.accelerometer.centerZ;
-            State = nState;
         }
 
         public void ConfigureClassicController(ClassicController cState)
@@ -166,7 +204,6 @@ namespace Shared
             cState.LJoy.rawY = (short)cState.LJoy.centerY;
             cState.RJoy.rawX = (short)cState.RJoy.centerX;
             cState.RJoy.rawY = (short)cState.RJoy.centerY;
-            State = cState;
         }
 
         public void ConfigureClassicControllerPro(ClassicControllerPro ccpState)
@@ -175,23 +212,19 @@ namespace Shared
             ccpState.LJoy.rawY = (short)ccpState.LJoy.centerY;
             ccpState.RJoy.rawX = (short)ccpState.RJoy.centerX;
             ccpState.RJoy.rawY = (short)ccpState.RJoy.centerY;
-            State = ccpState;
         }
 
         public void ConfigureGuitar(Guitar guitar)
         {
             guitar.joystick.rawX = (short)guitar.joystick.centerX;
             guitar.joystick.rawY = (short)guitar.joystick.centerY;
-            State = guitar;
         }
 
         public void ConfigureWiimotePlus(WiimotePlus mpState)
         {
-            ConfigureWiimote(mpState.wiimote);
             mpState.gyroscope.rawX = mpState.gyroscope.centerX;
             mpState.gyroscope.rawY = mpState.gyroscope.centerY;
             mpState.gyroscope.rawZ = mpState.gyroscope.centerZ;
-            State = mpState;
         }
 
         public void ConfigureGameCubeAdapter(GameCubeAdapter gState)
@@ -212,7 +245,6 @@ namespace Shared
             gState.port4.joystick.rawY = gState.port4.joystick.centerY;
             gState.port4.cStick.rawX = gState.port4.cStick.centerX;
             gState.port4.cStick.rawY = gState.port4.cStick.centerY;
-            State = gState;
         }
         #endregion
 
@@ -271,7 +303,7 @@ namespace Shared
             int value = -1;
 
             // This won't block since Read is call asynchronously
-            while (_reportQueue.Count == 0 && (_nextQueue.Count != 0 && (byte)_nextQueue.Peek() < 0x30)) ;
+            while (_reportQueue.Count == 0 && _nextQueue.Count != 0 && (byte)_nextQueue.Peek() < 0x30) ;
 
             // Set Error
             buffer[4] = 0x00;

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using NintrollerLib;
@@ -22,6 +22,7 @@ namespace WiinUPro.Windows
         bool isGuitar { get { return Device.State is Guitar; } }
         bool isTaiko { get { return Device.State is TaikoDrum; } }
         bool isGCN { get { return Device.State is GameCubeAdapter; } }
+        bool isWiiPlus { get { return Device.State is WiimotePlus; } }
 
         public DummyWindow(DummyDevice device)
         {
@@ -77,11 +78,18 @@ namespace WiinUPro.Windows
                         nunAcc.rawY = nunAcc.centerY;
                         nunAcc.rawZ = nunAcc.centerZ;
 
-                        Device.State = new Nunchuk
+                        var nunWiiAcc = Calibrations.None.WiimoteRaw.accelerometer;
+                        nunWiiAcc.rawX = nunWiiAcc.centerX;
+                        nunWiiAcc.rawY = nunWiiAcc.centerY;
+                        nunWiiAcc.rawZ = nunWiiAcc.centerZ;
+
+                        var nun = new Nunchuk
                         {
                             joystick = nunJoystick,
                             accelerometer = nunAcc
                         };
+                        nun.wiimote = new Wiimote { accelerometer = nunWiiAcc };
+                        Device.State = nun;
                     }
                     groupCore.Visibility = Visibility.Visible;
                     wiimoteGrid.Visibility = Visibility.Visible;
@@ -106,13 +114,20 @@ namespace WiinUPro.Windows
                         var ccL = Calibrations.Defaults.ClassicControllerDefault.L;
                         var ccR = Calibrations.Defaults.ClassicControllerDefault.R;
 
-                        Device.State = new ClassicController
+                        var ccWiiAcc = Calibrations.None.WiimoteRaw.accelerometer;
+                        ccWiiAcc.rawX = ccWiiAcc.centerX;
+                        ccWiiAcc.rawY = ccWiiAcc.centerY;
+                        ccWiiAcc.rawZ = ccWiiAcc.centerZ;
+
+                        var cc = new ClassicController
                         {
                             LJoy = ccLJoy,
                             RJoy = ccRJoy,
                             L = ccL,
                             R = ccR
                         };
+                        cc.wiimote = new Wiimote { accelerometer = ccWiiAcc };
+                        Device.State = cc;
                     }
                     groupCore.Visibility = Visibility.Visible;
                     wiimoteGrid.Visibility = Visibility.Visible;
@@ -135,11 +150,18 @@ namespace WiinUPro.Windows
                         ccpRJoy.rawX = ccpRJoy.centerX;
                         ccpRJoy.rawY = ccpRJoy.centerY;
 
-                        Device.State = new ClassicControllerPro
+                        var ccpWiiAcc = Calibrations.None.WiimoteRaw.accelerometer;
+                        ccpWiiAcc.rawX = ccpWiiAcc.centerX;
+                        ccpWiiAcc.rawY = ccpWiiAcc.centerY;
+                        ccpWiiAcc.rawZ = ccpWiiAcc.centerZ;
+
+                        var ccp = new ClassicControllerPro
                         {
                             LJoy = ccpLJoy,
                             RJoy = ccpRJoy
                         };
+                        ccp.wiimote = new Wiimote { accelerometer = ccpWiiAcc };
+                        Device.State = ccp;
                     }
                     groupCore.Visibility = Visibility.Visible;
                     wiimoteGrid.Visibility = Visibility.Visible;
@@ -187,11 +209,18 @@ namespace WiinUPro.Windows
                         gJoy.rawY = gJoy.centerY;
                         var gWham = Calibrations.Defaults.GuitarDefault.whammyBar;
 
-                        Device.State = new Guitar
+                        var gWiiAcc = Calibrations.None.WiimoteRaw.accelerometer;
+                        gWiiAcc.rawX = gWiiAcc.centerX;
+                        gWiiAcc.rawY = gWiiAcc.centerY;
+                        gWiiAcc.rawZ = gWiiAcc.centerZ;
+
+                        var gut = new Guitar
                         {
                             joystick = gJoy,
                             whammyBar = gWham
                         };
+                        gut.wiimote = new Wiimote { accelerometer = gWiiAcc };
+                        Device.State = gut;
                     }
                     groupCore.Visibility = Visibility.Visible;
                     wiimoteGrid.Visibility = Visibility.Visible;
@@ -206,7 +235,15 @@ namespace WiinUPro.Windows
 
                 case ControllerType.TaikoDrum:
                     if (init || Device.State == null || !isTaiko)
-                        Device.State = new TaikoDrum();
+                    {
+                        var takWiiAcc = Calibrations.None.WiimoteRaw.accelerometer;
+                        takWiiAcc.rawX = takWiiAcc.centerX;
+                        takWiiAcc.rawY = takWiiAcc.centerY;
+                        takWiiAcc.rawZ = takWiiAcc.centerZ;
+                        var tak = new TaikoDrum();
+                        tak.wiimote = new Wiimote { accelerometer = takWiiAcc };
+                        Device.State = tak;
+                    }
                     groupCore.Visibility = Visibility.Visible;
                     wiimoteGrid.Visibility = Visibility.Visible;
                     groupNun.Visibility = Visibility.Hidden;
@@ -222,8 +259,16 @@ namespace WiinUPro.Windows
                 case ControllerType.MotionPlus:
                     if (init || Device.State == null || !(Device.State is WiimotePlus))
                     {
+                        // SetCalibration doesn't propagate to the wiimote auto-property;
+                        // initialize it directly using the same WiimoteRaw pattern.
+                        var mpWiiAcc = Calibrations.None.WiimoteRaw.accelerometer;
+                        mpWiiAcc.rawX = mpWiiAcc.centerX;
+                        mpWiiAcc.rawY = mpWiiAcc.centerY;
+                        mpWiiAcc.rawZ = mpWiiAcc.centerZ;
+
                         var mpState = new WiimotePlus();
-                        mpState.SetCalibration(Calibrations.Defaults.MotionPlusDefault);
+                        mpState.SetCalibration(Calibrations.Defaults.MotionPlusDefault); // sets gyroscope calibration
+                        mpState.wiimote = new Wiimote { accelerometer = mpWiiAcc };
                         Device.State = mpState;
                     }
                     groupCore.Visibility = Visibility.Visible;
@@ -280,6 +325,11 @@ namespace WiinUPro.Windows
                     gcnGrid.Visibility = Visibility.Visible;
                     break;
             }
+
+            // Keep DeviceType in sync so DummyDevice packs the right byte reports,
+            // then trigger a Status report so Nintroller re-detects the controller type.
+            Device.DeviceType = newType;
+            Device.TriggerStatusReport();
         }
         
         private void button_Click(object sender, RoutedEventArgs e)
@@ -341,9 +391,51 @@ namespace WiinUPro.Windows
             {
                 Device.State = ChangeWiiBoolean("w" + baseBtn, (Wiimote)Device.State);
             }
-            else if (Device.State is IWiimoteExtension)
+            else if (isWiiPlus)
             {
-                ((IWiimoteExtension)Device.State).wiimote = ChangeWiiBoolean("w" + baseBtn, ((IWiimoteExtension)Device.State).wiimote);
+                var mp = (WiimotePlus)Device.State;
+                mp.wiimote = ChangeWiiBoolean("w" + baseBtn, mp.wiimote);
+                Device.State = mp;
+            }
+            else if (isNunchuk)
+            {
+                var nun = (Nunchuk)Device.State;
+                var wm = nun.wiimote;
+                wm = ChangeWiiBoolean("w" + baseBtn, wm);
+                nun.wiimote = wm;
+                Device.State = nun;
+            }
+            else if (isClassic)
+            {
+                var cc = (ClassicController)Device.State;
+                var wm = cc.wiimote;
+                wm = ChangeWiiBoolean("w" + baseBtn, wm);
+                cc.wiimote = wm;
+                Device.State = cc;
+            }
+            else if (isClassicPro)
+            {
+                var ccp = (ClassicControllerPro)Device.State;
+                var wm = ccp.wiimote;
+                wm = ChangeWiiBoolean("w" + baseBtn, wm);
+                ccp.wiimote = wm;
+                Device.State = ccp;
+            }
+            else if (isGuitar)
+            {
+                var gut = (Guitar)Device.State;
+                var wm = gut.wiimote;
+                wm = ChangeWiiBoolean("w" + baseBtn, wm);
+                gut.wiimote = wm;
+                Device.State = gut;
+            }
+            else if (isTaiko)
+            {
+                var tak = (TaikoDrum)Device.State;
+                var wm = tak.wiimote;
+                wm = ChangeWiiBoolean("w" + baseBtn, wm);
+                tak.wiimote = wm;
+                Device.State = tak;
             }
         }
         
@@ -384,6 +476,10 @@ namespace WiinUPro.Windows
 
                 Device.State = ChangeGCNAnalog("gcn" + analogInput, value);
             }
+            else if (isWiiPlus)
+            {
+                Device.State = ChangeGyroAnalog("mp" + analogInput, value);
+            }
         }
 
         private void ChangeWiiAnalog(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -395,22 +491,51 @@ namespace WiinUPro.Windows
             {
                 Device.State = ChangeWiiAnalog("w" + analogInput, value, (Wiimote)Device.State);
             }
-            else if (Device.State is WiimotePlus)
+            else if (isWiiPlus)
             {
-                if (analogInput.StartsWith("Gyr"))
-                {
-                    Device.State = ChangeGyroAnalog("mp" + analogInput, value);
-                }
-                else
-                {
-                    var mp = (WiimotePlus)Device.State;
-                    mp.wiimote = ChangeWiiAnalog("w" + analogInput, value, mp.wiimote);
-                    Device.State = mp;
-                }
+                var mp = (WiimotePlus)Device.State;
+                mp.wiimote = ChangeWiiAnalog("w" + analogInput, value, mp.wiimote);
+                Device.State = mp;
             }
-            else if (Device.State is IWiimoteExtension)
+            else if (isNunchuk)
             {
-                ((IWiimoteExtension)Device.State).wiimote = ChangeWiiAnalog("w" + analogInput, value, ((IWiimoteExtension)Device.State).wiimote);
+                var nun = (Nunchuk)Device.State;
+                var wm = nun.wiimote;
+                wm = ChangeWiiAnalog("w" + analogInput, value, wm);
+                nun.wiimote = wm;
+                Device.State = nun;
+            }
+            else if (isClassic)
+            {
+                var cc = (ClassicController)Device.State;
+                var wm = cc.wiimote;
+                wm = ChangeWiiAnalog("w" + analogInput, value, wm);
+                cc.wiimote = wm;
+                Device.State = cc;
+            }
+            else if (isClassicPro)
+            {
+                var ccp = (ClassicControllerPro)Device.State;
+                var wm = ccp.wiimote;
+                wm = ChangeWiiAnalog("w" + analogInput, value, wm);
+                ccp.wiimote = wm;
+                Device.State = ccp;
+            }
+            else if (isGuitar)
+            {
+                var gut = (Guitar)Device.State;
+                var wm = gut.wiimote;
+                wm = ChangeWiiAnalog("w" + analogInput, value, wm);
+                gut.wiimote = wm;
+                Device.State = gut;
+            }
+            else if (isTaiko)
+            {
+                var tak = (TaikoDrum)Device.State;
+                var wm = tak.wiimote;
+                wm = ChangeWiiAnalog("w" + analogInput, value, wm);
+                tak.wiimote = wm;
+                Device.State = tak;
             }
         }
 

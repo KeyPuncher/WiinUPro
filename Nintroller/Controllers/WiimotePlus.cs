@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 
 namespace NintrollerLib
@@ -12,6 +11,13 @@ namespace NintrollerLib
         public Gyroscope gyroscope;
 
         private long _lastTicks;
+
+        public WiimotePlus(Wiimote wm)
+        {
+            this = new WiimotePlus();
+            _lastTicks = DateTime.UtcNow.Ticks;
+            wiimote = wm;
+        }
 
         public WiimotePlus(byte[] rawData)
         {
@@ -29,7 +35,7 @@ namespace NintrollerLib
 
         public void Update(byte[] data)
         {
-            wiimote.Update(data);
+            wiimote = new Wiimote(data, wiimote);
 
             InputReport reportType = (InputReport)data[0];
             int offset = Utils.GetExtensionOffset(reportType);
@@ -126,9 +132,6 @@ namespace NintrollerLib
                                 case 1: gyroscope.centerX = value; break;
                                 case 2: gyroscope.centerY = value; break;
                                 case 3: gyroscope.centerZ = value; break;
-                                case 4: gyroscope.deadX = value; break;
-                                case 5: gyroscope.deadY = value; break;
-                                case 6: gyroscope.deadZ = value; break;
                             }
                         }
                     }
@@ -144,9 +147,6 @@ namespace NintrollerLib
             sb.Append("|"); sb.Append(gyroscope.centerX);
             sb.Append("|"); sb.Append(gyroscope.centerY);
             sb.Append("|"); sb.Append(gyroscope.centerZ);
-            sb.Append("|"); sb.Append(gyroscope.deadX);
-            sb.Append("|"); sb.Append(gyroscope.deadY);
-            sb.Append("|"); sb.Append(gyroscope.deadZ);
 
             return sb.ToString();
         }

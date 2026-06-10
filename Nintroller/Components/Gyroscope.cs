@@ -16,7 +16,6 @@ namespace NintrollerLib
         public double Pitch, Yaw, Roll;
 
         public int centerX, centerY, centerZ;
-        public int deadX, deadY, deadZ;
 
         public bool slowX, slowY, slowZ;
         public bool extensionConnected;
@@ -96,9 +95,6 @@ namespace NintrollerLib
             centerX = calibration.centerX;
             centerY = calibration.centerY;
             centerZ = calibration.centerZ;
-            deadX = calibration.deadX;
-            deadY = calibration.deadY;
-            deadZ = calibration.deadZ;
         }
     }
 }

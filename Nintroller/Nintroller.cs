@@ -881,6 +881,7 @@ namespace NintrollerLib
                                     case ControllerType.InactiveMotionPlusB:
                                     case ControllerType.InactiveMotionPlusNC:
                                     case ControllerType.InactiveMotionPlusCC:
+                                        // TODO: Perhaps not the right thing to do, there's no error handling so could get stuck in retrying, also may not want to activate it.
                                         StartMotionPlus();
                                         return;
 
@@ -977,8 +978,18 @@ namespace NintrollerLib
                                         break;
 
                                     case ControllerType.MotionPlus:
-                                        _state = new WiimotePlus(report);
-                                        // TODO: Calibration: apply stored motion plus calibration
+                                        _state = new WiimotePlus(_calibrations.WiimoteCalibration);
+
+                                        // TODO: Calibration: read the factory set calibrtion from the device and apply it
+                                        if (_calibrations.MotionPlusCalibration.CalibrationEmpty)
+                                        {
+                                            _state.SetCalibration(Calibrations.CalibrationPreset.Default);
+                                        }
+                                        else
+                                        {
+                                            _state.SetCalibration(_calibrations.MotionPlusCalibration);
+                                        }
+
                                         if (_irMode == IRCamMode.Off)
                                         {
                                             applyReport = InputReport.BtnsAccExt;
