@@ -1,4 +1,4 @@
-﻿namespace NintrollerLib
+namespace NintrollerLib
 {
     public static class INPUT_NAMES
     {
@@ -228,23 +228,36 @@
 
         public static class MOTION_PLUS
         {
-            public const string GYROUP       = "mpGYROUP";
-            public const string GYRODOWN     = "mpGYRODOWN";
-            public const string GYROLEFT     = "mpGYROLEFT";
-            public const string GYRORIGHT    = "mpGYRORIGHT";
-            public const string GYROFORWARD  = "mpGYROFORWARD";
-            public const string GYROBACKWARD = "mpGYROBACKWARD";
+            public const string RAW_X   = "mpRawX";
+            public const string RAW_Y   = "mpRawY";
+            public const string RAW_Z   = "mpRawZ";
 
-            public const string RAW_X        = "mpRawX";
-            public const string RAW_Y        = "mpRawY";
-            public const string RAW_Z        = "mpRawZ";
-            public const string SPEED_X      = "mpSpeedX";
-            public const string SPEED_Y      = "mpSpeedY";
-            public const string SPEED_Z      = "mpSpeedZ";
-            public const string ANGLE_X      = "mpAngleX";
-            public const string ANGLE_Y      = "mpAngleY";
-            public const string ANGLE_Z      = "mpAngleZ";
+            // Whole bidirectional axes (-1 to +1)
+            public const string SPEED_X = "mpSpeedX";
+            public const string SPEED_Y = "mpSpeedY";
+            public const string SPEED_Z = "mpSpeedZ";
+
+            public const string ANGLE_X = "mpAngleX";
+            public const string ANGLE_Y = "mpAngleY";
+            public const string ANGLE_Z = "mpAngleZ";
+
+            // Split speed axes (0 to +1 each)
+            public const string SPEED_X_POS = "mpSpeedXPos"; // Pitch up
+            public const string SPEED_X_NEG = "mpSpeedXNeg"; // Pitch down
+            public const string SPEED_Y_POS = "mpSpeedYPos"; // Yaw left
+            public const string SPEED_Y_NEG = "mpSpeedYNeg"; // Yaw right
+            public const string SPEED_Z_POS = "mpSpeedZPos"; // Roll forward
+            public const string SPEED_Z_NEG = "mpSpeedZNeg"; // Roll backward
+
+            // Split angle axes (0 to +1 each)
+            public const string ANGLE_X_POS = "mpAngleXPos"; // Pitch up half
+            public const string ANGLE_X_NEG = "mpAngleXNeg"; // Pitch down half
+            public const string ANGLE_Y_POS = "mpAngleYPos"; // Yaw left half
+            public const string ANGLE_Y_NEG = "mpAngleYNeg"; // Yaw right half
+            public const string ANGLE_Z_POS = "mpAngleZPos"; // Roll forward half
+            public const string ANGLE_Z_NEG = "mpAngleZNeg"; // Roll backward half
         }
+
 
         public static class GCN_ADAPTER
         {

@@ -9,6 +9,7 @@ namespace NintrollerLib
     {
         public Wiimote wiimote { get; set; }
         public Gyroscope gyroscope;
+        public GyroCalibration gyroCalibration;
 
         private long _lastTicks;
 
@@ -23,6 +24,7 @@ namespace NintrollerLib
         {
             wiimote = new Wiimote(rawData);
             gyroscope = new Gyroscope();
+            gyroCalibration = GyroCalibration.Default;
             _lastTicks = DateTime.UtcNow.Ticks;
             
             // Set default zero points for gyro
@@ -56,35 +58,43 @@ namespace NintrollerLib
 
         public float GetValue(string input)
         {
+            double normSpeedX  = GyroCalibration.NormalizeSpeed(gyroscope.XSpeed, gyroCalibration.speedMaxX);
+            double normSpeedY  = GyroCalibration.NormalizeSpeed(gyroscope.YSpeed, gyroCalibration.speedMaxY);
+            double normSpeedZ  = GyroCalibration.NormalizeSpeed(gyroscope.ZSpeed, gyroCalibration.speedMaxZ);
+            double normAngleX  = GyroCalibration.NormalizeAngle(gyroscope.Pitch, gyroCalibration.angleCenterX, gyroCalibration.angleRangeX);
+            double normAngleY  = GyroCalibration.NormalizeAngle(gyroscope.Yaw,   gyroCalibration.angleCenterY, gyroCalibration.angleRangeY);
+            double normAngleZ  = GyroCalibration.NormalizeAngle(gyroscope.Roll,  gyroCalibration.angleCenterZ, gyroCalibration.angleRangeZ);
+
             switch (input)
             {
                 case INPUT_NAMES.MOTION_PLUS.RAW_X: return gyroscope.rawX;
                 case INPUT_NAMES.MOTION_PLUS.RAW_Y: return gyroscope.rawY;
                 case INPUT_NAMES.MOTION_PLUS.RAW_Z: return gyroscope.rawZ;
-                case INPUT_NAMES.MOTION_PLUS.SPEED_X: return (float)gyroscope.XSpeed;
-                case INPUT_NAMES.MOTION_PLUS.SPEED_Y: return (float)gyroscope.YSpeed;
-                case INPUT_NAMES.MOTION_PLUS.SPEED_Z: return (float)gyroscope.ZSpeed;
-                case INPUT_NAMES.MOTION_PLUS.ANGLE_X: return (float)NormalizeAngle(gyroscope.Pitch);
-                case INPUT_NAMES.MOTION_PLUS.ANGLE_Y: return (float)NormalizeAngle(gyroscope.Yaw);
-                case INPUT_NAMES.MOTION_PLUS.ANGLE_Z: return (float)NormalizeAngle(gyroscope.Roll);
 
-                case INPUT_NAMES.MOTION_PLUS.GYROUP:    return gyroscope.XSpeed > 0 ? (float)gyroscope.XSpeed : 0;
-                case INPUT_NAMES.MOTION_PLUS.GYRODOWN:  return gyroscope.XSpeed < 0 ? (float)-gyroscope.XSpeed : 0;
-                case INPUT_NAMES.MOTION_PLUS.GYROLEFT:  return gyroscope.YSpeed < 0 ? (float)-gyroscope.YSpeed : 0;
-                case INPUT_NAMES.MOTION_PLUS.GYRORIGHT: return gyroscope.YSpeed > 0 ? (float)gyroscope.YSpeed : 0;
-                case INPUT_NAMES.MOTION_PLUS.GYROFORWARD:  return gyroscope.ZSpeed > 0 ? (float)gyroscope.ZSpeed : 0;
-                case INPUT_NAMES.MOTION_PLUS.GYROBACKWARD: return gyroscope.ZSpeed < 0 ? (float)-gyroscope.ZSpeed : 0;
+                case INPUT_NAMES.MOTION_PLUS.SPEED_X: return (float)normSpeedX;
+                case INPUT_NAMES.MOTION_PLUS.SPEED_Y: return (float)normSpeedY;
+                case INPUT_NAMES.MOTION_PLUS.SPEED_Z: return (float)normSpeedZ;
+
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_X: return (float)normAngleX;
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_Y: return (float)normAngleY;
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_Z: return (float)normAngleZ;
+
+                case INPUT_NAMES.MOTION_PLUS.SPEED_X_POS: return normSpeedX > 0 ? (float)normSpeedX : 0f;
+                case INPUT_NAMES.MOTION_PLUS.SPEED_X_NEG: return normSpeedX < 0 ? (float)-normSpeedX : 0f;
+                case INPUT_NAMES.MOTION_PLUS.SPEED_Y_POS: return normSpeedY > 0 ? (float)normSpeedY : 0f;
+                case INPUT_NAMES.MOTION_PLUS.SPEED_Y_NEG: return normSpeedY < 0 ? (float)-normSpeedY : 0f;
+                case INPUT_NAMES.MOTION_PLUS.SPEED_Z_POS: return normSpeedZ > 0 ? (float)normSpeedZ : 0f;
+                case INPUT_NAMES.MOTION_PLUS.SPEED_Z_NEG: return normSpeedZ < 0 ? (float)-normSpeedZ : 0f;
+
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_X_POS: return normAngleX > 0 ? (float)normAngleX : 0f;
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_X_NEG: return normAngleX < 0 ? (float)-normAngleX : 0f;
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_Y_POS: return normAngleY > 0 ? (float)normAngleY : 0f;
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_Y_NEG: return normAngleY < 0 ? (float)-normAngleY : 0f;
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_Z_POS: return normAngleZ > 0 ? (float)normAngleZ : 0f;
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_Z_NEG: return normAngleZ < 0 ? (float)-normAngleZ : 0f;
             }
 
             return wiimote.GetValue(input);
-        }
-
-        private double NormalizeAngle(double angle)
-        {
-            // TODO: make max angle configurable for calibration
-            double a = angle;
-            if (a > 180) a -= 360;
-            return a / 180.0;
         }
 
         public void SetCalibration(Calibrations.CalibrationPreset preset)
@@ -163,22 +173,37 @@ namespace NintrollerLib
                 yield return input;
             }
 
+            double normSpeedX = GyroCalibration.NormalizeSpeed(gyroscope.XSpeed, gyroCalibration.speedMaxX);
+            double normSpeedY = GyroCalibration.NormalizeSpeed(gyroscope.YSpeed, gyroCalibration.speedMaxY);
+            double normSpeedZ = GyroCalibration.NormalizeSpeed(gyroscope.ZSpeed, gyroCalibration.speedMaxZ);
+            double normAngleX = GyroCalibration.NormalizeAngle(gyroscope.Pitch, gyroCalibration.angleCenterX, gyroCalibration.angleRangeX);
+            double normAngleY = GyroCalibration.NormalizeAngle(gyroscope.Yaw,   gyroCalibration.angleCenterY, gyroCalibration.angleRangeY);
+            double normAngleZ = GyroCalibration.NormalizeAngle(gyroscope.Roll,  gyroCalibration.angleCenterZ, gyroCalibration.angleRangeZ);
+
             yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.RAW_X, gyroscope.rawX);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.RAW_Y, gyroscope.rawY);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.RAW_Z, gyroscope.rawZ);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_X, (float)gyroscope.XSpeed);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_Y, (float)gyroscope.YSpeed);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_Z, (float)gyroscope.ZSpeed);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_X, (float)NormalizeAngle(gyroscope.Pitch));
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_Y, (float)NormalizeAngle(gyroscope.Yaw));
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_Z, (float)NormalizeAngle(gyroscope.Roll));
 
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.GYROUP,    gyroscope.XSpeed > 0 ? (float)gyroscope.XSpeed : 0);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.GYRODOWN,  gyroscope.XSpeed < 0 ? (float)-gyroscope.XSpeed : 0);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.GYROLEFT,  gyroscope.YSpeed < 0 ? (float)-gyroscope.YSpeed : 0);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.GYRORIGHT, gyroscope.YSpeed > 0 ? (float)gyroscope.YSpeed : 0);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.GYROFORWARD,  gyroscope.ZSpeed > 0 ? (float)gyroscope.ZSpeed : 0);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.GYROBACKWARD, gyroscope.ZSpeed < 0 ? (float)-gyroscope.ZSpeed : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_X, (float)normSpeedX);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_Y, (float)normSpeedY);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_Z, (float)normSpeedZ);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_X, (float)normAngleX);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_Y, (float)normAngleY);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_Z, (float)normAngleZ);
+
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_X_POS, normSpeedX > 0 ? (float)normSpeedX : 0f);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_X_NEG, normSpeedX < 0 ? (float)-normSpeedX : 0f);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_Y_POS, normSpeedY > 0 ? (float)normSpeedY : 0f);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_Y_NEG, normSpeedY < 0 ? (float)-normSpeedY : 0f);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_Z_POS, normSpeedZ > 0 ? (float)normSpeedZ : 0f);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_Z_NEG, normSpeedZ < 0 ? (float)-normSpeedZ : 0f);
+
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_X_POS, normAngleX > 0 ? (float)normAngleX : 0f);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_X_NEG, normAngleX < 0 ? (float)-normAngleX : 0f);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_Y_POS, normAngleY > 0 ? (float)normAngleY : 0f);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_Y_NEG, normAngleY < 0 ? (float)-normAngleY : 0f);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_Z_POS, normAngleZ > 0 ? (float)normAngleZ : 0f);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_Z_NEG, normAngleZ < 0 ? (float)-normAngleZ : 0f);
         }
 
         IEnumerator IEnumerable.GetEnumerator()

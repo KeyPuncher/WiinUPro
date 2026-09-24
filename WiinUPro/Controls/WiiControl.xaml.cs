@@ -19,11 +19,13 @@ namespace WiinUPro
         public event Delegates.JoystickDel OnJoystickCalibrated;
         public event Delegates.TriggerDel OnTriggerCalibrated;
         public event Windows.IRCalibrationWindow.IRCalibrationDel OnIRCalibrated;
+        public event Action<GyroCalibration> OnGyroCalibrated;
 
         protected string _calibrationTarget;
         protected Windows.JoyCalibrationWindow _openJoyWindow;
         protected Windows.TriggerCalibrationWindow _openTrigWindow;
         protected Windows.IRCalibrationWindow _openIRWindow;
+        protected Windows.GyroCalibrationWindow _openGyroWindow;
         protected INintrollerState _lastState;
 
         private WiiControl()
@@ -67,11 +69,14 @@ namespace WiinUPro
                 var mp = (WiimotePlus)state;
                 UpdateWiimoteVisual(mp.wiimote);
 
-                // Gyroscope: scale deg/s into -1..+1 against slow-mode ceiling (440 deg/s)
-                const double gyroScale = 1.0 / 440.0;
-                gaugeGyroPitch.Value = Math.Max(-1.0, Math.Min(1.0, mp.gyroscope.XSpeed * gyroScale));
-                gaugeGyroYaw.Value   = Math.Max(-1.0, Math.Min(1.0, mp.gyroscope.YSpeed * gyroScale));
-                gaugeGyroRoll.Value  = Math.Max(-1.0, Math.Min(1.0, mp.gyroscope.ZSpeed * gyroScale));
+                // Feed live gyro to the calibration window if it's open
+                if (_openGyroWindow != null)
+                    _openGyroWindow.Update(mp.gyroscope);
+
+                // Values are already normalized -1..+1 via GyroCalibration
+                gaugeGyroPitch.Value = mp.GetValue(NintrollerLib.INPUT_NAMES.MOTION_PLUS.SPEED_X);
+                gaugeGyroYaw.Value   = mp.GetValue(NintrollerLib.INPUT_NAMES.MOTION_PLUS.SPEED_Y);
+                gaugeGyroRoll.Value  = mp.GetValue(NintrollerLib.INPUT_NAMES.MOTION_PLUS.SPEED_Z);
             }
             else if (state is Nunchuk)
             {
@@ -376,23 +381,29 @@ namespace WiinUPro
 
                 case INPUT_NAMES.MOTION_PLUS.RAW_X:
                 case INPUT_NAMES.MOTION_PLUS.SPEED_X:
+                case INPUT_NAMES.MOTION_PLUS.SPEED_X_POS:
+                case INPUT_NAMES.MOTION_PLUS.SPEED_X_NEG:
                 case INPUT_NAMES.MOTION_PLUS.ANGLE_X:
-                case INPUT_NAMES.MOTION_PLUS.GYROUP:
-                case INPUT_NAMES.MOTION_PLUS.GYRODOWN:
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_X_POS:
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_X_NEG:
                     gaugeGyroPitch.ToolTip = tooltip;
                     break;
                 case INPUT_NAMES.MOTION_PLUS.RAW_Y:
                 case INPUT_NAMES.MOTION_PLUS.SPEED_Y:
+                case INPUT_NAMES.MOTION_PLUS.SPEED_Y_POS:
+                case INPUT_NAMES.MOTION_PLUS.SPEED_Y_NEG:
                 case INPUT_NAMES.MOTION_PLUS.ANGLE_Y:
-                case INPUT_NAMES.MOTION_PLUS.GYROLEFT:
-                case INPUT_NAMES.MOTION_PLUS.GYRORIGHT:
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_Y_POS:
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_Y_NEG:
                     gaugeGyroYaw.ToolTip = tooltip;
                     break;
                 case INPUT_NAMES.MOTION_PLUS.RAW_Z:
                 case INPUT_NAMES.MOTION_PLUS.SPEED_Z:
+                case INPUT_NAMES.MOTION_PLUS.SPEED_Z_POS:
+                case INPUT_NAMES.MOTION_PLUS.SPEED_Z_NEG:
                 case INPUT_NAMES.MOTION_PLUS.ANGLE_Z:
-                case INPUT_NAMES.MOTION_PLUS.GYROFORWARD:
-                case INPUT_NAMES.MOTION_PLUS.GYROBACKWARD:
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_Z_POS:
+                case INPUT_NAMES.MOTION_PLUS.ANGLE_Z_NEG:
                     gaugeGyroRoll.ToolTip = tooltip;
                     break;
             }
@@ -784,6 +795,10 @@ namespace WiinUPro
                     CalibrateIR();
                     break;
 
+                case App.CAL_WII_GYRO:
+                    CalibrateGyro();
+                    break;
+
                 // Joysticks
                 case App.CAL_NUN_JOYSTICK:
                     CalibrateJoystick(Calibrations.None.NunchukRaw.joystick, (_lastState as Nunchuk?)?.joystick);
@@ -928,6 +943,47 @@ namespace WiinUPro
             }
 
             _openIRWindow = null;
+        }
+
+        private void OpenGyroCalibrationMenu(object sender, MouseButtonEventArgs e)
+        {
+            CalibrateInput(App.CAL_WII_GYRO);
+        }
+
+        private void CalibrateGyro()
+        {
+            NintrollerLib.GyroCalibration currentCal = NintrollerLib.GyroCalibration.Default;
+            if (_lastState is WiimotePlus mp)
+                currentCal = mp.gyroCalibration;
+
+            Windows.GyroCalibrationWindow gyroCal = new Windows.GyroCalibrationWindow(currentCal);
+            _openGyroWindow = gyroCal;
+
+#if DEBUG
+            if (DeviceID.StartsWith("Dummy"))
+            {
+                gyroCal.Closed += (obj, args) =>
+                {
+                    if (gyroCal.Apply)
+                    {
+                        OnGyroCalibrated?.Invoke(gyroCal.Calibration);
+                    }
+
+                    _openGyroWindow = null;
+                };
+                gyroCal.Show();
+                return;
+            }
+#endif
+
+            gyroCal.ShowDialog();
+
+            if (gyroCal.Apply)
+            {
+                OnGyroCalibrated?.Invoke(gyroCal.Calibration);
+            }
+
+            _openGyroWindow = null;
         }
     }
 }

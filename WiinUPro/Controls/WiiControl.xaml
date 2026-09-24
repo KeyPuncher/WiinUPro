@@ -39,12 +39,12 @@
                     <local:ArcGauge x:Name="gaugeAccelZ" LabelText="Z" Mode="Needle" AccentColor="#AAFFAA" Margin="205,465,210,150"/>
                 </Grid>
                 <!-- Gyroscope (if connected) -->
-                <StackPanel Orientation="Vertical" x:Name="viewGyroRow" Visibility="Visible" Height="446" Width="173" Canvas.Left="397" Canvas.Top="177">
-                    <TextBlock Canvas.Left="0" Canvas.Top="2" Text="Gyroscope" Foreground="White" FontSize="20" TextAlignment="Center" Opacity="0.5"/>
-                    <local:ArcGauge x:Name="gaugeGyroPitch" Margin="0,12,0,0" LabelText="Pitch" Mode="FilledArc" AccentColor="#FF8844"/>
-                    <local:ArcGauge x:Name="gaugeGyroYaw"   Margin="0,12,0,0" LabelText="Yaw"   Mode="FilledArc" AccentColor="#4488FF"/>
-                    <local:ArcGauge x:Name="gaugeGyroRoll"  Margin="0,12,0,0" LabelText="Roll"  Mode="FilledArc" AccentColor="#44CC88"/>
-                </StackPanel>
+                <Canvas x:Name="viewGyroRow" Visibility="Visible" Height="292" Width="173" Canvas.Left="397" Canvas.Top="177" Tag="mpGyro"  MouseLeftButtonUp="OpenGyroMenu" MouseRightButtonUp="OpenGyroMenu" ToolTip="UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET">
+                    <Image Source="/WiinUPro;component/Images/Controllers/Wiimote/motionplus.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,0,0,0" Width="170" Height="151" Canvas.Top="20"/>
+                    <local:ArcGauge x:Name="gaugeGyroPitch" Canvas.Top="0" Canvas.Left="32" LabelText="Pitch" Mode="FilledArc" AccentColor="#FF8844"/>
+                    <local:ArcGauge x:Name="gaugeGyroYaw"   Canvas.Top="60" Canvas.Left="32" LabelText="Yaw"   Mode="FilledArc" AccentColor="#4488FF"/>
+                    <local:ArcGauge x:Name="gaugeGyroRoll"  Canvas.Top="120" Canvas.Left="32" LabelText="Roll"  Mode="FilledArc" AccentColor="#44CC88"/>
+                </Canvas>
             </Canvas>
         </Viewbox>
         <!-- Nunchuck -->

@@ -1,0 +1,215 @@
+<Window x:Class="WiinUPro.Windows.GyroCalibrationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:WiinUPro"
+        Title="Gyro Calibration" Height="560" Width="520"
+        ResizeMode="NoResize"
+        Background="#FF1E1E1E" Foreground="White"
+        WindowStartupLocation="CenterOwner">
+
+    <Window.Resources>
+        <Style TargetType="Label" x:Key="HeaderLabel">
+            <Setter Property="Foreground" Value="#FFAAAAAA"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Margin" Value="0,8,0,2"/>
+        </Style>
+        <Style TargetType="Label" x:Key="ValueLabel">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Width" Value="70"/>
+            <Setter Property="HorizontalContentAlignment" Value="Right"/>
+        </Style>
+        <Style TargetType="Slider">
+            <Setter Property="Foreground" Value="#FF4488FF"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#FF2D2D2D"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#FF444444"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Margin" Value="4,0"/>
+        </Style>
+        <Style TargetType="TextBlock" x:Key="SectionHeader">
+            <Setter Property="Foreground" Value="#FF88AAFF"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,12,0,4"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Live Readout -->
+        <Border Grid.Row="0" Background="#FF252525" CornerRadius="4" Padding="12,8" Margin="0,0,0,8">
+            <StackPanel>
+                <TextBlock Text="Live Gyro Readout" Style="{StaticResource SectionHeader}" Margin="0,0,0,4"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                        <TextBlock Text="PITCH" Foreground="#FFFF8844" FontSize="11" TextAlignment="Center"/>
+                        <TextBlock x:Name="lblLivePitch" Text="0.0°/s" Foreground="White" FontSize="14" TextAlignment="Center"/>
+                        <TextBlock x:Name="lblLivePitchAngle" Text="0.0°" Foreground="#FFFF8844" FontSize="11" TextAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                        <TextBlock Text="YAW" Foreground="#FF4488FF" FontSize="11" TextAlignment="Center"/>
+                        <TextBlock x:Name="lblLiveYaw" Text="0.0°/s" Foreground="White" FontSize="14" TextAlignment="Center"/>
+                        <TextBlock x:Name="lblLiveYawAngle" Text="0.0°" Foreground="#FF4488FF" FontSize="11" TextAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                        <TextBlock Text="ROLL" Foreground="#FF44CC88" FontSize="11" TextAlignment="Center"/>
+                        <TextBlock x:Name="lblLiveRoll" Text="0.0°/s" Foreground="White" FontSize="14" TextAlignment="Center"/>
+                        <TextBlock x:Name="lblLiveRollAngle" Text="0.0°" Foreground="#FF44CC88" FontSize="11" TextAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Tabs: Speed / Angle -->
+        <TabControl Grid.Row="1" Background="#FF1E1E1E" BorderBrush="#FF333333">
+
+            <!-- Speed Tab -->
+            <TabItem Header="Speed" Foreground="White" Background="#FF2D2D2D">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="8">
+                        <TextBlock Text="Set the rotation speed (deg/s) that equals full deflection (1.0) on each axis." 
+                                   Foreground="#FF888888" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+                        <!-- Pitch Speed -->
+                        <TextBlock Text="Pitch (X) Max Speed" Style="{StaticResource SectionHeader}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Slider x:Name="sliderSpeedX" Minimum="50" Maximum="2000" Value="380"
+                                    ValueChanged="SliderSpeedX_ValueChanged" TickFrequency="10"/>
+                            <Label Grid.Column="1" x:Name="lblSpeedX" Content="380 °/s" Style="{StaticResource ValueLabel}"/>
+                        </Grid>
+
+                        <!-- Yaw Speed -->
+                        <TextBlock Text="Yaw (Y) Max Speed" Style="{StaticResource SectionHeader}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Slider x:Name="sliderSpeedY" Minimum="50" Maximum="2000" Value="380"
+                                    ValueChanged="SliderSpeedY_ValueChanged" TickFrequency="10"/>
+                            <Label Grid.Column="1" x:Name="lblSpeedY" Content="380 °/s" Style="{StaticResource ValueLabel}"/>
+                        </Grid>
+
+                        <!-- Roll Speed -->
+                        <TextBlock Text="Roll (Z) Max Speed" Style="{StaticResource SectionHeader}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Slider x:Name="sliderSpeedZ" Minimum="50" Maximum="2000" Value="380"
+                                    ValueChanged="SliderSpeedZ_ValueChanged" TickFrequency="10"/>
+                            <Label Grid.Column="1" x:Name="lblSpeedZ" Content="380 °/s" Style="{StaticResource ValueLabel}"/>
+                        </Grid>
+
+                        <TextBlock Text="Tip: Move the controller at your desired 'full speed' and adjust the slider until the gauge just hits the edge." 
+                                   Foreground="#FF666666" FontSize="10" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Angle Tab -->
+            <TabItem Header="Angle" Foreground="White" Background="#FF2D2D2D">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="8">
+                        <TextBlock Text="Set the center (rest) position and the deflection range for each axis." 
+                                   Foreground="#FF888888" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+                        <Button x:Name="btnSetCenter" Content="📍 Set Center from Current Position" 
+                                Click="BtnSetCenter_Click" HorizontalAlignment="Left" Margin="0,0,0,12"/>
+
+                        <!-- Pitch Angle -->
+                        <TextBlock Text="Pitch (X) Range (±°)" Style="{StaticResource SectionHeader}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Slider x:Name="sliderAngleX" Minimum="5" Maximum="180" Value="45"
+                                    ValueChanged="SliderAngleX_ValueChanged" TickFrequency="5"/>
+                            <Label Grid.Column="1" x:Name="lblAngleX" Content="±45°" Style="{StaticResource ValueLabel}"/>
+                        </Grid>
+                        <Grid Margin="0,2,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Center: " Foreground="#FF888888" FontSize="11" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="lblCenterX" Text="0.0°" Foreground="White" FontSize="11" VerticalAlignment="Center" Margin="11.4,0,373,0" Grid.Column="1"/>
+                        </Grid>
+
+                        <!-- Yaw Angle -->
+                        <TextBlock Text="Yaw (Y) Range (±°)" Style="{StaticResource SectionHeader}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Slider x:Name="sliderAngleY" Minimum="5" Maximum="180" Value="45"
+                                    ValueChanged="SliderAngleY_ValueChanged" TickFrequency="5"/>
+                            <Label Grid.Column="1" x:Name="lblAngleY" Content="±45°" Style="{StaticResource ValueLabel}"/>
+                        </Grid>
+                        <Grid Margin="0,2,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Center: " Foreground="#FF888888" FontSize="11" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="lblCenterY" Text="0.0°" Foreground="White" FontSize="11" VerticalAlignment="Center" Margin="11.4,0,373,0" Grid.Column="1"/>
+                        </Grid>
+
+                        <!-- Roll Angle -->
+                        <TextBlock Text="Roll (Z) Range (±°)" Style="{StaticResource SectionHeader}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Slider x:Name="sliderAngleZ" Minimum="5" Maximum="180" Value="45"
+                                    ValueChanged="SliderAngleZ_ValueChanged" TickFrequency="5"/>
+                            <Label Grid.Column="1" x:Name="lblAngleZ" Content="±45°" Style="{StaticResource ValueLabel}"/>
+                        </Grid>
+                        <Grid Margin="0,2,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Center: " Foreground="#FF888888" FontSize="11" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="lblCenterZ" Text="0.0°" Foreground="White" FontSize="11" VerticalAlignment="Center" Margin="11.4,0,373,0" Grid.Column="1"/>
+                        </Grid>
+
+                        <TextBlock Text="Tip: Hold controller at rest, click 'Set Center', then set the range to match your desired tilt angle for full deflection." 
+                                   Foreground="#FF666666" FontSize="10" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <!-- Buttons -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button x:Name="btnLoad" Content="Load..." Click="BtnLoad_Click"/>
+            <Button x:Name="btnSave" Content="Save..." Click="BtnSave_Click"/>
+            <Button x:Name="btnCancel" Content="Cancel" Click="BtnCancel_Click"/>
+            <Button x:Name="btnAccept" Content="Accept" Click="BtnAccept_Click"
+                    Background="#FF1E4480" BorderBrush="#FF2255AA"/>
+        </StackPanel>
+    </Grid>
+</Window>

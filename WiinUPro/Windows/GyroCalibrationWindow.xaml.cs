@@ -1,0 +1,181 @@
+using NintrollerLib;
+using System.Windows;
+
+namespace WiinUPro.Windows
+{
+    /// <summary>
+    /// Interaction logic for GyroCalibrationWindow.xaml
+    /// </summary>
+    public partial class GyroCalibrationWindow : Window
+    {
+        public bool Apply { get; private set; }
+        public GyroCalibration Calibration => _calibration;
+        public string FileName { get; private set; }
+
+        private GyroCalibration _calibration;
+        private Gyroscope _liveGyro; // updated from outside via Update()
+
+        public GyroCalibrationWindow(GyroCalibration current, string filename = "")
+        {
+            _calibration = current;
+            FileName = filename;
+
+            InitializeComponent();
+            LoadToUI(_calibration);
+        }
+
+        /// <summary>Called by WiiControl each frame to update the live readout.</summary>
+        public void Update(Gyroscope gyro)
+        {
+            _liveGyro = gyro;
+
+            lblLivePitch.Text      = $"{gyro.XSpeed:F1} °/s";
+            lblLiveYaw.Text        = $"{gyro.YSpeed:F1} °/s";
+            lblLiveRoll.Text       = $"{gyro.ZSpeed:F1} °/s";
+            lblLivePitchAngle.Text = $"{NormDeg(gyro.Pitch):F1}°";
+            lblLiveYawAngle.Text   = $"{NormDeg(gyro.Yaw):F1}°";
+            lblLiveRollAngle.Text  = $"{NormDeg(gyro.Roll):F1}°";
+        }
+
+        private void LoadToUI(GyroCalibration cal)
+        {
+            sliderSpeedX.Value = cal.speedMaxX;
+            sliderSpeedY.Value = cal.speedMaxY;
+            sliderSpeedZ.Value = cal.speedMaxZ;
+
+            sliderAngleX.Value = cal.angleRangeX;
+            sliderAngleY.Value = cal.angleRangeY;
+            sliderAngleZ.Value = cal.angleRangeZ;
+
+            lblCenterX.Text = $"{NormDeg(cal.angleCenterX):F1}°";
+            lblCenterY.Text = $"{NormDeg(cal.angleCenterY):F1}°";
+            lblCenterZ.Text = $"{NormDeg(cal.angleCenterZ):F1}°";
+        }
+
+        private void ReadFromUI()
+        {
+            _calibration.speedMaxX = sliderSpeedX.Value;
+            _calibration.speedMaxY = sliderSpeedY.Value;
+            _calibration.speedMaxZ = sliderSpeedZ.Value;
+
+            _calibration.angleRangeX = sliderAngleX.Value;
+            _calibration.angleRangeY = sliderAngleY.Value;
+            _calibration.angleRangeZ = sliderAngleZ.Value;
+        }
+
+        /// <summary>Converts a 0-360 angle to ±180 for display.</summary>
+        private static double NormDeg(double angle)
+        {
+            if (angle > 180) return angle - 360;
+            return angle;
+        }
+
+        #region Slider events
+
+        private void SliderSpeedX_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (IsInitialized)
+                lblSpeedX.Content = $"{e.NewValue:F0} °/s";
+        }
+
+        private void SliderSpeedY_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (IsInitialized)
+                lblSpeedY.Content = $"{e.NewValue:F0} °/s";
+        }
+
+        private void SliderSpeedZ_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (IsInitialized)
+                lblSpeedZ.Content = $"{e.NewValue:F0} °/s";
+        }
+
+        private void SliderAngleX_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (IsInitialized)
+                lblAngleX.Content = $"±{e.NewValue:F0}°";
+        }
+
+        private void SliderAngleY_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (IsInitialized)
+                lblAngleY.Content = $"±{e.NewValue:F0}°";
+        }
+
+        private void SliderAngleZ_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (IsInitialized)
+                lblAngleZ.Content = $"±{e.NewValue:F0}°";
+        }
+
+        #endregion
+
+        private void BtnSetCenter_Click(object sender, RoutedEventArgs e)
+        {
+            _calibration.angleCenterX = _liveGyro.Pitch;
+            _calibration.angleCenterY = _liveGyro.Yaw;
+            _calibration.angleCenterZ = _liveGyro.Roll;
+
+            lblCenterX.Text = $"{NormDeg(_liveGyro.Pitch):F1}°";
+            lblCenterY.Text = $"{NormDeg(_liveGyro.Yaw):F1}°";
+            lblCenterZ.Text = $"{NormDeg(_liveGyro.Roll):F1}°";
+        }
+
+        private void BtnAccept_Click(object sender, RoutedEventArgs e)
+        {
+            ReadFromUI();
+            Apply = true;
+            Close();
+        }
+
+        private void BtnCancel_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
+
+        private void BtnSave_Click(object sender, RoutedEventArgs e)
+        {
+            ReadFromUI();
+
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                FileName = string.IsNullOrEmpty(FileName) ? "gyro_calibration" : FileName,
+                DefaultExt = ".gyr",
+                Filter = App.GYRO_CAL_FILTER
+            };
+
+            if (dialog.ShowDialog() == true)
+            {
+                if (App.SaveToFile(dialog.FileName, _calibration))
+                    FileName = dialog.FileName;
+            }
+        }
+
+        private void BtnLoad_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                FileName = string.IsNullOrEmpty(FileName) ? "gyro_calibration" : FileName,
+                DefaultExt = ".gyr",
+                Filter = App.GYRO_CAL_FILTER
+            };
+
+            if (dialog.ShowDialog() == true && dialog.CheckFileExists)
+            {
+                if (App.LoadFromFile(dialog.FileName, out GyroCalibration loaded))
+                {
+                    FileName = dialog.FileName;
+                    _calibration = loaded;
+                    LoadToUI(_calibration);
+                }
+                else
+                {
+                    MessageBox.Show(
+                        Shared.Globalization.TranslateFormat("Calibration_Load_Error_Msg", dialog.FileName),
+                        Shared.Globalization.Translate("Calibration_Load_Error"),
+                        MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+        }
+    }
+}

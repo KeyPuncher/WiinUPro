@@ -347,6 +347,19 @@ namespace WiinUPro
             }
         }
 
+        protected virtual void OpenGyroMenu(object sender, MouseButtonEventArgs e)
+        {
+            var item = sender as FrameworkElement;
+
+            if (item != null)
+            {
+                _menuOwnerTag = item.Tag as string;
+                SetupAnalogMenuForGyro();
+                _analogMenuInput = _inputPrefix + (item.Tag as string);
+                _analogMenu.IsOpen = true;
+            }
+        }
+
         protected virtual void OpenSelectedInput(object sender, RoutedEventArgs e)
         {
             OnInputSelected?.Invoke(_analogMenuInput + (sender as FrameworkElement)?.Tag?.ToString());
