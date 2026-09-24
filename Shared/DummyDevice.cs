@@ -24,6 +24,24 @@ namespace Shared
         public bool LED_2 { get; set; }
         public bool LED_3 { get; set; }
         public bool LED_4 { get; set; }
+
+        public bool MotionPlusExtensionConnected
+        {
+            get
+            {
+                var motionPlus = State as WiimotePlus;
+                return motionPlus != null && motionPlus.gyroscope.extensionConnected;
+            }
+            set
+            {
+                var motionPlus = State as WiimotePlus;
+                if (motionPlus == null)
+                    return;
+
+                motionPlus.gyroscope.extensionConnected = value;
+                State = motionPlus;
+            }
+        }
         #endregion
 
         protected byte[] _lastReport;
@@ -225,6 +243,56 @@ namespace Shared
             mpState.gyroscope.rawX = mpState.gyroscope.centerX;
             mpState.gyroscope.rawY = mpState.gyroscope.centerY;
             mpState.gyroscope.rawZ = mpState.gyroscope.centerZ;
+            mpState.gyroscope.extensionConnected = false;
+        }
+
+        public void SetMotionPlusSample(
+            int rawX,
+            int rawY,
+            int rawZ,
+            bool slowX,
+            bool slowY,
+            bool slowZ,
+            bool extensionConnected = false)
+        {
+            var motionPlus = State as WiimotePlus;
+            if (motionPlus == null)
+                throw new InvalidOperationException("The dummy device is not using Motion Plus.");
+
+            motionPlus.gyroscope.rawX = rawX;
+            motionPlus.gyroscope.rawY = rawY;
+            motionPlus.gyroscope.rawZ = rawZ;
+            motionPlus.gyroscope.slowX = slowX;
+            motionPlus.gyroscope.slowY = slowY;
+            motionPlus.gyroscope.slowZ = slowZ;
+            motionPlus.gyroscope.extensionConnected = extensionConnected;
+            State = motionPlus;
+        }
+
+        public void SetMotionPlusStationary()
+        {
+            var motionPlus = State as WiimotePlus;
+            if (motionPlus == null)
+                throw new InvalidOperationException("The dummy device is not using Motion Plus.");
+
+            SetMotionPlusSample(
+                motionPlus.gyroscope.centerX,
+                motionPlus.gyroscope.centerY,
+                motionPlus.gyroscope.centerZ,
+                true,
+                true,
+                true);
+        }
+
+        public void SetMotionPlusDisconnected()
+        {
+            var motionPlus = State as WiimotePlus;
+            if (motionPlus == null)
+                throw new InvalidOperationException("The dummy device is not using Motion Plus.");
+
+            State = motionPlus;
+            DataReportMode = InputReport.BtnsOnly;
+            _nextQueue.Enqueue(InputReport.BtnsOnly);
         }
 
         public void ConfigureGameCubeAdapter(GameCubeAdapter gState)
@@ -981,7 +1049,7 @@ namespace Shared
                 buf[1] = (byte)(mp.gyroscope.rawZ & 0xFF);
                 buf[2] = (byte)(mp.gyroscope.rawX & 0xFF);
                 buf[3] = (byte)(((mp.gyroscope.rawY >> 6) & 0xFC) | (mp.gyroscope.slowY ? 0x02 : 0x00) | (mp.gyroscope.slowX ? 0x01 : 0x00));
-                buf[4] = (byte)(((mp.gyroscope.rawZ >> 6) & 0xFC) | (mp.gyroscope.slowZ ? 0x02 : 0x00) | (mp.gyroscope.extensionConnected ? 0x01 : 0x00));
+                buf[4] = (byte)(((mp.gyroscope.rawZ >> 6) & 0xFC) | (mp.gyroscope.slowZ ? 0x02 : 0x00) | (!mp.gyroscope.extensionConnected ? 0x01 : 0x00));
                 buf[5] = (byte)((mp.gyroscope.rawX >> 6) & 0xFC);
             }
             else if (DeviceType == ControllerType.TaikoDrum)

@@ -22,6 +22,8 @@ namespace NintrollerLib
 
         // Complementary filter weight: higher trusts gyro more, lower trusts accelerometer more
         private const double FILTER_WEIGHT = 0.98;
+        private const double MIN_SAMPLE_INTERVAL = 0.0001;
+        private const double MAX_SAMPLE_INTERVAL = 0.25;
 
         const double UNIT_PER_DEGREE = 8192 / 595d;
         const double HIGH_SPEED_MULT = 2000 / 440d;
@@ -40,7 +42,7 @@ namespace NintrollerLib
             slowX = (input[offset + 3] & 0x01) != 0; // Pitch slow mode
             slowZ = (input[offset + 4] & 0x02) != 0; // Roll slow mode
 
-            extensionConnected = (input[offset + 4] & 0x01) != 0;
+            extensionConnected = (input[offset + 4] & 0x01) == 0;
 
             XSpeed = NormalizeSpeed(rawX, centerX, slowX);
             YSpeed = NormalizeSpeed(rawY, centerY, slowY);
@@ -61,6 +63,14 @@ namespace NintrollerLib
 
         public void UpdateOrientation(double dt, Accelerometer acc)
         {
+            if (dt < MIN_SAMPLE_INTERVAL || dt > MAX_SAMPLE_INTERVAL)
+            {
+                XSpeed = 0;
+                YSpeed = 0;
+                ZSpeed = 0;
+                return;
+            }
+
             // Integrate angular velocity into absolute angle
             Pitch += XSpeed * dt;
             Yaw   += YSpeed * dt;

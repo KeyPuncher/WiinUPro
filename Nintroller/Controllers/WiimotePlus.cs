@@ -10,6 +10,7 @@ namespace NintrollerLib
         public Wiimote wiimote { get; set; }
         public Gyroscope gyroscope;
         public GyroCalibration gyroCalibration;
+        public bool MotionPlusConnected { get; private set; }
 
         private long _lastTicks;
 
@@ -18,6 +19,7 @@ namespace NintrollerLib
             this = new WiimotePlus();
             _lastTicks = DateTime.UtcNow.Ticks;
             wiimote = wm;
+            MotionPlusConnected = false;
         }
 
         public WiimotePlus(byte[] rawData)
@@ -26,6 +28,7 @@ namespace NintrollerLib
             gyroscope = new Gyroscope();
             gyroCalibration = GyroCalibration.Default;
             _lastTicks = DateTime.UtcNow.Ticks;
+            MotionPlusConnected = false;
             
             // Set default zero points for gyro
             gyroscope.centerX = 8192;
@@ -45,6 +48,7 @@ namespace NintrollerLib
             if (offset > 0 && data.Length >= offset + 6)
             {
                 gyroscope.Parse(data, offset);
+                MotionPlusConnected = true;
                 
                 long currentTicks = DateTime.UtcNow.Ticks;
                 if (_lastTicks > 0)
@@ -54,16 +58,26 @@ namespace NintrollerLib
                 }
                 _lastTicks = currentTicks;
             }
+            else
+            {
+                MotionPlusConnected = false;
+                gyroscope.XSpeed = 0;
+                gyroscope.YSpeed = 0;
+                gyroscope.ZSpeed = 0;
+            }
         }
 
         public float GetValue(string input)
         {
-            double normSpeedX  = GyroCalibration.NormalizeSpeed(gyroscope.XSpeed, gyroCalibration.speedMaxX);
-            double normSpeedY  = GyroCalibration.NormalizeSpeed(gyroscope.YSpeed, gyroCalibration.speedMaxY);
-            double normSpeedZ  = GyroCalibration.NormalizeSpeed(gyroscope.ZSpeed, gyroCalibration.speedMaxZ);
-            double normAngleX  = GyroCalibration.NormalizeAngle(gyroscope.Pitch, gyroCalibration.angleCenterX, gyroCalibration.angleRangeX);
-            double normAngleY  = GyroCalibration.NormalizeAngle(gyroscope.Yaw,   gyroCalibration.angleCenterY, gyroCalibration.angleRangeY);
-            double normAngleZ  = GyroCalibration.NormalizeAngle(gyroscope.Roll,  gyroCalibration.angleCenterZ, gyroCalibration.angleRangeZ);
+            if (!MotionPlusConnected && IsMotionPlusInput(input))
+                return 0;
+
+            double normSpeedX = MotionPlusConnected ? GyroCalibration.NormalizeSpeed(gyroscope.XSpeed, gyroCalibration.speedMaxX) : 0;
+            double normSpeedY = MotionPlusConnected ? GyroCalibration.NormalizeSpeed(gyroscope.YSpeed, gyroCalibration.speedMaxY) : 0;
+            double normSpeedZ = MotionPlusConnected ? GyroCalibration.NormalizeSpeed(gyroscope.ZSpeed, gyroCalibration.speedMaxZ) : 0;
+            double normAngleX = MotionPlusConnected ? GyroCalibration.NormalizeAngle(gyroscope.Pitch, gyroCalibration.angleCenterX, gyroCalibration.angleRangeX) : 0;
+            double normAngleY = MotionPlusConnected ? GyroCalibration.NormalizeAngle(gyroscope.Yaw, gyroCalibration.angleCenterY, gyroCalibration.angleRangeY) : 0;
+            double normAngleZ = MotionPlusConnected ? GyroCalibration.NormalizeAngle(gyroscope.Roll, gyroCalibration.angleCenterZ, gyroCalibration.angleRangeZ) : 0;
 
             switch (input)
             {
@@ -97,6 +111,11 @@ namespace NintrollerLib
             return wiimote.GetValue(input);
         }
 
+        private bool IsMotionPlusInput(string input)
+        {
+            return input != null && input.StartsWith("mp", StringComparison.Ordinal);
+        }
+
         public void SetCalibration(Calibrations.CalibrationPreset preset)
         {
             wiimote.SetCalibration(preset);
@@ -104,6 +123,7 @@ namespace NintrollerLib
             gyroscope.centerX = 8192;
             gyroscope.centerY = 8192;
             gyroscope.centerZ = 8192;
+            MotionPlusConnected = false;
         }
 
         public void SetCalibration(INintrollerState from)
@@ -112,6 +132,7 @@ namespace NintrollerLib
             {
                 wiimote.SetCalibration(((WiimotePlus)from).wiimote);
                 gyroscope.Calibrate(((WiimotePlus)from).gyroscope);
+                MotionPlusConnected = ((WiimotePlus)from).MotionPlusConnected;
             }
             else if (from.GetType() == typeof(Wiimote))
             {

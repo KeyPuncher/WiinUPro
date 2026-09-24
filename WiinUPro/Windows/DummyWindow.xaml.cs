@@ -331,6 +331,78 @@ namespace WiinUPro.Windows
             Device.DeviceType = newType;
             Device.TriggerStatusReport();
         }
+
+        public void SetMotionPlusStationary()
+        {
+            EnsureMotionPlus();
+            Device.SetMotionPlusStationary();
+        }
+
+        public void SetMotionPlusRotation(int rawX, int rawY, int rawZ, bool fastMode)
+        {
+            EnsureMotionPlus();
+            Device.SetMotionPlusSample(rawX, rawY, rawZ, !fastMode, !fastMode, !fastMode);
+        }
+
+        public void SetMotionPlusModeTransition(int rawX, int rawY, int rawZ)
+        {
+            EnsureMotionPlus();
+            Device.SetMotionPlusSample(rawX, rawY, rawZ, true, true, true);
+            Device.SetMotionPlusSample(rawX, rawY, rawZ, false, false, false);
+        }
+
+        public void ResetMotionPlus()
+        {
+            EnsureMotionPlus();
+            var motionPlus = (WiimotePlus)Device.State;
+            motionPlus.gyroscope.Pitch = 0;
+            motionPlus.gyroscope.Yaw = 0;
+            motionPlus.gyroscope.Roll = 0;
+            motionPlus.gyroscope.extensionConnected = false;
+            Device.State = motionPlus;
+        }
+
+        public void SetMotionPlusDisconnected()
+        {
+            EnsureMotionPlus();
+            Device.SetMotionPlusDisconnected();
+        }
+
+        public static void AssertMotionPlus(bool condition, string message)
+        {
+            if (!condition)
+                throw new InvalidOperationException(message);
+        }
+
+        public static void AssertMotionPlusNear(double actual, double expected, double tolerance, string message)
+        {
+            if (Math.Abs(actual - expected) > tolerance)
+                throw new InvalidOperationException(message);
+        }
+
+        public static void AssertMotionPlusAngle(double angle, string message)
+        {
+            AssertMotionPlus(angle >= 0 && angle < 360, message);
+        }
+
+        public static void AssertMotionPlusDirection(double speed, int direction, string message)
+        {
+            AssertMotionPlus(direction == 0 || (direction > 0 && speed > 0) || (direction < 0 && speed < 0), message);
+        }
+
+        public static void AssertMotionPlusDisconnected(WiimotePlus motionPlus, string message)
+        {
+            AssertMotionPlus(!motionPlus.MotionPlusConnected, message);
+            AssertMotionPlusNear(motionPlus.GetValue(INPUT_NAMES.MOTION_PLUS.SPEED_X), 0, 0, message);
+            AssertMotionPlusNear(motionPlus.GetValue(INPUT_NAMES.MOTION_PLUS.SPEED_Y), 0, 0, message);
+            AssertMotionPlusNear(motionPlus.GetValue(INPUT_NAMES.MOTION_PLUS.SPEED_Z), 0, 0, message);
+        }
+
+        private void EnsureMotionPlus()
+        {
+            if (!isWiiPlus)
+                SwitchType(ControllerType.MotionPlus);
+        }
         
         private void button_Click(object sender, RoutedEventArgs e)
         {
