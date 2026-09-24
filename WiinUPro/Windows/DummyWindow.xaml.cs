@@ -398,6 +398,51 @@ namespace WiinUPro.Windows
             AssertMotionPlusNear(motionPlus.GetValue(INPUT_NAMES.MOTION_PLUS.SPEED_Z), 0, 0, message);
         }
 
+        public static void RunMotionPlusRegressionAssertions()
+        {
+            var slow = ParseMotionPlusSample(100, true);
+            var fast = ParseMotionPlusSample(100, false);
+
+            AssertMotionPlusDirection(slow.XSpeed, 1, "Slow Motion Plus direction was lost.");
+            AssertMotionPlusDirection(fast.XSpeed, 1, "Fast Motion Plus direction was lost.");
+            AssertMotionPlusNear(fast.XSpeed / slow.XSpeed, 2000d / 440d, 0.01, "Fast Motion Plus scale is incorrect.");
+
+            var transition = ParseMotionPlusSample(100, true);
+            var slowSpeed = transition.XSpeed;
+            transition = ParseMotionPlusSample(100, false);
+            AssertMotionPlus(transition.XSpeed > slowSpeed, "Motion Plus mode transition did not increase the fast-mode scale.");
+
+            slow.UpdateOrientation(0.01, default(Accelerometer));
+            AssertMotionPlusAngle(slow.Pitch, "Motion Plus pitch did not remain in the wrapped range.");
+
+            var unavailable = new WiimotePlus(new Wiimote());
+            AssertMotionPlusDisconnected(unavailable, "Unavailable Motion Plus state produced output.");
+        }
+
+        private static Gyroscope ParseMotionPlusSample(int delta, bool slowMode)
+        {
+            var gyroscope = new Gyroscope
+            {
+                centerX = 8192,
+                centerY = 8192,
+                centerZ = 8192
+            };
+
+            int raw = gyroscope.centerX + delta;
+            byte[] report =
+            {
+                0,
+                0,
+                (byte)raw,
+                (byte)(slowMode ? 0x01 : 0x00),
+                0,
+                (byte)((raw >> 6) & 0xFC)
+            };
+
+            gyroscope.Parse(report);
+            return gyroscope;
+        }
+
         private void EnsureMotionPlus()
         {
             if (!isWiiPlus)

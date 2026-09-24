@@ -11,6 +11,7 @@ namespace NintrollerLib
         public Gyroscope gyroscope;
         public GyroCalibration gyroCalibration;
         public bool MotionPlusConnected { get; private set; }
+        public bool PassthroughEnabled { get; private set; }
 
         private long _lastTicks;
 
@@ -20,6 +21,7 @@ namespace NintrollerLib
             _lastTicks = DateTime.UtcNow.Ticks;
             wiimote = wm;
             MotionPlusConnected = false;
+            PassthroughEnabled = false;
         }
 
         public WiimotePlus(byte[] rawData)
@@ -29,6 +31,7 @@ namespace NintrollerLib
             gyroCalibration = GyroCalibration.Default;
             _lastTicks = DateTime.UtcNow.Ticks;
             MotionPlusConnected = false;
+            PassthroughEnabled = false;
             
             // Set default zero points for gyro
             gyroscope.centerX = 8192;
@@ -47,6 +50,9 @@ namespace NintrollerLib
 
             if (offset > 0 && data.Length >= offset + 6)
             {
+                if (PassthroughEnabled && (data[offset + 5] & 0x02) == 0)
+                    return;
+
                 gyroscope.Parse(data, offset);
                 MotionPlusConnected = true;
                 
@@ -126,6 +132,11 @@ namespace NintrollerLib
             MotionPlusConnected = false;
         }
 
+        public void SetPassthroughMode(bool enabled)
+        {
+            PassthroughEnabled = enabled;
+        }
+
         public void SetCalibration(INintrollerState from)
         {
             if (from.GetType() == typeof(WiimotePlus))
@@ -133,6 +144,7 @@ namespace NintrollerLib
                 wiimote.SetCalibration(((WiimotePlus)from).wiimote);
                 gyroscope.Calibrate(((WiimotePlus)from).gyroscope);
                 MotionPlusConnected = ((WiimotePlus)from).MotionPlusConnected;
+                PassthroughEnabled = ((WiimotePlus)from).PassthroughEnabled;
             }
             else if (from.GetType() == typeof(Wiimote))
             {
@@ -193,6 +205,9 @@ namespace NintrollerLib
             {
                 yield return input;
             }
+
+            if (!MotionPlusConnected)
+                yield break;
 
             double normSpeedX = GyroCalibration.NormalizeSpeed(gyroscope.XSpeed, gyroCalibration.speedMaxX);
             double normSpeedY = GyroCalibration.NormalizeSpeed(gyroscope.YSpeed, gyroCalibration.speedMaxY);

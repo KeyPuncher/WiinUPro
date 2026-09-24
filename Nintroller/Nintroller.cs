@@ -882,7 +882,7 @@ namespace NintrollerLib
                                     case ControllerType.InactiveMotionPlusNC:
                                     case ControllerType.InactiveMotionPlusCC:
                                         // TODO: Perhaps not the right thing to do, there's no error handling so could get stuck in retrying, also may not want to activate it.
-                                        StartMotionPlus();
+                                        StartMotionPlus(newType);
                                         return;
 
                                     case ControllerType.Wiimote:
@@ -1001,9 +1001,21 @@ namespace NintrollerLib
                                         break;
 
                                     case ControllerType.MotionPlusNunchuk:
+                                        var motionPlusNunchuk = new WiimotePlus(_calibrations.WiimoteCalibration);
+                                        motionPlusNunchuk.SetPassthroughMode(true);
+                                        _state = motionPlusNunchuk;
+                                        applyReport = _irMode == IRCamMode.Off
+                                            ? InputReport.BtnsAccExt
+                                            : InputReport.BtnsAccIRExt;
+                                        break;
+
                                     case ControllerType.MotionPlusCC:
-                                        // TODO: Add Motion Plus support
-                                        Log("Unsupported controller type");
+                                        var motionPlusClassic = new WiimotePlus(_calibrations.WiimoteCalibration);
+                                        motionPlusClassic.SetPassthroughMode(true);
+                                        _state = motionPlusClassic;
+                                        applyReport = _irMode == IRCamMode.Off
+                                            ? InputReport.BtnsAccExt
+                                            : InputReport.BtnsAccIRExt;
                                         break;
 
                                     case ControllerType.Guitar:
@@ -1479,9 +1491,16 @@ namespace NintrollerLib
             // TODO: Check if we need to monitor the acknowledgment report
         }
 
-        private void StartMotionPlus()
+        private void StartMotionPlus(ControllerType type)
         {
-            WriteToMemory(Constants.REGISTER_MOTIONPLUS_INIT, new byte[] { 0x04 });
+            byte activationMode = 0x04;
+
+            if (type == ControllerType.InactiveMotionPlusNC)
+                activationMode = 0x05;
+            else if (type == ControllerType.InactiveMotionPlusCC)
+                activationMode = 0x07;
+
+            WriteToMemory(Constants.REGISTER_MOTIONPLUS_INIT, new byte[] { activationMode });
         }
 
         /// <summary>

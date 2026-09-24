@@ -1050,7 +1050,7 @@ namespace Shared
                 buf[2] = (byte)(mp.gyroscope.rawX & 0xFF);
                 buf[3] = (byte)(((mp.gyroscope.rawY >> 6) & 0xFC) | (mp.gyroscope.slowY ? 0x02 : 0x00) | (mp.gyroscope.slowX ? 0x01 : 0x00));
                 buf[4] = (byte)(((mp.gyroscope.rawZ >> 6) & 0xFC) | (mp.gyroscope.slowZ ? 0x02 : 0x00) | (!mp.gyroscope.extensionConnected ? 0x01 : 0x00));
-                buf[5] = (byte)((mp.gyroscope.rawX >> 6) & 0xFC);
+                buf[5] = (byte)(((mp.gyroscope.rawX >> 6) & 0xFC) | 0x02);
             }
             else if (DeviceType == ControllerType.TaikoDrum)
             {
