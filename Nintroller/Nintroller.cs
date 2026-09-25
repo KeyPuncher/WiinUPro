@@ -1618,6 +1618,29 @@ namespace NintrollerLib
             {
                 _state.SetCalibration(wiimoteCalibration);
             }
+
+        }
+
+        public void SetCalibration(GyroCalibration gyroCalibration)
+        {
+            _calibrations.MotionPlusCalibration.SetCalibration(gyroCalibration);
+
+            if (_state is WiimotePlus)
+            {
+                WiimotePlus motionPlus = (WiimotePlus)_state;
+                motionPlus.SetCalibration(gyroCalibration);
+                _state = motionPlus;
+            }
+        }
+
+        public void ResetMotionPlusOrientation()
+        {
+            if (_state is WiimotePlus)
+            {
+                WiimotePlus motionPlus = (WiimotePlus)_state;
+                motionPlus.ResetOrientationReference();
+                _state = motionPlus;
+            }
         }
         /// <summary>
         /// Sets the controller calibration for the Nunchuk

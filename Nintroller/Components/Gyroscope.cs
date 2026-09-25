@@ -84,9 +84,6 @@ namespace NintrollerLib
         {
             if (dt < MIN_SAMPLE_INTERVAL || dt > MAX_SAMPLE_INTERVAL)
             {
-                SpeedAngleX = 0;
-                SpeedAngleY = 0;
-                SpeedAngleZ = 0;
                 RefreshNormalizedSpeedValues();
                 return;
             }

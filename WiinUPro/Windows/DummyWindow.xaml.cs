@@ -421,6 +421,13 @@ namespace WiinUPro.Windows
 
             var unavailable = new WiimotePlus(new Wiimote());
             AssertMotionPlusDisconnected(unavailable, "Unavailable Motion Plus state produced output.");
+
+            var calibration = GyroCalibration.Default;
+            calibration.speedMaxX = 500;
+            calibration.angleRangeX = 60;
+            unavailable.SetCalibration(calibration);
+            AssertMotionPlusNear(unavailable.gyroCalibration.speedMaxX, 500, 0, "Motion Plus speed calibration was not applied.");
+            AssertMotionPlusNear(unavailable.gyroCalibration.angleRangeX, 60, 0, "Motion Plus angle calibration was not applied.");
         }
 
         private static Gyroscope ParseMotionPlusSample(int delta, bool slowMode)
@@ -665,20 +672,25 @@ namespace WiinUPro.Windows
         private WiimotePlus ChangeGyroAnalog(string property, float value)
         {
             WiimotePlus mp = (WiimotePlus)Device.State;
+            const double simulatedFullSpeed = 380.0;
+            const double slowUnitsPerDegree = 8192.0 / 595.0;
 
             switch (property)
             {
                 case "mpGyrX":
-                    mp.gyroscope.SpeedAngleX = value * 440; // Simulated range
-                    mp.gyroscope.rawX = CalculateRaw(0, 16383, value);
+                    mp.gyroscope.slowX = true;
+                    mp.gyroscope.SpeedAngleX = value * simulatedFullSpeed;
+                    mp.gyroscope.rawX = (int)Math.Round(mp.gyroscope.centerX + mp.gyroscope.SpeedAngleX * slowUnitsPerDegree);
                     break;
                 case "mpGyrY":
-                    mp.gyroscope.SpeedAngleY = value * 440;
-                    mp.gyroscope.rawY = CalculateRaw(0, 16383, value);
+                    mp.gyroscope.slowY = true;
+                    mp.gyroscope.SpeedAngleY = value * simulatedFullSpeed;
+                    mp.gyroscope.rawY = (int)Math.Round(mp.gyroscope.centerY + mp.gyroscope.SpeedAngleY * slowUnitsPerDegree);
                     break;
                 case "mpGyrZ":
-                    mp.gyroscope.SpeedAngleZ = value * 440;
-                    mp.gyroscope.rawZ = CalculateRaw(0, 16383, value);
+                    mp.gyroscope.slowZ = true;
+                    mp.gyroscope.SpeedAngleZ = value * simulatedFullSpeed;
+                    mp.gyroscope.rawZ = (int)Math.Round(mp.gyroscope.centerZ + mp.gyroscope.SpeedAngleZ * slowUnitsPerDegree);
                     break;
             }
 

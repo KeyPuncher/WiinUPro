@@ -19,7 +19,8 @@ namespace WiinUPro
         public event Delegates.JoystickDel OnJoystickCalibrated;
         public event Delegates.TriggerDel OnTriggerCalibrated;
         public event Windows.IRCalibrationWindow.IRCalibrationDel OnIRCalibrated;
-        public event Action<GyroCalibration> OnGyroCalibrated;
+        public event Action<GyroCalibration, string> OnGyroCalibrated;
+        public event Action OnGyroReset;
 
         protected string _calibrationTarget;
         protected Windows.JoyCalibrationWindow _openJoyWindow;
@@ -71,12 +72,18 @@ namespace WiinUPro
 
                 // Feed live gyro to the calibration window if it's open
                 if (_openGyroWindow != null)
-                    _openGyroWindow.Update(mp.gyroscope);
+                    _openGyroWindow.Update(mp.gyroscope, mp.MotionPlusConnected);
 
                 // Values are already normalized -1..+1 via GyroCalibration
-                gaugeGyroPitch.Value = mp.gyroscope.SpeedAngleX;
-                gaugeGyroYaw.Value   = mp.gyroscope.SpeedAngleY;
-                gaugeGyroRoll.Value  = mp.gyroscope.SpeedAngleZ;
+                gaugeGyroPitch.Value = mp.gyroscope.SpeedX;
+                gaugeGyroYaw.Value   = mp.gyroscope.SpeedY;
+                gaugeGyroRoll.Value  = mp.gyroscope.SpeedZ;
+                string reportMode = mp.gyroscope.slowX && mp.gyroscope.slowY && mp.gyroscope.slowZ
+                    ? "normal"
+                    : (!mp.gyroscope.slowX && !mp.gyroscope.slowY && !mp.gyroscope.slowZ ? "fast" : "mixed");
+                txtGyroStatus.Text = mp.MotionPlusConnected
+                    ? string.Format("Motion Plus active ({0}{1})", reportMode, mp.PassthroughEnabled ? ", passthrough" : "")
+                    : "Motion Plus unavailable";
             }
             else if (state is Nunchuk)
             {
@@ -966,8 +973,10 @@ namespace WiinUPro
                 {
                     if (gyroCal.Apply)
                     {
-                        OnGyroCalibrated?.Invoke(gyroCal.Calibration);
+                        OnGyroCalibrated?.Invoke(gyroCal.Calibration, gyroCal.FileName);
                     }
+                    if (gyroCal.ResetRequested)
+                        OnGyroReset?.Invoke();
 
                     _openGyroWindow = null;
                 };
@@ -980,8 +989,10 @@ namespace WiinUPro
 
             if (gyroCal.Apply)
             {
-                OnGyroCalibrated?.Invoke(gyroCal.Calibration);
+                OnGyroCalibrated?.Invoke(gyroCal.Calibration, gyroCal.FileName);
             }
+            if (gyroCal.ResetRequested)
+                OnGyroReset?.Invoke();
 
             _openGyroWindow = null;
         }

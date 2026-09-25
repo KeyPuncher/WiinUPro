@@ -9,6 +9,7 @@ namespace WiinUPro.Windows
     public partial class GyroCalibrationWindow : Window
     {
         public bool Apply { get; private set; }
+        public bool ResetRequested { get; private set; }
         public GyroCalibration Calibration => _calibration;
         public string FileName { get; private set; }
 
@@ -25,9 +26,19 @@ namespace WiinUPro.Windows
         }
 
         /// <summary>Called by WiiControl each frame to update the live readout.</summary>
-        public void Update(Gyroscope gyro)
+        public void Update(Gyroscope gyro, bool available)
         {
             _liveGyro = gyro;
+            _hasLiveGyro = available;
+            string reportMode = gyro.slowX && gyro.slowY && gyro.slowZ
+                ? "normal"
+                : (!gyro.slowX && !gyro.slowY && !gyro.slowZ ? "fast" : "mixed");
+            lblStatus.Text = available
+                ? string.Format("Motion Plus active ({0} report mode)", reportMode)
+                : "Motion Plus unavailable";
+            lblStatus.Foreground = available
+                ? System.Windows.Media.Brushes.LightGreen
+                : System.Windows.Media.Brushes.Orange;
 
             lblLivePitch.Text      = $"{gyro.SpeedAngleX:F1} °/s";
             lblLiveYaw.Text        = $"{gyro.SpeedAngleY:F1} °/s";
@@ -112,6 +123,9 @@ namespace WiinUPro.Windows
 
         private void BtnSetCenter_Click(object sender, RoutedEventArgs e)
         {
+            if (!_hasLiveGyro)
+                return;
+
             _calibration.angleCenterX = _liveGyro.PitchAngle;
             _calibration.angleCenterY = _liveGyro.YawAngle;
             _calibration.angleCenterZ = _liveGyro.RollAngle;
@@ -119,6 +133,14 @@ namespace WiinUPro.Windows
             lblCenterX.Text = $"{NormDeg(_liveGyro.PitchAngle):F1}°";
             lblCenterY.Text = $"{NormDeg(_liveGyro.YawAngle):F1}°";
             lblCenterZ.Text = $"{NormDeg(_liveGyro.RollAngle):F1}°";
+        }
+
+        private bool _hasLiveGyro;
+
+        private void BtnResetOrientation_Click(object sender, RoutedEventArgs e)
+        {
+            if (_hasLiveGyro)
+                ResetRequested = true;
         }
 
         private void BtnAccept_Click(object sender, RoutedEventArgs e)

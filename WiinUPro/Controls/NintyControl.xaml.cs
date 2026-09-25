@@ -236,6 +236,8 @@ namespace WiinUPro
                 {
                     ((WiiControl)_controller).OnJoystickCalibrated -= _nintroller_JoystickCalibrated;
                     ((WiiControl)_controller).OnTriggerCalibrated -= _nintroller_TriggerCalibrated;
+                    ((WiiControl)_controller).OnGyroCalibrated -= _nintroller_GyroCalibrated;
+                    ((WiiControl)_controller).OnGyroReset -= _nintroller.ResetMotionPlusOrientation;
                 }
 
                 if (_controller is GameCubeControl)
@@ -296,6 +298,7 @@ namespace WiinUPro
                 port3 = Calibrations.Defaults.GameCubeControllerDefault,
                 port4 = Calibrations.Defaults.GameCubeControllerDefault,
             };
+            GyroCalibration gyroCalibration = GyroCalibration.Default;
             
             foreach (var calibrationFile in prefs.calibrationFiles)
             {
@@ -342,6 +345,12 @@ namespace WiinUPro
                             wmCalibration.irSensor.deadArea = ir.deadArea;
                         }
                         break;
+
+                    case App.CAL_WII_GYRO:
+                        GyroCalibration loadedGyro;
+                        if (App.LoadFromFile<GyroCalibration>(calibrationFile.Value, out loadedGyro))
+                            gyroCalibration = loadedGyro;
+                        break;
                 }
             }
 
@@ -352,6 +361,7 @@ namespace WiinUPro
             _nintroller.SetCalibration(ccpCalibration);
             _nintroller.SetCalibration(gutCalibration);
             _nintroller.SetCalibration(gcnCalibration);
+            _nintroller.SetCalibration(gyroCalibration);
         }
 
         // This attribute will allow Access Violation exceptions to be caught in try/catch
@@ -392,6 +402,8 @@ namespace WiinUPro
                     ((WiiControl)_controller).OnJoystickCalibrated += _nintroller_JoystickCalibrated;
                     ((WiiControl)_controller).OnTriggerCalibrated += _nintroller_TriggerCalibrated;
                     ((WiiControl)_controller).OnIRCalibrated += _nintroller_IRCalibrated;
+                    ((WiiControl)_controller).OnGyroCalibrated += _nintroller_GyroCalibrated;
+                    ((WiiControl)_controller).OnGyroReset += _nintroller.ResetMotionPlusOrientation;
                     break;
 
                 case ControllerType.Other:
@@ -628,6 +640,12 @@ namespace WiinUPro
             _nintroller.SetCalibration(wmCal);
 
             AppPrefs.Instance.PromptToSaveCalibration(_info.DevicePath, App.CAL_WII_IR, file);
+        }
+
+        private void _nintroller_GyroCalibrated(GyroCalibration calibration, string file)
+        {
+            _nintroller.SetCalibration(calibration);
+            AppPrefs.Instance.PromptToSaveCalibration(_info.DevicePath, App.CAL_WII_GYRO, file);
         }
 
         private void GameCubeSelectedPortChanged(int obj)

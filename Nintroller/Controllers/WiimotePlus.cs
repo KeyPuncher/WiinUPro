@@ -187,10 +187,17 @@ namespace NintrollerLib
                                 case 2: gyroscope.centerY = value; break;
                                 case 3: gyroscope.centerZ = value; break;
                             }
+
                         }
                     }
                 }
             }
+        }
+
+        public void SetCalibration(GyroCalibration calibration)
+        {
+            gyroCalibration = calibration;
+            gyroscope.SetCalibration(calibration);
         }
 
         public string GetCalibrationString()

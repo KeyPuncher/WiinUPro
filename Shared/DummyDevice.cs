@@ -255,7 +255,14 @@ namespace Shared
             mpState.gyroscope.rawX = mpState.gyroscope.centerX;
             mpState.gyroscope.rawY = mpState.gyroscope.centerY;
             mpState.gyroscope.rawZ = mpState.gyroscope.centerZ;
+            mpState.gyroscope.SpeedAngleX = 0;
+            mpState.gyroscope.SpeedAngleY = 0;
+            mpState.gyroscope.SpeedAngleZ = 0;
+            mpState.gyroscope.slowX = true;
+            mpState.gyroscope.slowY = true;
+            mpState.gyroscope.slowZ = true;
             mpState.gyroscope.extensionConnected = false;
+            mpState.gyroscope.RefreshNormalizedValues();
         }
 
         public void SetMotionPlusSample(
