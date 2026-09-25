@@ -29,12 +29,12 @@ namespace WiinUPro.Windows
         {
             _liveGyro = gyro;
 
-            lblLivePitch.Text      = $"{gyro.XSpeed:F1} °/s";
-            lblLiveYaw.Text        = $"{gyro.YSpeed:F1} °/s";
-            lblLiveRoll.Text       = $"{gyro.ZSpeed:F1} °/s";
-            lblLivePitchAngle.Text = $"{NormDeg(gyro.Pitch):F1}°";
-            lblLiveYawAngle.Text   = $"{NormDeg(gyro.Yaw):F1}°";
-            lblLiveRollAngle.Text  = $"{NormDeg(gyro.Roll):F1}°";
+            lblLivePitch.Text      = $"{gyro.SpeedAngleX:F1} °/s";
+            lblLiveYaw.Text        = $"{gyro.SpeedAngleY:F1} °/s";
+            lblLiveRoll.Text       = $"{gyro.SpeedAngleZ:F1} °/s";
+            lblLivePitchAngle.Text = $"{NormDeg(gyro.PitchAngle):F1}°";
+            lblLiveYawAngle.Text   = $"{NormDeg(gyro.YawAngle):F1}°";
+            lblLiveRollAngle.Text  = $"{NormDeg(gyro.RollAngle):F1}°";
         }
 
         private void LoadToUI(GyroCalibration cal)
@@ -112,13 +112,13 @@ namespace WiinUPro.Windows
 
         private void BtnSetCenter_Click(object sender, RoutedEventArgs e)
         {
-            _calibration.angleCenterX = _liveGyro.Pitch;
-            _calibration.angleCenterY = _liveGyro.Yaw;
-            _calibration.angleCenterZ = _liveGyro.Roll;
+            _calibration.angleCenterX = _liveGyro.PitchAngle;
+            _calibration.angleCenterY = _liveGyro.YawAngle;
+            _calibration.angleCenterZ = _liveGyro.RollAngle;
 
-            lblCenterX.Text = $"{NormDeg(_liveGyro.Pitch):F1}°";
-            lblCenterY.Text = $"{NormDeg(_liveGyro.Yaw):F1}°";
-            lblCenterZ.Text = $"{NormDeg(_liveGyro.Roll):F1}°";
+            lblCenterX.Text = $"{NormDeg(_liveGyro.PitchAngle):F1}°";
+            lblCenterY.Text = $"{NormDeg(_liveGyro.YawAngle):F1}°";
+            lblCenterZ.Text = $"{NormDeg(_liveGyro.RollAngle):F1}°";
         }
 
         private void BtnAccept_Click(object sender, RoutedEventArgs e)

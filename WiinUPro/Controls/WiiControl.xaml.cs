@@ -74,9 +74,9 @@ namespace WiinUPro
                     _openGyroWindow.Update(mp.gyroscope);
 
                 // Values are already normalized -1..+1 via GyroCalibration
-                gaugeGyroPitch.Value = mp.GetValue(NintrollerLib.INPUT_NAMES.MOTION_PLUS.SPEED_X);
-                gaugeGyroYaw.Value   = mp.GetValue(NintrollerLib.INPUT_NAMES.MOTION_PLUS.SPEED_Y);
-                gaugeGyroRoll.Value  = mp.GetValue(NintrollerLib.INPUT_NAMES.MOTION_PLUS.SPEED_Z);
+                gaugeGyroPitch.Value = mp.gyroscope.SpeedAngleX;
+                gaugeGyroYaw.Value   = mp.gyroscope.SpeedAngleY;
+                gaugeGyroRoll.Value  = mp.gyroscope.SpeedAngleZ;
             }
             else if (state is Nunchuk)
             {

@@ -355,9 +355,10 @@ namespace WiinUPro.Windows
         {
             EnsureMotionPlus();
             var motionPlus = (WiimotePlus)Device.State;
-            motionPlus.gyroscope.Pitch = 0;
-            motionPlus.gyroscope.Yaw = 0;
-            motionPlus.gyroscope.Roll = 0;
+            motionPlus.gyroscope.PitchAngle = 0;
+            motionPlus.gyroscope.YawAngle = 0;
+            motionPlus.gyroscope.RollAngle = 0;
+            motionPlus.gyroscope.RefreshNormalizedValues();
             motionPlus.gyroscope.extensionConnected = false;
             Device.State = motionPlus;
         }
@@ -398,22 +399,25 @@ namespace WiinUPro.Windows
             AssertMotionPlusNear(motionPlus.GetValue(INPUT_NAMES.MOTION_PLUS.SPEED_Z), 0, 0, message);
         }
 
+
         public static void RunMotionPlusRegressionAssertions()
         {
             var slow = ParseMotionPlusSample(100, true);
             var fast = ParseMotionPlusSample(100, false);
 
-            AssertMotionPlusDirection(slow.XSpeed, 1, "Slow Motion Plus direction was lost.");
-            AssertMotionPlusDirection(fast.XSpeed, 1, "Fast Motion Plus direction was lost.");
-            AssertMotionPlusNear(fast.XSpeed / slow.XSpeed, 2000d / 440d, 0.01, "Fast Motion Plus scale is incorrect.");
+            AssertMotionPlusDirection(slow.SpeedAngleX, 1, "Slow Motion Plus direction was lost.");
+            AssertMotionPlusDirection(fast.SpeedAngleX, 1, "Fast Motion Plus direction was lost.");
+            AssertMotionPlusNear(fast.SpeedAngleX / slow.SpeedAngleX, 2000d / 440d, 0.01, "Fast Motion Plus scale is incorrect.");
+            AssertMotionPlusNear(slow.SpeedX, slow.SpeedAngleX / 380d, 0.001, "Motion Plus speed was not normalized by the gyro.");
 
             var transition = ParseMotionPlusSample(100, true);
-            var slowSpeed = transition.XSpeed;
+            var slowSpeed = transition.SpeedAngleX;
             transition = ParseMotionPlusSample(100, false);
-            AssertMotionPlus(transition.XSpeed > slowSpeed, "Motion Plus mode transition did not increase the fast-mode scale.");
+            AssertMotionPlus(transition.SpeedAngleX > slowSpeed, "Motion Plus mode transition did not increase the fast-mode scale.");
 
             slow.UpdateOrientation(0.01, default(Accelerometer));
-            AssertMotionPlusAngle(slow.Pitch, "Motion Plus pitch did not remain in the wrapped range.");
+            AssertMotionPlusAngle(slow.PitchAngle, "Motion Plus pitch did not remain in the wrapped range.");
+            AssertMotionPlusNear(slow.Pitch, slow.PitchAngle / 45d, 0.001, "Motion Plus angle was not normalized by the gyro.");
 
             var unavailable = new WiimotePlus(new Wiimote());
             AssertMotionPlusDisconnected(unavailable, "Unavailable Motion Plus state produced output.");
@@ -665,19 +669,20 @@ namespace WiinUPro.Windows
             switch (property)
             {
                 case "mpGyrX":
-                    mp.gyroscope.XSpeed = value * 440; // Simulated range
+                    mp.gyroscope.SpeedAngleX = value * 440; // Simulated range
                     mp.gyroscope.rawX = CalculateRaw(0, 16383, value);
                     break;
                 case "mpGyrY":
-                    mp.gyroscope.YSpeed = value * 440;
+                    mp.gyroscope.SpeedAngleY = value * 440;
                     mp.gyroscope.rawY = CalculateRaw(0, 16383, value);
                     break;
                 case "mpGyrZ":
-                    mp.gyroscope.ZSpeed = value * 440;
+                    mp.gyroscope.SpeedAngleZ = value * 440;
                     mp.gyroscope.rawZ = CalculateRaw(0, 16383, value);
                     break;
             }
 
+            mp.gyroscope.RefreshNormalizedValues();
             return mp;
         }
 

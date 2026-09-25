@@ -20,6 +20,8 @@ namespace NintrollerLib
             this = new WiimotePlus();
             _lastTicks = DateTime.UtcNow.Ticks;
             wiimote = wm;
+            gyroCalibration = GyroCalibration.Default;
+            gyroscope.SetCalibration(gyroCalibration);
             MotionPlusConnected = false;
             PassthroughEnabled = false;
         }
@@ -29,6 +31,7 @@ namespace NintrollerLib
             wiimote = new Wiimote(rawData);
             gyroscope = new Gyroscope();
             gyroCalibration = GyroCalibration.Default;
+            gyroscope.SetCalibration(gyroCalibration);
             _lastTicks = DateTime.UtcNow.Ticks;
             MotionPlusConnected = false;
             PassthroughEnabled = false;
@@ -67,9 +70,10 @@ namespace NintrollerLib
             else
             {
                 MotionPlusConnected = false;
-                gyroscope.XSpeed = 0;
-                gyroscope.YSpeed = 0;
-                gyroscope.ZSpeed = 0;
+                gyroscope.SpeedAngleX = 0;
+                gyroscope.SpeedAngleY = 0;
+                gyroscope.SpeedAngleZ = 0;
+                gyroscope.RefreshNormalizedValues();
             }
         }
 
@@ -78,12 +82,12 @@ namespace NintrollerLib
             if (!MotionPlusConnected && IsMotionPlusInput(input))
                 return 0;
 
-            double normSpeedX = MotionPlusConnected ? GyroCalibration.NormalizeSpeed(gyroscope.XSpeed, gyroCalibration.speedMaxX) : 0;
-            double normSpeedY = MotionPlusConnected ? GyroCalibration.NormalizeSpeed(gyroscope.YSpeed, gyroCalibration.speedMaxY) : 0;
-            double normSpeedZ = MotionPlusConnected ? GyroCalibration.NormalizeSpeed(gyroscope.ZSpeed, gyroCalibration.speedMaxZ) : 0;
-            double normAngleX = MotionPlusConnected ? GyroCalibration.NormalizeAngle(gyroscope.Pitch, gyroCalibration.angleCenterX, gyroCalibration.angleRangeX) : 0;
-            double normAngleY = MotionPlusConnected ? GyroCalibration.NormalizeAngle(gyroscope.Yaw, gyroCalibration.angleCenterY, gyroCalibration.angleRangeY) : 0;
-            double normAngleZ = MotionPlusConnected ? GyroCalibration.NormalizeAngle(gyroscope.Roll, gyroCalibration.angleCenterZ, gyroCalibration.angleRangeZ) : 0;
+            double normSpeedX = MotionPlusConnected ? gyroscope.SpeedX : 0;
+            double normSpeedY = MotionPlusConnected ? gyroscope.SpeedY : 0;
+            double normSpeedZ = MotionPlusConnected ? gyroscope.SpeedZ : 0;
+            double normAngleX = MotionPlusConnected ? gyroscope.Pitch : 0;
+            double normAngleY = MotionPlusConnected ? gyroscope.Yaw : 0;
+            double normAngleZ = MotionPlusConnected ? gyroscope.Roll : 0;
 
             switch (input)
             {
@@ -125,6 +129,7 @@ namespace NintrollerLib
         public void SetCalibration(Calibrations.CalibrationPreset preset)
         {
             wiimote.SetCalibration(preset);
+            gyroscope.SetCalibration(gyroCalibration);
             
             gyroscope.centerX = 8192;
             gyroscope.centerY = 8192;
@@ -137,12 +142,18 @@ namespace NintrollerLib
             PassthroughEnabled = enabled;
         }
 
+        public void ResetOrientationReference()
+        {
+            gyroscope.ResetOrientationReference();
+        }
+
         public void SetCalibration(INintrollerState from)
         {
             if (from.GetType() == typeof(WiimotePlus))
             {
                 wiimote.SetCalibration(((WiimotePlus)from).wiimote);
                 gyroscope.Calibrate(((WiimotePlus)from).gyroscope);
+                gyroscope.SetCalibration(gyroCalibration);
                 MotionPlusConnected = ((WiimotePlus)from).MotionPlusConnected;
                 PassthroughEnabled = ((WiimotePlus)from).PassthroughEnabled;
             }
@@ -209,12 +220,12 @@ namespace NintrollerLib
             if (!MotionPlusConnected)
                 yield break;
 
-            double normSpeedX = GyroCalibration.NormalizeSpeed(gyroscope.XSpeed, gyroCalibration.speedMaxX);
-            double normSpeedY = GyroCalibration.NormalizeSpeed(gyroscope.YSpeed, gyroCalibration.speedMaxY);
-            double normSpeedZ = GyroCalibration.NormalizeSpeed(gyroscope.ZSpeed, gyroCalibration.speedMaxZ);
-            double normAngleX = GyroCalibration.NormalizeAngle(gyroscope.Pitch, gyroCalibration.angleCenterX, gyroCalibration.angleRangeX);
-            double normAngleY = GyroCalibration.NormalizeAngle(gyroscope.Yaw,   gyroCalibration.angleCenterY, gyroCalibration.angleRangeY);
-            double normAngleZ = GyroCalibration.NormalizeAngle(gyroscope.Roll,  gyroCalibration.angleCenterZ, gyroCalibration.angleRangeZ);
+            double normSpeedX = gyroscope.SpeedX;
+            double normSpeedY = gyroscope.SpeedY;
+            double normSpeedZ = gyroscope.SpeedZ;
+            double normAngleX = gyroscope.Pitch;
+            double normAngleY = gyroscope.Yaw;
+            double normAngleZ = gyroscope.Roll;
 
             yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.RAW_X, gyroscope.rawX);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.RAW_Y, gyroscope.rawY);

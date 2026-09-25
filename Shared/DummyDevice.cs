@@ -29,13 +29,13 @@ namespace Shared
         {
             get
             {
-                var motionPlus = State as WiimotePlus;
-                return motionPlus != null && motionPlus.gyroscope.extensionConnected;
+                WiimotePlus motionPlus;
+                return TryGetMotionPlus(out motionPlus) && motionPlus.gyroscope.extensionConnected;
             }
             set
             {
-                var motionPlus = State as WiimotePlus;
-                if (motionPlus == null)
+                WiimotePlus motionPlus;
+                if (!TryGetMotionPlus(out motionPlus))
                     return;
 
                 motionPlus.gyroscope.extensionConnected = value;
@@ -48,6 +48,18 @@ namespace Shared
         protected InputReport DataReportMode = InputReport.BtnsOnly;
         protected Queue<InputReport> _nextQueue;
         protected Queue<byte[]> _reportQueue;
+
+        private bool TryGetMotionPlus(out WiimotePlus motionPlus)
+        {
+            if (State is WiimotePlus)
+            {
+                motionPlus = (WiimotePlus)State;
+                return true;
+            }
+
+            motionPlus = default(WiimotePlus);
+            return false;
+        }
 
         public DummyDevice(INintrollerState state)
         {
@@ -255,8 +267,8 @@ namespace Shared
             bool slowZ,
             bool extensionConnected = false)
         {
-            var motionPlus = State as WiimotePlus;
-            if (motionPlus == null)
+            WiimotePlus motionPlus;
+            if (!TryGetMotionPlus(out motionPlus))
                 throw new InvalidOperationException("The dummy device is not using Motion Plus.");
 
             motionPlus.gyroscope.rawX = rawX;
@@ -271,8 +283,8 @@ namespace Shared
 
         public void SetMotionPlusStationary()
         {
-            var motionPlus = State as WiimotePlus;
-            if (motionPlus == null)
+            WiimotePlus motionPlus;
+            if (!TryGetMotionPlus(out motionPlus))
                 throw new InvalidOperationException("The dummy device is not using Motion Plus.");
 
             SetMotionPlusSample(
@@ -286,8 +298,8 @@ namespace Shared
 
         public void SetMotionPlusDisconnected()
         {
-            var motionPlus = State as WiimotePlus;
-            if (motionPlus == null)
+            WiimotePlus motionPlus;
+            if (!TryGetMotionPlus(out motionPlus))
                 throw new InvalidOperationException("The dummy device is not using Motion Plus.");
 
             State = motionPlus;

@@ -121,6 +121,10 @@ namespace WiinUPro
                         info.type = AssignmentType.Mouse;
                         info.mouseAssignment = (MouseAssignment)a;
                         break;
+                    case MouseAbsoluteAssignment _:
+                        info.type = AssignmentType.MouseAbsolute;
+                        info.mouseAbsoluteAssignment = (MouseAbsoluteAssignment)a;
+                        break;
                     case MouseButtonAssignment _:
                         info.type = AssignmentType.MouseButton;
                         info.mouseButtonAssignment = (MouseButtonAssignment)a;
@@ -176,6 +180,7 @@ namespace WiinUPro
                 {
                     case AssignmentType.Keyboard:    result.Add(c.keyboardAssignment); break;
                     case AssignmentType.Mouse:       result.Add(c.mouseAssignment); break;
+                    case AssignmentType.MouseAbsolute: result.Add(c.mouseAbsoluteAssignment); break;
                     case AssignmentType.MouseButton: result.Add(c.mouseButtonAssignment); break;
                     case AssignmentType.MouseScroll: result.Add(c.mouseScrollAssignment); break;
                     case AssignmentType.Shift:       result.Add(c.shiftAssignment); break;
@@ -197,6 +202,7 @@ namespace WiinUPro
         public AssignmentType type;
         public KeyboardAssignment keyboardAssignment;
         public MouseAssignment mouseAssignment;
+        public MouseAbsoluteAssignment mouseAbsoluteAssignment;
         public MouseButtonAssignment mouseButtonAssignment;
         public MouseScrollAssignment mouseScrollAssignment;
         public ShiftAssignment shiftAssignment;
@@ -213,6 +219,7 @@ namespace WiinUPro
         Undefined = -1,
         Keyboard,
         Mouse,
+        MouseAbsolute,
         MouseButton,
         MouseScroll,
         Shift,

@@ -9,16 +9,34 @@ namespace NintrollerLib
     {
         public int rawX, rawY, rawZ;
 
-        // Degrees per second on each axis
-        public double XSpeed, YSpeed, ZSpeed;
+        // Normalized angular velocity on each axis
+        public double SpeedX, SpeedY, SpeedZ;
 
-        // Absolute orientation in degrees (0-360)
+        // Normalized orientation on each axis
         public double Pitch, Yaw, Roll;
+        // Absolute orientation in degrees (0-360)
+        public double PitchAngle, YawAngle, RollAngle;
+        private double referencePitch, referenceYaw, referenceRoll;
+        private bool hasReference;
 
         public int centerX, centerY, centerZ;
+        private GyroCalibration calibration;
+        public double SpeedAngleX, SpeedAngleY, SpeedAngleZ;
 
         public bool slowX, slowY, slowZ;
         public bool extensionConnected;
+
+        private GyroCalibration EffectiveCalibration
+        {
+            get
+            {
+                return calibration.speedMaxX > 0 &&
+                       calibration.speedMaxY > 0 &&
+                       calibration.speedMaxZ > 0
+                    ? calibration
+                    : GyroCalibration.Default;
+            }
+        }
 
         // Complementary filter weight: higher trusts gyro more, lower trusts accelerometer more
         private const double FILTER_WEIGHT = 0.98;
@@ -44,9 +62,10 @@ namespace NintrollerLib
 
             extensionConnected = (input[offset + 4] & 0x01) == 0;
 
-            XSpeed = NormalizeSpeed(rawX, centerX, slowX);
-            YSpeed = NormalizeSpeed(rawY, centerY, slowY);
-            ZSpeed = NormalizeSpeed(rawZ, centerZ, slowZ);
+            SpeedAngleX = NormalizeSpeed(rawX, centerX, slowX);
+            SpeedAngleY = NormalizeSpeed(rawY, centerY, slowY);
+            SpeedAngleZ = NormalizeSpeed(rawZ, centerZ, slowZ);
+            RefreshNormalizedSpeedValues();
         }
 
         private double NormalizeSpeed(int raw, int center, bool slowMode)
@@ -65,16 +84,17 @@ namespace NintrollerLib
         {
             if (dt < MIN_SAMPLE_INTERVAL || dt > MAX_SAMPLE_INTERVAL)
             {
-                XSpeed = 0;
-                YSpeed = 0;
-                ZSpeed = 0;
+                SpeedAngleX = 0;
+                SpeedAngleY = 0;
+                SpeedAngleZ = 0;
+                RefreshNormalizedSpeedValues();
                 return;
             }
 
             // Integrate angular velocity into absolute angle
-            Pitch += XSpeed * dt;
-            Yaw   += YSpeed * dt;
-            Roll  += ZSpeed * dt;
+            PitchAngle += SpeedAngleX * dt;
+            YawAngle   += SpeedAngleY * dt;
+            RollAngle  += SpeedAngleZ * dt;
 
             // Complementary filter: blend gyro with accelerometer for pitch/roll (yaw can't be gravity-corrected)
             if (acc.X != 0 || acc.Y != 0 || acc.Z != 0)
@@ -83,14 +103,39 @@ namespace NintrollerLib
                 double accPitch = Math.Atan2(acc.Y, acc.Z) * (180.0 / Math.PI);
                 double accRoll = Math.Atan2(-acc.X, Math.Sqrt(acc.Y * acc.Y + acc.Z * acc.Z)) * (180.0 / Math.PI);
 
-                Pitch = FILTER_WEIGHT * Pitch + (1 - FILTER_WEIGHT) * accPitch;
-                Roll = FILTER_WEIGHT * Roll + (1 - FILTER_WEIGHT) * accRoll;
+                PitchAngle = FILTER_WEIGHT * PitchAngle + (1 - FILTER_WEIGHT) * accPitch;
+                RollAngle  = FILTER_WEIGHT * RollAngle + (1 - FILTER_WEIGHT) * accRoll;
             }
 
             // Wrap to 0-360
-            Pitch = WrapAngle(Pitch);
-            Yaw   = WrapAngle(Yaw);
-            Roll  = WrapAngle(Roll);
+            PitchAngle = WrapAngle(PitchAngle);
+            YawAngle   = WrapAngle(YawAngle);
+            RollAngle  = WrapAngle(RollAngle);
+            RefreshNormalizedAngleValues();
+        }
+
+        public void RefreshNormalizedValues()
+        {
+            RefreshNormalizedSpeedValues();
+            RefreshNormalizedAngleValues();
+        }
+
+        private void RefreshNormalizedSpeedValues()
+        {
+            GyroCalibration values = EffectiveCalibration;
+
+            SpeedX = GyroCalibration.NormalizeSpeed(SpeedAngleX, values.speedMaxX);
+            SpeedY = GyroCalibration.NormalizeSpeed(SpeedAngleY, values.speedMaxY);
+            SpeedZ = GyroCalibration.NormalizeSpeed(SpeedAngleZ, values.speedMaxZ);
+        }
+
+        private void RefreshNormalizedAngleValues()
+        {
+            GyroCalibration values = EffectiveCalibration;
+
+            Pitch = GyroCalibration.NormalizeAngle(PitchAngle, values.angleCenterX, values.angleRangeX);
+            Yaw = GyroCalibration.NormalizeAngle(YawAngle, values.angleCenterY, values.angleRangeY);
+            Roll = GyroCalibration.NormalizeAngle(RollAngle, values.angleCenterZ, values.angleRangeZ);
         }
 
         private double WrapAngle(double angle)
@@ -105,6 +150,45 @@ namespace NintrollerLib
             centerX = calibration.centerX;
             centerY = calibration.centerY;
             centerZ = calibration.centerZ;
+            this.calibration = calibration.calibration;
+            RefreshNormalizedValues();
+        }
+
+        public void SetCalibration(GyroCalibration calibration)
+        {
+            this.calibration = calibration;
+            RefreshNormalizedValues();
+        }
+
+        public void ResetOrientationReference()
+        {
+            referencePitch = PitchAngle;
+            referenceYaw = YawAngle;
+            referenceRoll = RollAngle;
+            hasReference = true;
+        }
+
+        public double RelativePitch
+        {
+            get { return hasReference ? CircularDelta(PitchAngle, referencePitch) : 0; }
+        }
+
+        public double RelativeYaw
+        {
+            get { return hasReference ? CircularDelta(YawAngle, referenceYaw) : 0; }
+        }
+
+        public double RelativeRoll
+        {
+            get { return hasReference ? CircularDelta(RollAngle, referenceRoll) : 0; }
+        }
+
+        public static double CircularDelta(double angle, double reference)
+        {
+            double delta = angle - reference;
+            while (delta > 180) delta -= 360;
+            while (delta < -180) delta += 360;
+            return delta;
         }
     }
 }
