@@ -118,6 +118,9 @@
     <Compile Include="Controls\ArcGauge.xaml.cs">
       <DependentUpon>ArcGauge.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Controls\CompassGauge.xaml.cs">
+      <DependentUpon>CompassGauge.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Controls\WiiControl.xaml.cs">
       <DependentUpon>WiiControl.xaml</DependentUpon>
     </Compile>
@@ -176,6 +179,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Controls\ArcGauge.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Controls\CompassGauge.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

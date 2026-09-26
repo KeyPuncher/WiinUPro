@@ -78,6 +78,12 @@ namespace WiinUPro
                 gaugeGyroPitch.Value = mp.gyroscope.SpeedX;
                 gaugeGyroYaw.Value   = mp.gyroscope.SpeedY;
                 gaugeGyroRoll.Value  = mp.gyroscope.SpeedZ;
+                compassGyroPitch.Angle = mp.gyroscope.PitchAngle;
+                compassGyroYaw.Angle = mp.gyroscope.YawAngle;
+                compassGyroRoll.Angle = mp.gyroscope.RollAngle;
+                compassGyroPitch.LabelText = string.Format("Pitch {0:0}°", mp.gyroscope.PitchAngle);
+                compassGyroYaw.LabelText = string.Format("Yaw {0:0}°", mp.gyroscope.YawAngle);
+                compassGyroRoll.LabelText = string.Format("Roll {0:0}°", mp.gyroscope.RollAngle);
                 string reportMode = mp.gyroscope.slowX && mp.gyroscope.slowY && mp.gyroscope.slowZ
                     ? "normal"
                     : (!mp.gyroscope.slowX && !mp.gyroscope.slowY && !mp.gyroscope.slowZ ? "fast" : "mixed");

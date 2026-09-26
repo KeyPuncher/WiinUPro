@@ -42,9 +42,12 @@
                 <Canvas x:Name="viewGyroRow" Visibility="Visible" Height="292" Width="173" Canvas.Left="397" Canvas.Top="177" Tag="mpGyro"  MouseLeftButtonUp="OpenGyroMenu" MouseRightButtonUp="OpenGyroMenu" ToolTip="UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET">
                     <Image Source="/WiinUPro;component/Images/Controllers/Wiimote/motionplus.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,0,0,0" Width="170" Height="151" Canvas.Top="20"/>
                     <TextBlock x:Name="txtGyroStatus" Canvas.Left="4" Canvas.Top="168" Width="165" Text="Motion Plus unavailable" TextAlignment="Center" Foreground="#FFAAAAAA" FontSize="10"/>
-                    <local:ArcGauge x:Name="gaugeGyroPitch" Canvas.Top="0" Canvas.Left="32" LabelText="Pitch" Mode="FilledArc" AccentColor="#FF8844"/>
-                    <local:ArcGauge x:Name="gaugeGyroYaw"   Canvas.Top="60" Canvas.Left="32" LabelText="Yaw"   Mode="FilledArc" AccentColor="#4488FF"/>
-                    <local:ArcGauge x:Name="gaugeGyroRoll"  Canvas.Top="120" Canvas.Left="32" LabelText="Roll"  Mode="FilledArc" AccentColor="#44CC88"/>
+                    <local:ArcGauge x:Name="gaugeGyroPitch" Canvas.Top="0" Canvas.Left="0" LabelText="Pitch" Mode="FilledArc" AccentColor="#FF8844"/>
+                    <local:ArcGauge x:Name="gaugeGyroYaw"   Canvas.Top="70" Canvas.Left="0" LabelText="Yaw"   Mode="FilledArc" AccentColor="#4488FF"/>
+                    <local:ArcGauge x:Name="gaugeGyroRoll"  Canvas.Top="140" Canvas.Left="0" LabelText="Roll"  Mode="FilledArc" AccentColor="#44CC88"/>
+                    <local:CompassGauge x:Name="compassGyroPitch" Canvas.Top="0" Canvas.Left="72" LabelText="Pitch"/>
+                    <local:CompassGauge x:Name="compassGyroYaw"   Canvas.Top="70" Canvas.Left="72" LabelText="Yaw"/>
+                    <local:CompassGauge x:Name="compassGyroRoll"  Canvas.Top="140" Canvas.Left="72" LabelText="Roll"/>
                 </Canvas>
             </Canvas>
         </Viewbox>
