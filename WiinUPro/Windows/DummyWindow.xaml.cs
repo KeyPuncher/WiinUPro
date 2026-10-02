@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using NintrollerLib;
 using Shared;
 
@@ -24,15 +25,24 @@ namespace WiinUPro.Windows
         bool isGCN { get { return Device.State is GameCubeAdapter; } }
         bool isWiiPlus { get { return Device.State is WiimotePlus; } }
 
+        private DispatcherTimer _motionPlusMoveTimer;
+        private double _motionPlusMoveElapsed;
+        private double _motionPlusMoveDuration;
+        private double _motionPlusMoveSpeed;
+        private char _motionPlusMoveAxis;
+        private bool _updatingMotionPlusDistance;
+
         public DummyWindow(DummyDevice device)
         {
             InitializeComponent();
             Device = device;
+            Closed += DummyWindow_Closed;
             SwitchType(Device.DeviceType, true);
         }
 
         public void SwitchType(ControllerType newType, bool init = false)
         {
+            StopMotionPlusMove();
             Title = newType.ToString();
 
             switch (newType)
@@ -335,6 +345,7 @@ namespace WiinUPro.Windows
 
         public void SetMotionPlusStationary()
         {
+            StopMotionPlusMove();
             EnsureMotionPlus();
             Device.SetMotionPlusStationary();
         }
@@ -354,6 +365,7 @@ namespace WiinUPro.Windows
 
         public void ResetMotionPlus()
         {
+            StopMotionPlusMove();
             EnsureMotionPlus();
             var motionPlus = (WiimotePlus)Device.State;
             motionPlus.gyroscope.PitchAngle = 0;
@@ -368,6 +380,79 @@ namespace WiinUPro.Windows
         {
             EnsureMotionPlus();
             Device.SetMotionPlusDisconnected();
+        }
+
+        private void MotionPlusMove_Click(object sender, RoutedEventArgs e)
+        {
+            EnsureMotionPlus();
+
+            _motionPlusMoveAxis = radioGyroX.IsChecked == true ? 'X' : radioGyroY.IsChecked == true ? 'Y' : 'Z';
+            _motionPlusMoveDuration = Math.Max(0.1, sliderGyroDuration.Value);
+            _motionPlusMoveSpeed = sliderGyroDistance.Value / _motionPlusMoveDuration;
+            _motionPlusMoveElapsed = 0;
+
+            if (_motionPlusMoveTimer != null)
+                _motionPlusMoveTimer.Stop();
+
+            _motionPlusMoveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(20) };
+            _motionPlusMoveTimer.Tick += MotionPlusMoveTimer_Tick;
+            _motionPlusMoveTimer.Start();
+        }
+
+        private void MotionPlusMoveTimer_Tick(object sender, EventArgs e)
+        {
+            const double tickSeconds = 0.02;
+            if (_motionPlusMoveElapsed >= _motionPlusMoveDuration)
+            {
+                _motionPlusMoveTimer.Stop();
+                Device.SetMotionPlusStationary();
+                return;
+            }
+
+            Device.SetMotionPlusVelocity(_motionPlusMoveAxis, _motionPlusMoveSpeed);
+            _motionPlusMoveElapsed += tickSeconds;
+        }
+
+        private void StopMotionPlusMove()
+        {
+            if (_motionPlusMoveTimer != null)
+            {
+                _motionPlusMoveTimer.Stop();
+                _motionPlusMoveTimer = null;
+            }
+        }
+
+        private void DummyWindow_Closed(object sender, EventArgs e)
+        {
+            StopMotionPlusMove();
+        }
+
+        private void MotionPlusDistance_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_updatingMotionPlusDistance)
+                return;
+
+            _updatingMotionPlusDistance = true;
+            textGyroDistance.Text = e.NewValue.ToString("0.##");
+            _updatingMotionPlusDistance = false;
+        }
+
+        private void MotionPlusDistance_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_updatingMotionPlusDistance)
+                return;
+
+            double value;
+            if (!double.TryParse(textGyroDistance.Text, out value))
+                return;
+
+            value = Math.Max(sliderGyroDistance.Minimum, Math.Min(sliderGyroDistance.Maximum, value));
+            if (sliderGyroDistance.Value == value)
+                return;
+
+            _updatingMotionPlusDistance = true;
+            sliderGyroDistance.Value = value;
+            _updatingMotionPlusDistance = false;
         }
 
         public static void AssertMotionPlus(bool condition, string message)
@@ -409,7 +494,7 @@ namespace WiinUPro.Windows
                 }
             }
 
-            AssertMotionPlus(motionPlusInputCount == 21, "Unavailable Motion Plus state did not enumerate neutral inputs.");
+            AssertMotionPlus(motionPlusInputCount == 25, "Unavailable Motion Plus state did not enumerate neutral inputs.");
         }
 
 

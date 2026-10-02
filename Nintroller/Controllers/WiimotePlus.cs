@@ -100,6 +100,11 @@ namespace NintrollerLib
 
             switch (input)
             {
+                case INPUT_NAMES.MOTION_PLUS.UP: return normAngleX > 0 ? (float)normAngleX : 0f;
+                case INPUT_NAMES.MOTION_PLUS.DOWN: return normAngleX < 0 ? (float)-normAngleX : 0f;
+                case INPUT_NAMES.MOTION_PLUS.LEFT: return normAngleY < 0 ? (float)-normAngleY : 0f;
+                case INPUT_NAMES.MOTION_PLUS.RIGHT: return normAngleY > 0 ? (float)normAngleY : 0f;
+
                 case INPUT_NAMES.MOTION_PLUS.RAW_X: return gyroscope.rawX;
                 case INPUT_NAMES.MOTION_PLUS.RAW_Y: return gyroscope.rawY;
                 case INPUT_NAMES.MOTION_PLUS.RAW_Z: return gyroscope.rawZ;
@@ -243,6 +248,11 @@ namespace NintrollerLib
             yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.RAW_X, MotionPlusConnected ? gyroscope.rawX : 0);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.RAW_Y, MotionPlusConnected ? gyroscope.rawY : 0);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.RAW_Z, MotionPlusConnected ? gyroscope.rawZ : 0);
+
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.UP, normAngleX > 0 ? (float)normAngleX : 0f);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.DOWN, normAngleX < 0 ? (float)-normAngleX : 0f);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.LEFT, normAngleY < 0 ? (float)-normAngleY : 0f);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.RIGHT, normAngleY > 0 ? (float)normAngleY : 0f);
 
             yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_X, (float)normSpeedX);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_Y, (float)normSpeedY);

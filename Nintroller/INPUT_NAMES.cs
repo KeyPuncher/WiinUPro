@@ -228,6 +228,14 @@ namespace NintrollerLib
 
         public static class MOTION_PLUS
         {
+            public const string PREFIX = "mp";
+
+            // Semantic pointing directions used by the controller context menu.
+            public const string UP      = "mpUP";
+            public const string DOWN    = "mpDOWN";
+            public const string LEFT    = "mpLEFT";
+            public const string RIGHT   = "mpRIGHT";
+
             public const string RAW_X   = "mpRawX";
             public const string RAW_Y   = "mpRawY";
             public const string RAW_Z   = "mpRawZ";

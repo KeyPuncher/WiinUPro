@@ -289,6 +289,30 @@ namespace Shared
             State = motionPlus;
         }
 
+        public void SetMotionPlusVelocity(char axis, double degreesPerSecond)
+        {
+            WiimotePlus motionPlus;
+            if (!TryGetMotionPlus(out motionPlus))
+                throw new InvalidOperationException("The dummy device is not using Motion Plus.");
+
+            const double slowUnitsPerDegree = 8192d / 595d;
+            int rawX = motionPlus.gyroscope.centerX;
+            int rawY = motionPlus.gyroscope.centerY;
+            int rawZ = motionPlus.gyroscope.centerZ;
+            int rawVelocity = (int)Math.Round(degreesPerSecond * slowUnitsPerDegree);
+
+            switch (char.ToUpperInvariant(axis))
+            {
+                case 'X': rawX += rawVelocity; break;
+                case 'Y': rawY += rawVelocity; break;
+                case 'Z': rawZ += rawVelocity; break;
+                default: throw new ArgumentOutOfRangeException("axis");
+            }
+
+            SetMotionPlusSample(rawX, rawY, rawZ, true, true, true);
+            _nextQueue.Enqueue(DataReportMode);
+        }
+
         public void SetMotionPlusStationary()
         {
             WiimotePlus motionPlus;
@@ -302,6 +326,7 @@ namespace Shared
                 true,
                 true,
                 true);
+            _nextQueue.Enqueue(DataReportMode);
         }
 
         public void SetMotionPlusDisconnected()

@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:WiinUPro.Windows"
         mc:Ignorable="d"
-        Title="Dummy" Height="374.18" Width="491.851">
+        Title="Dummy" Height="415" Width="491.851">
     <Grid>
         <!-- TODO: 
             Battery Level
@@ -48,7 +48,7 @@
                 <ComboBoxItem Content="Taiko Drum"/>
                 <ComboBoxItem Content="Motion Plus"/>
             </ComboBox>
-            <GroupBox HorizontalAlignment="Left" Height="84" Header="Infrared" Margin="14,262,0,0" VerticalAlignment="Top" Width="468">
+            <GroupBox HorizontalAlignment="Left" Height="84" Header="Infrared" Margin="10,305,0,0" VerticalAlignment="Top" Width="468">
                 <Grid>
                     <Slider x:Name="sliderIR1X" HorizontalAlignment="Left" Margin="18,10,0,0" VerticalAlignment="Top" Width="112" Maximum="1" Minimum="-1" TickFrequency="0.1" IsSnapToTickEnabled="False" TickPlacement="BottomRight" ValueChanged="IR_UpdateDouble" Tag="IR_1X"/>
                     <Slider x:Name="sliderIR1Y" HorizontalAlignment="Left" Margin="18,39,0,0" VerticalAlignment="Top" Width="112" Maximum="1" Minimum="-1" TickFrequency="0.1" IsSnapToTickEnabled="False" TickPlacement="BottomRight" ValueChanged="IR_UpdateDouble" Tag="IR_1Y"/>
@@ -202,14 +202,23 @@
                 <Button x:Name="takRR" Content="RR" HorizontalAlignment="Left" Margin="30,34,0,0" VerticalAlignment="Top" Width="20" Height="20" Click="button_Click" Tag="RimR"/>
             </Grid>
         </GroupBox>
-        <GroupBox x:Name="groupGyro" Header="Gyroscope" HorizontalAlignment="Left" Margin="155,119,0,0" VerticalAlignment="Top" Height="111" Width="145" Visibility="Hidden">
+        <GroupBox x:Name="groupGyro" Header="Gyroscope" HorizontalAlignment="Left" Margin="155,119,0,0" VerticalAlignment="Top" Height="191" Width="320" Visibility="Hidden">
             <Grid Margin="-4,0,-4,-4">
-                <Slider x:Name="sliderGyroX" HorizontalAlignment="Left" Margin="3,10,0,0" VerticalAlignment="Top" Width="112" Maximum="1" Minimum="-1" TickFrequency="0.1" IsSnapToTickEnabled="True" TickPlacement="BottomRight" ValueChanged="ChangeAnalog" Tag="GyrX"/>
-                <Slider x:Name="sliderGyroY" HorizontalAlignment="Left" Margin="3,39,0,0" VerticalAlignment="Top" Width="112" Maximum="1" Minimum="-1" TickFrequency="0.1" IsSnapToTickEnabled="True" TickPlacement="BottomRight" ValueChanged="ChangeAnalog" Tag="GyrY"/>
-                <Slider x:Name="sliderGyroZ" HorizontalAlignment="Left" Margin="3,70,0,0" VerticalAlignment="Top" Width="112" Maximum="1" Minimum="-1" TickFrequency="0.1" IsSnapToTickEnabled="True" TickPlacement="BottomRight" ValueChanged="ChangeAnalog" Tag="GyrZ"/>
-                <Label Content="X" HorizontalAlignment="Left" Margin="120,4,0,0" VerticalAlignment="Top"/>
-                <Label Content="Y" HorizontalAlignment="Left" Margin="120,35,0,0" VerticalAlignment="Top"/>
-                <Label Content="Z" HorizontalAlignment="Left" Margin="120,63,0,0" VerticalAlignment="Top"/>
+                <RadioButton x:Name="radioGyroX" Content="X" IsChecked="True" HorizontalAlignment="Left" Margin="5,8,0,0" VerticalAlignment="Top"/>
+                <RadioButton x:Name="radioGyroY" Content="Y" HorizontalAlignment="Left" Margin="42,8,0,0" VerticalAlignment="Top"/>
+                <RadioButton x:Name="radioGyroZ" Content="Z" HorizontalAlignment="Left" Margin="79,8,0,0" VerticalAlignment="Top"/>
+                <Label Content="Distance (degrees)" HorizontalAlignment="Left" Margin="5,31,0,0" VerticalAlignment="Top"/>
+                <Slider x:Name="sliderGyroDistance" HorizontalAlignment="Left" Margin="115,35,0,0" VerticalAlignment="Top" Width="140" Maximum="180" Minimum="-180" TickFrequency="30" IsSnapToTickEnabled="True" TickPlacement="BottomRight" ValueChanged="MotionPlusDistance_ValueChanged"/>
+                <TextBox x:Name="textGyroDistance" Text="0" HorizontalAlignment="Left" Margin="260,31,0,0" VerticalAlignment="Top" Width="50" Height="24" TextChanged="MotionPlusDistance_TextChanged"/>
+                <Label Content="Duration (seconds)" HorizontalAlignment="Left" Margin="5,70,0,0" VerticalAlignment="Top"/>
+                <Slider x:Name="sliderGyroDuration" HorizontalAlignment="Left" Margin="115,74,0,0" VerticalAlignment="Top" Width="145" Maximum="2" Minimum="0.1" Value="0.5" TickFrequency="0.1" IsSnapToTickEnabled="True" TickPlacement="BottomRight"/>
+                <Button Content="GO" HorizontalAlignment="Left" Margin="265,51,0,0" VerticalAlignment="Top" Width="40" Height="35" Click="MotionPlusMove_Click"/>
+                <Label Content="X speed" HorizontalAlignment="Left" Margin="5,108,0,0" VerticalAlignment="Top"/>
+                <Slider x:Name="sliderGyroX" HorizontalAlignment="Left" Margin="55,112,0,0" VerticalAlignment="Top" Width="70" Maximum="1" Minimum="-1" TickFrequency="0.1" IsSnapToTickEnabled="True" TickPlacement="BottomRight" ValueChanged="ChangeAnalog" Tag="GyrX"/>
+                <Label Content="Y speed" HorizontalAlignment="Left" Margin="135,108,0,0" VerticalAlignment="Top"/>
+                <Slider x:Name="sliderGyroY" HorizontalAlignment="Left" Margin="185,112,0,0" VerticalAlignment="Top" Width="70" Maximum="1" Minimum="-1" TickFrequency="0.1" IsSnapToTickEnabled="True" TickPlacement="BottomRight" ValueChanged="ChangeAnalog" Tag="GyrY"/>
+                <Label Content="Z speed" HorizontalAlignment="Left" Margin="5,140,0,0" VerticalAlignment="Top"/>
+                <Slider x:Name="sliderGyroZ" HorizontalAlignment="Left" Margin="55,144,0,0" VerticalAlignment="Top" Width="70" Maximum="1" Minimum="-1" TickFrequency="0.1" IsSnapToTickEnabled="True" TickPlacement="BottomRight" ValueChanged="ChangeAnalog" Tag="GyrZ"/>
             </Grid>
         </GroupBox>
     </Grid>

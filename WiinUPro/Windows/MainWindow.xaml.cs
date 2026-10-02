@@ -306,15 +306,23 @@ namespace WiinUPro
                     break;
 
                 case NintrollerLib.ControllerType.Wiimote:
+                case NintrollerLib.ControllerType.InactiveWiimotePlus:
+                case NintrollerLib.ControllerType.MotionPlus:
+                case NintrollerLib.ControllerType.InactiveMotionPlus:
+                case NintrollerLib.ControllerType.InactiveMotionPlusB:
                     img = "wiimote_black_24.png";
                     break;
 
                 case NintrollerLib.ControllerType.Nunchuk:
                 case NintrollerLib.ControllerType.NunchukB:
+                case NintrollerLib.ControllerType.MotionPlusNunchuk:
+                case NintrollerLib.ControllerType.InactiveMotionPlusNC:
                     img = "Wiimote+Nunchuck_black_24.png";
                     break;
 
                 case NintrollerLib.ControllerType.ClassicController:
+                case NintrollerLib.ControllerType.MotionPlusCC:
+                case NintrollerLib.ControllerType.InactiveMotionPlusCC:
                     img = "Classic_black_24.png";
                     break;
 

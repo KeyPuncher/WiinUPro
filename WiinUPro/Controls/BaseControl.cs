@@ -364,35 +364,7 @@ namespace WiinUPro
         protected virtual void OpenSelectedInput(object sender, RoutedEventArgs e)
         {
             string suffix = (sender as FrameworkElement)?.Tag?.ToString();
-            if (_menuOwnerTag == "mpGyro")
-            {
-                switch (suffix)
-                {
-                    case "UP": suffix = INPUT_NAMES.MOTION_PLUS.ANGLE_X_POS; break;
-                    case "DOWN": suffix = INPUT_NAMES.MOTION_PLUS.ANGLE_X_NEG; break;
-                    case "LEFT": suffix = INPUT_NAMES.MOTION_PLUS.ANGLE_Y_NEG; break;
-                    case "RIGHT": suffix = INPUT_NAMES.MOTION_PLUS.ANGLE_Y_POS; break;
-                    case "S": suffix = INPUT_NAMES.MOTION_PLUS.SPEED_Z; break;
-                    default: suffix = INPUT_NAMES.MOTION_PLUS.SPEED_X; break;
-                }
-
-                OnInputSelected?.Invoke(suffix);
-                return;
-            }
-
             OnInputSelected?.Invoke(_analogMenuInput + suffix);
-        }
-
-        private static string GetMotionPlusQuickAssignmentInput(string direction)
-        {
-            switch (direction)
-            {
-                case "UP": return INPUT_NAMES.MOTION_PLUS.SPEED_X_POS;
-                case "DOWN": return INPUT_NAMES.MOTION_PLUS.SPEED_X_NEG;
-                case "LEFT": return INPUT_NAMES.MOTION_PLUS.SPEED_Y_NEG;
-                case "RIGHT": return INPUT_NAMES.MOTION_PLUS.SPEED_Y_POS;
-                default: return null;
-            }
         }
 
         protected virtual void QuickAssign(string prefix, string type)
@@ -401,10 +373,7 @@ namespace WiinUPro
 
             if (type == Globalization.Translate("Context_Quick_Mouse"))
             {
-                args.Add(prefix + "UP", new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveUp) }));
-                args.Add(prefix + "DOWN", new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveDown) }));
-                args.Add(prefix + "LEFT", new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveLeft) }));
-                args.Add(prefix + "RIGHT", new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveRight) }));
+                AddRelativeMouseAssignments(args, prefix, 1.0f);
             }
             else if (type == "WASD")
             {
@@ -421,21 +390,6 @@ namespace WiinUPro
                 args.Add(prefix + "RIGHT", new AssignmentCollection(new List<IAssignment> { new KeyboardAssignment(InputManager.VirtualKeyCode.VK_RIGHT) }));
             }
 
-            if (_menuOwnerTag == "mpGyro" && args.Count > 0)
-            {
-                var motionPlusArgs = new Dictionary<string, AssignmentCollection>();
-                foreach (var item in args)
-                {
-                    string direction = item.Key.Substring(item.Key.Length - 2);
-                    string input = GetMotionPlusQuickAssignmentInput(direction);
-                    if (input != null)
-                        motionPlusArgs[input] = item.Value;
-                }
-
-                CallEvent_OnQuickAssign(motionPlusArgs);
-                return;
-            }
-
             CallEvent_OnQuickAssign(args);
         }
 
@@ -446,7 +400,7 @@ namespace WiinUPro
             if (item != null)
             {
                 var header = item.Header as string;
-                var tag = _inputPrefix + _menuOwnerTag ?? "" + item.Tag as string;
+                var tag = (_analogMenuInput ?? "") + (item.Tag as string ?? "");
 
                 if (header != null && tag != null)
                 {
@@ -479,26 +433,41 @@ namespace WiinUPro
                             break;
                     }
 
-                    string prefix = (_inputPrefix ?? "") + (_menuOwnerTag ?? "");
+                    string prefix = _analogMenuInput ?? "";
 
                     Dictionary<string, AssignmentCollection> args = new Dictionary<string, AssignmentCollection>();
-                    if (_menuOwnerTag == "mpGyro")
-                    {
-                        args.Add(INPUT_NAMES.MOTION_PLUS.SPEED_X_POS, new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveUp, speed) }));
-                        args.Add(INPUT_NAMES.MOTION_PLUS.SPEED_X_NEG, new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveDown, speed) }));
-                        args.Add(INPUT_NAMES.MOTION_PLUS.SPEED_Y_NEG, new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveLeft, speed) }));
-                        args.Add(INPUT_NAMES.MOTION_PLUS.SPEED_Y_POS, new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveRight, speed) }));
-                        CallEvent_OnQuickAssign(args);
-                        return;
-                    }
-
-                    args.Add(prefix + "UP", new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveUp, speed) }));
-                    args.Add(prefix + "DOWN", new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveDown, speed) }));
-                    args.Add(prefix + "LEFT", new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveLeft, speed) }));
-                    args.Add(prefix + "RIGHT", new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveRight, speed) }));
+                    AddRelativeMouseAssignments(args, prefix, speed);
                     CallEvent_OnQuickAssign(args);
                 }
             }
+        }
+
+        private static void AddRelativeMouseAssignments(
+            Dictionary<string, AssignmentCollection> assignments,
+            string prefix,
+            float rate)
+        {
+            if (prefix == INPUT_NAMES.MOTION_PLUS.PREFIX)
+            {
+                assignments.Add(INPUT_NAMES.MOTION_PLUS.SPEED_X_POS,
+                    new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveUp, rate) }));
+                assignments.Add(INPUT_NAMES.MOTION_PLUS.SPEED_X_NEG,
+                    new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveDown, rate) }));
+                assignments.Add(INPUT_NAMES.MOTION_PLUS.SPEED_Y_NEG,
+                    new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveLeft, rate) }));
+                assignments.Add(INPUT_NAMES.MOTION_PLUS.SPEED_Y_POS,
+                    new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveRight, rate) }));
+                return;
+            }
+
+            assignments.Add(prefix + "UP",
+                new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveUp, rate) }));
+            assignments.Add(prefix + "DOWN",
+                new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveDown, rate) }));
+            assignments.Add(prefix + "LEFT",
+                new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveLeft, rate) }));
+            assignments.Add(prefix + "RIGHT",
+                new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveRight, rate) }));
         }
 
         protected virtual void QuickAssignMouseAbsolute_Click(object sender, RoutedEventArgs e)

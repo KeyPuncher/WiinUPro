@@ -399,6 +399,8 @@ namespace WiinUPro
                 case INPUT_NAMES.MOTION_PLUS.ANGLE_X:
                 case INPUT_NAMES.MOTION_PLUS.ANGLE_X_POS:
                 case INPUT_NAMES.MOTION_PLUS.ANGLE_X_NEG:
+                case INPUT_NAMES.MOTION_PLUS.UP:
+                case INPUT_NAMES.MOTION_PLUS.DOWN:
                     gaugeGyroPitch.ToolTip = tooltip;
                     break;
                 case INPUT_NAMES.MOTION_PLUS.RAW_Y:
@@ -408,6 +410,8 @@ namespace WiinUPro
                 case INPUT_NAMES.MOTION_PLUS.ANGLE_Y:
                 case INPUT_NAMES.MOTION_PLUS.ANGLE_Y_POS:
                 case INPUT_NAMES.MOTION_PLUS.ANGLE_Y_NEG:
+                case INPUT_NAMES.MOTION_PLUS.LEFT:
+                case INPUT_NAMES.MOTION_PLUS.RIGHT:
                     gaugeGyroYaw.ToolTip = tooltip;
                     break;
                 case INPUT_NAMES.MOTION_PLUS.RAW_Z:
@@ -710,7 +714,7 @@ namespace WiinUPro
         protected override void QuickAssignMouseAbsolute_Click(object sender, RoutedEventArgs e)
         {
             Dictionary<string, AssignmentCollection> args = new Dictionary<string, AssignmentCollection>();
-            if (_menuOwnerTag == "mpGyro")
+            if (_analogMenuInput == INPUT_NAMES.MOTION_PLUS.PREFIX)
             {
                 args.Add(INPUT_NAMES.MOTION_PLUS.ANGLE_Y, new AssignmentCollection(new List<IAssignment> { new MouseAbsoluteAssignment(MousePosition.X) }));
                 args.Add(INPUT_NAMES.MOTION_PLUS.ANGLE_X, new AssignmentCollection(new List<IAssignment> { new MouseAbsoluteAssignment(MousePosition.Y) }));
@@ -770,7 +774,7 @@ namespace WiinUPro
             {
                 _menuOwnerTag = item.Tag as string;
                 SetupAnalogMenuForGyro();
-                _analogMenuInput = _inputPrefix + (item.Tag as string);
+                _analogMenuInput = _inputPrefix + INPUT_NAMES.MOTION_PLUS.PREFIX;
                 _analogMenu.IsOpen = true;
             }
         }
