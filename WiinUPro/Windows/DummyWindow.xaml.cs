@@ -268,6 +268,7 @@ namespace WiinUPro.Windows
 
                         var mpState = new WiimotePlus();
                         mpState.SetCalibration(Calibrations.Defaults.MotionPlusDefault); // sets gyroscope calibration
+                        mpState = Device.ConfigureWiimotePlus(mpState);
                         mpState.wiimote = new Wiimote { accelerometer = mpWiiAcc };
                         Device.State = mpState;
                     }
@@ -397,6 +398,18 @@ namespace WiinUPro.Windows
             AssertMotionPlusNear(motionPlus.GetValue(INPUT_NAMES.MOTION_PLUS.SPEED_X), 0, 0, message);
             AssertMotionPlusNear(motionPlus.GetValue(INPUT_NAMES.MOTION_PLUS.SPEED_Y), 0, 0, message);
             AssertMotionPlusNear(motionPlus.GetValue(INPUT_NAMES.MOTION_PLUS.SPEED_Z), 0, 0, message);
+
+            int motionPlusInputCount = 0;
+            foreach (var input in motionPlus)
+            {
+                if (input.Key.StartsWith("mp"))
+                {
+                    motionPlusInputCount++;
+                    AssertMotionPlusNear(input.Value, 0, 0, message);
+                }
+            }
+
+            AssertMotionPlus(motionPlusInputCount == 21, "Unavailable Motion Plus state did not enumerate neutral inputs.");
         }
 
 
@@ -417,7 +430,9 @@ namespace WiinUPro.Windows
 
             slow.UpdateOrientation(0.01, default(Accelerometer));
             AssertMotionPlusAngle(slow.PitchAngle, "Motion Plus pitch did not remain in the wrapped range.");
-            AssertMotionPlusNear(slow.Pitch, slow.PitchAngle / 45d, 0.001, "Motion Plus angle was not normalized by the gyro.");
+            AssertMotionPlusNear(slow.Pitch, 0, 0.001, "Motion Plus first orientation sample was not neutral.");
+            slow.UpdateOrientation(0.01, default(Accelerometer));
+            AssertMotionPlus(slow.Pitch > 0, "Motion Plus relative angle did not advance after the neutral sample.");
 
             var unavailable = new WiimotePlus(new Wiimote());
             AssertMotionPlusDisconnected(unavailable, "Unavailable Motion Plus state produced output.");

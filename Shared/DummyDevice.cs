@@ -74,7 +74,7 @@ namespace Shared
             else if (state is WiimotePlus)
             {
                 DeviceType = ControllerType.MotionPlus;
-                ConfigureWiimotePlus((WiimotePlus)state);
+                state = ConfigureWiimotePlus((WiimotePlus)state);
             }
             else if (state is Wiimote)
             {
@@ -169,7 +169,7 @@ namespace Shared
                 case ControllerType.MotionPlus:
                     var mpState = new WiimotePlus();
                     mpState.SetCalibration(Calibrations.CalibrationPreset.Default);
-                    ConfigureWiimotePlus(mpState);
+                    mpState = ConfigureWiimotePlus(mpState);
                     mpState.wiimote = GetCurrentWiimote();
                     State = mpState;
                     break;
@@ -250,7 +250,7 @@ namespace Shared
             guitar.joystick.rawY = (short)guitar.joystick.centerY;
         }
 
-        public void ConfigureWiimotePlus(WiimotePlus mpState)
+        public WiimotePlus ConfigureWiimotePlus(WiimotePlus mpState)
         {
             mpState.gyroscope.rawX = mpState.gyroscope.centerX;
             mpState.gyroscope.rawY = mpState.gyroscope.centerY;
@@ -263,6 +263,7 @@ namespace Shared
             mpState.gyroscope.slowZ = true;
             mpState.gyroscope.extensionConnected = false;
             mpState.gyroscope.RefreshNormalizedValues();
+            return mpState;
         }
 
         public void SetMotionPlusSample(

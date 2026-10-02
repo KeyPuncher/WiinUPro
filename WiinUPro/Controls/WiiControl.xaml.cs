@@ -710,6 +710,14 @@ namespace WiinUPro
         protected override void QuickAssignMouseAbsolute_Click(object sender, RoutedEventArgs e)
         {
             Dictionary<string, AssignmentCollection> args = new Dictionary<string, AssignmentCollection>();
+            if (_menuOwnerTag == "mpGyro")
+            {
+                args.Add(INPUT_NAMES.MOTION_PLUS.ANGLE_Y, new AssignmentCollection(new List<IAssignment> { new MouseAbsoluteAssignment(MousePosition.X) }));
+                args.Add(INPUT_NAMES.MOTION_PLUS.ANGLE_X, new AssignmentCollection(new List<IAssignment> { new MouseAbsoluteAssignment(MousePosition.Y) }));
+                CallEvent_OnQuickAssign(args);
+                return;
+            }
+
             args.Add(INPUT_NAMES.WIIMOTE.IR_X_NoDZ, new AssignmentCollection(new List<IAssignment> { new MouseAbsoluteAssignment(MousePosition.X) }));
             args.Add(INPUT_NAMES.WIIMOTE.IR_Y_NoDZ, new AssignmentCollection(new List<IAssignment> { new MouseAbsoluteAssignment(MousePosition.Y) }));
             CallEvent_OnQuickAssign(args);

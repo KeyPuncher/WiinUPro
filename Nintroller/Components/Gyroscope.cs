@@ -93,6 +93,14 @@ namespace NintrollerLib
             YawAngle   += SpeedAngleY * dt;
             RollAngle  += SpeedAngleZ * dt;
 
+            if (!hasReference)
+            {
+                referencePitch = PitchAngle;
+                referenceYaw = YawAngle;
+                referenceRoll = RollAngle;
+                hasReference = true;
+            }
+
             // Complementary filter: blend gyro with accelerometer for pitch/roll (yaw can't be gravity-corrected)
             if (acc.X != 0 || acc.Y != 0 || acc.Z != 0)
             {
@@ -130,9 +138,9 @@ namespace NintrollerLib
         {
             GyroCalibration values = EffectiveCalibration;
 
-            Pitch = GyroCalibration.NormalizeAngle(PitchAngle, values.angleCenterX, values.angleRangeX);
-            Yaw = GyroCalibration.NormalizeAngle(YawAngle, values.angleCenterY, values.angleRangeY);
-            Roll = GyroCalibration.NormalizeAngle(RollAngle, values.angleCenterZ, values.angleRangeZ);
+            Pitch = GyroCalibration.NormalizeAngle(RelativePitch, 0, values.angleRangeX);
+            Yaw = GyroCalibration.NormalizeAngle(RelativeYaw, 0, values.angleRangeY);
+            Roll = GyroCalibration.NormalizeAngle(RelativeRoll, 0, values.angleRangeZ);
         }
 
         private double WrapAngle(double angle)
@@ -163,6 +171,13 @@ namespace NintrollerLib
             referenceYaw = YawAngle;
             referenceRoll = RollAngle;
             hasReference = true;
+            RefreshNormalizedAngleValues();
+        }
+
+        public void ClearOrientationReference()
+        {
+            hasReference = false;
+            RefreshNormalizedAngleValues();
         }
 
         public double RelativePitch

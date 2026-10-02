@@ -2,6 +2,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using NintrollerLib;
 using Shared;
 
 namespace WiinUPro
@@ -180,15 +181,15 @@ namespace WiinUPro
             int i = 0;
             for (; i < 4; ++i)
             {
-                (_analogMenu.Items[i] as MenuItem).Visibility = Visibility.Collapsed;
+                    (_analogMenu.Items[i] as MenuItem).Visibility = Visibility.Visible;
             }
 
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
-            (_analogMenu.Items[i++] as Separator).Visibility = Visibility.Collapsed;
+            (_analogMenu.Items[i++] as Separator).Visibility = Visibility.Visible;
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Visible;
-            (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
+            (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Visible;
             (_analogMenu.Items[i++] as Separator).Visibility = Visibility.Visible;
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
@@ -362,7 +363,36 @@ namespace WiinUPro
 
         protected virtual void OpenSelectedInput(object sender, RoutedEventArgs e)
         {
-            OnInputSelected?.Invoke(_analogMenuInput + (sender as FrameworkElement)?.Tag?.ToString());
+            string suffix = (sender as FrameworkElement)?.Tag?.ToString();
+            if (_menuOwnerTag == "mpGyro")
+            {
+                switch (suffix)
+                {
+                    case "UP": suffix = INPUT_NAMES.MOTION_PLUS.ANGLE_X_POS; break;
+                    case "DOWN": suffix = INPUT_NAMES.MOTION_PLUS.ANGLE_X_NEG; break;
+                    case "LEFT": suffix = INPUT_NAMES.MOTION_PLUS.ANGLE_Y_NEG; break;
+                    case "RIGHT": suffix = INPUT_NAMES.MOTION_PLUS.ANGLE_Y_POS; break;
+                    case "S": suffix = INPUT_NAMES.MOTION_PLUS.SPEED_Z; break;
+                    default: suffix = INPUT_NAMES.MOTION_PLUS.SPEED_X; break;
+                }
+
+                OnInputSelected?.Invoke(suffix);
+                return;
+            }
+
+            OnInputSelected?.Invoke(_analogMenuInput + suffix);
+        }
+
+        private static string GetMotionPlusQuickAssignmentInput(string direction)
+        {
+            switch (direction)
+            {
+                case "UP": return INPUT_NAMES.MOTION_PLUS.SPEED_X_POS;
+                case "DOWN": return INPUT_NAMES.MOTION_PLUS.SPEED_X_NEG;
+                case "LEFT": return INPUT_NAMES.MOTION_PLUS.SPEED_Y_NEG;
+                case "RIGHT": return INPUT_NAMES.MOTION_PLUS.SPEED_Y_POS;
+                default: return null;
+            }
         }
 
         protected virtual void QuickAssign(string prefix, string type)
@@ -389,6 +419,21 @@ namespace WiinUPro
                 args.Add(prefix + "DOWN", new AssignmentCollection(new List<IAssignment> { new KeyboardAssignment(InputManager.VirtualKeyCode.VK_DOWN) }));
                 args.Add(prefix + "LEFT", new AssignmentCollection(new List<IAssignment> { new KeyboardAssignment(InputManager.VirtualKeyCode.VK_LEFT) }));
                 args.Add(prefix + "RIGHT", new AssignmentCollection(new List<IAssignment> { new KeyboardAssignment(InputManager.VirtualKeyCode.VK_RIGHT) }));
+            }
+
+            if (_menuOwnerTag == "mpGyro" && args.Count > 0)
+            {
+                var motionPlusArgs = new Dictionary<string, AssignmentCollection>();
+                foreach (var item in args)
+                {
+                    string direction = item.Key.Substring(item.Key.Length - 2);
+                    string input = GetMotionPlusQuickAssignmentInput(direction);
+                    if (input != null)
+                        motionPlusArgs[input] = item.Value;
+                }
+
+                CallEvent_OnQuickAssign(motionPlusArgs);
+                return;
             }
 
             CallEvent_OnQuickAssign(args);
@@ -437,6 +482,16 @@ namespace WiinUPro
                     string prefix = (_inputPrefix ?? "") + (_menuOwnerTag ?? "");
 
                     Dictionary<string, AssignmentCollection> args = new Dictionary<string, AssignmentCollection>();
+                    if (_menuOwnerTag == "mpGyro")
+                    {
+                        args.Add(INPUT_NAMES.MOTION_PLUS.SPEED_X_POS, new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveUp, speed) }));
+                        args.Add(INPUT_NAMES.MOTION_PLUS.SPEED_X_NEG, new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveDown, speed) }));
+                        args.Add(INPUT_NAMES.MOTION_PLUS.SPEED_Y_NEG, new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveLeft, speed) }));
+                        args.Add(INPUT_NAMES.MOTION_PLUS.SPEED_Y_POS, new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveRight, speed) }));
+                        CallEvent_OnQuickAssign(args);
+                        return;
+                    }
+
                     args.Add(prefix + "UP", new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveUp, speed) }));
                     args.Add(prefix + "DOWN", new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveDown, speed) }));
                     args.Add(prefix + "LEFT", new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveLeft, speed) }));

@@ -54,7 +54,15 @@ namespace NintrollerLib
             if (offset > 0 && data.Length >= offset + 6)
             {
                 if (PassthroughEnabled && (data[offset + 5] & 0x02) == 0)
+                {
+                    MotionPlusConnected = false;
+                    gyroscope.ClearOrientationReference();
+                    gyroscope.SpeedAngleX = 0;
+                    gyroscope.SpeedAngleY = 0;
+                    gyroscope.SpeedAngleZ = 0;
+                    gyroscope.RefreshNormalizedValues();
                     return;
+                }
 
                 gyroscope.Parse(data, offset);
                 MotionPlusConnected = true;
@@ -70,6 +78,7 @@ namespace NintrollerLib
             else
             {
                 MotionPlusConnected = false;
+                gyroscope.ClearOrientationReference();
                 gyroscope.SpeedAngleX = 0;
                 gyroscope.SpeedAngleY = 0;
                 gyroscope.SpeedAngleZ = 0;
@@ -224,19 +233,16 @@ namespace NintrollerLib
                 yield return input;
             }
 
-            if (!MotionPlusConnected)
-                yield break;
+            double normSpeedX = MotionPlusConnected ? gyroscope.SpeedX : 0;
+            double normSpeedY = MotionPlusConnected ? gyroscope.SpeedY : 0;
+            double normSpeedZ = MotionPlusConnected ? gyroscope.SpeedZ : 0;
+            double normAngleX = MotionPlusConnected ? gyroscope.Pitch : 0;
+            double normAngleY = MotionPlusConnected ? gyroscope.Yaw : 0;
+            double normAngleZ = MotionPlusConnected ? gyroscope.Roll : 0;
 
-            double normSpeedX = gyroscope.SpeedX;
-            double normSpeedY = gyroscope.SpeedY;
-            double normSpeedZ = gyroscope.SpeedZ;
-            double normAngleX = gyroscope.Pitch;
-            double normAngleY = gyroscope.Yaw;
-            double normAngleZ = gyroscope.Roll;
-
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.RAW_X, gyroscope.rawX);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.RAW_Y, gyroscope.rawY);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.RAW_Z, gyroscope.rawZ);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.RAW_X, MotionPlusConnected ? gyroscope.rawX : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.RAW_Y, MotionPlusConnected ? gyroscope.rawY : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.RAW_Z, MotionPlusConnected ? gyroscope.rawZ : 0);
 
             yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_X, (float)normSpeedX);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_Y, (float)normSpeedY);
