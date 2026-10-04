@@ -138,9 +138,9 @@ namespace NintrollerLib
         {
             GyroCalibration values = EffectiveCalibration;
 
-            Pitch = GyroCalibration.NormalizeAngle(RelativePitch, 0, values.angleRangeX);
-            Yaw = GyroCalibration.NormalizeAngle(RelativeYaw, 0, values.angleRangeY);
-            Roll = GyroCalibration.NormalizeAngle(RelativeRoll, 0, values.angleRangeZ);
+            Pitch = GyroCalibration.NormalizeAngle(RelativePitch, 0, values.angleRangeX, values.angleDeadzoneX);
+            Yaw = GyroCalibration.NormalizeAngle(RelativeYaw, 0, values.angleRangeY, values.angleDeadzoneY);
+            Roll = GyroCalibration.NormalizeAngle(RelativeRoll, 0, values.angleRangeZ, values.angleDeadzoneZ);
         }
 
         private double WrapAngle(double angle)

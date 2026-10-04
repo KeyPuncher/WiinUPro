@@ -24,6 +24,11 @@ namespace NintrollerLib
         public double angleRangeY;
         public double angleRangeZ;
 
+        // Angle dead zone in degrees around the runtime center.
+        public double angleDeadzoneX;
+        public double angleDeadzoneY;
+        public double angleDeadzoneZ;
+
         /// <summary>
         /// Default calibration: 380 deg/s = full speed, ±45° = full angle deflection,
         /// centers at 0° (flat on a table pointing forward).
@@ -41,6 +46,10 @@ namespace NintrollerLib
             angleRangeX = 45.0,
             angleRangeY = 45.0,
             angleRangeZ = 45.0,
+
+            angleDeadzoneX = 0.0,
+            angleDeadzoneY = 0.0,
+            angleDeadzoneZ = 0.0,
         };
 
         /// <summary>
@@ -57,6 +66,14 @@ namespace NintrollerLib
         /// </summary>
         public static double NormalizeAngle(double angle, double center, double range)
         {
+            return NormalizeAngle(angle, center, range, 0);
+        }
+
+        /// <summary>
+        /// Normalizes an angle with a dead zone around the center to -1.0..+1.0.
+        /// </summary>
+        public static double NormalizeAngle(double angle, double center, double range, double deadzone)
+        {
             if (range <= 0) return 0;
 
             // Convert 0-360 to ±180 relative to center
@@ -65,7 +82,15 @@ namespace NintrollerLib
             if (delta > 180) delta -= 360;
             else if (delta < -180) delta += 360;
 
-            return Math.Max(-1.0, Math.Min(1.0, delta / range));
+            deadzone = Math.Max(0, Math.Min(Math.Abs(range) - double.Epsilon, deadzone));
+            double magnitude = Math.Abs(delta);
+            if (magnitude <= deadzone)
+                return 0;
+
+            double activeRange = range - deadzone;
+            double normalizedMagnitude = (magnitude - deadzone) / activeRange;
+            normalizedMagnitude = Math.Max(0, Math.Min(1.0, normalizedMagnitude));
+            return Math.Sign(delta) * normalizedMagnitude;
         }
     }
 }

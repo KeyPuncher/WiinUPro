@@ -74,6 +74,9 @@
         <SolidColorBrush x:Key="TextBody" Color="{StaticResource B850}" />
         <SolidColorBrush x:Key="Outline" Color="{StaticResource Denim}" />
         <SolidColorBrush x:Key="OutlineHighlight" Color ="{StaticResource Blue}" />
+        <SolidColorBrush x:Key="OrangeBrush" Color="{StaticResource Orange}" />
+        <SolidColorBrush x:Key="BlueBrush" Color="{StaticResource Blue}" />
+        <SolidColorBrush x:Key="GreenBrush" Color="{StaticResource Green}" />
         <SolidColorBrush x:Key="ButtonBasic" Color="{StaticResource DenimDark}" />
         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1" x:Key="KeyboardKey">
             <GradientStop Color="{StaticResource B300}" Offset="0"/>

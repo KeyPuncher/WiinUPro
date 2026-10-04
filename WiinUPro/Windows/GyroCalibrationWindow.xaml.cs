@@ -1,3 +1,4 @@
+using System;
 using NintrollerLib;
 using System.Windows;
 
@@ -46,6 +47,9 @@ namespace WiinUPro.Windows
             lblLivePitchAngle.Text = $"{NormDeg(gyro.PitchAngle):F1}°";
             lblLiveYawAngle.Text   = $"{NormDeg(gyro.YawAngle):F1}°";
             lblLiveRollAngle.Text  = $"{NormDeg(gyro.RollAngle):F1}°";
+            lblLivePitchNormalized.Text = $"angle {gyro.Pitch:F2} / speed {gyro.SpeedX:F2}";
+            lblLiveYawNormalized.Text = $"angle {gyro.Yaw:F2} / speed {gyro.SpeedY:F2}";
+            lblLiveRollNormalized.Text = $"angle {gyro.Roll:F2} / speed {gyro.SpeedZ:F2}";
         }
 
         private void LoadToUI(GyroCalibration cal)
@@ -57,14 +61,23 @@ namespace WiinUPro.Windows
             sliderAngleX.Value = cal.angleRangeX;
             sliderAngleY.Value = cal.angleRangeY;
             sliderAngleZ.Value = cal.angleRangeZ;
+            sliderDeadzoneX.Maximum = Math.Min(40, Math.Max(0, sliderAngleX.Value - 1));
+            sliderDeadzoneY.Maximum = Math.Min(40, Math.Max(0, sliderAngleY.Value - 1));
+            sliderDeadzoneZ.Maximum = Math.Min(40, Math.Max(0, sliderAngleZ.Value - 1));
+            sliderDeadzoneX.Value = Math.Min(sliderDeadzoneX.Maximum, Math.Max(0, cal.angleDeadzoneX));
+            sliderDeadzoneY.Value = Math.Min(sliderDeadzoneY.Maximum, Math.Max(0, cal.angleDeadzoneY));
+            sliderDeadzoneZ.Value = Math.Min(sliderDeadzoneZ.Maximum, Math.Max(0, cal.angleDeadzoneZ));
 
             lblCenterX.Text = $"{NormDeg(cal.angleCenterX):F1}°";
             lblCenterY.Text = $"{NormDeg(cal.angleCenterY):F1}°";
             lblCenterZ.Text = $"{NormDeg(cal.angleCenterZ):F1}°";
         }
 
-        private void ReadFromUI()
+        private bool ReadFromUI()
         {
+            if (!ValidateAngleSettings())
+                return false;
+
             _calibration.speedMaxX = sliderSpeedX.Value;
             _calibration.speedMaxY = sliderSpeedY.Value;
             _calibration.speedMaxZ = sliderSpeedZ.Value;
@@ -72,6 +85,27 @@ namespace WiinUPro.Windows
             _calibration.angleRangeX = sliderAngleX.Value;
             _calibration.angleRangeY = sliderAngleY.Value;
             _calibration.angleRangeZ = sliderAngleZ.Value;
+            _calibration.angleDeadzoneX = sliderDeadzoneX.Value;
+            _calibration.angleDeadzoneY = sliderDeadzoneY.Value;
+            _calibration.angleDeadzoneZ = sliderDeadzoneZ.Value;
+            return true;
+        }
+
+        private bool ValidateAngleSettings()
+        {
+            if (sliderDeadzoneX.Value >= sliderAngleX.Value ||
+                sliderDeadzoneY.Value >= sliderAngleY.Value ||
+                sliderDeadzoneZ.Value >= sliderAngleZ.Value)
+            {
+                MessageBox.Show(
+                    "Each angle dead zone must be smaller than its angle range.",
+                    "Invalid gyro calibration",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return false;
+            }
+
+            return true;
         }
 
         /// <summary>Converts a 0-360 angle to ±180 for display.</summary>
@@ -104,19 +138,46 @@ namespace WiinUPro.Windows
         private void SliderAngleX_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (IsInitialized)
+            {
                 lblAngleX.Content = $"±{e.NewValue:F0}°";
+                sliderDeadzoneX.Maximum = Math.Min(40, Math.Max(0, e.NewValue - 1));
+            }
         }
 
         private void SliderAngleY_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (IsInitialized)
+            {
                 lblAngleY.Content = $"±{e.NewValue:F0}°";
+                sliderDeadzoneY.Maximum = Math.Min(40, Math.Max(0, e.NewValue - 1));
+            }
         }
 
         private void SliderAngleZ_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (IsInitialized)
+            {
                 lblAngleZ.Content = $"±{e.NewValue:F0}°";
+                sliderDeadzoneZ.Maximum = Math.Min(40, Math.Max(0, e.NewValue - 1));
+            }
+        }
+
+        private void SliderDeadzoneX_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (IsInitialized)
+                lblDeadzoneX.Content = $"{e.NewValue:F0}°";
+        }
+
+        private void SliderDeadzoneY_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (IsInitialized)
+                lblDeadzoneY.Content = $"{e.NewValue:F0}°";
+        }
+
+        private void SliderDeadzoneZ_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (IsInitialized)
+                lblDeadzoneZ.Content = $"{e.NewValue:F0}°";
         }
 
         #endregion
@@ -145,7 +206,8 @@ namespace WiinUPro.Windows
 
         private void BtnAccept_Click(object sender, RoutedEventArgs e)
         {
-            ReadFromUI();
+            if (!ReadFromUI())
+                return;
             Apply = true;
             Close();
         }
@@ -157,7 +219,8 @@ namespace WiinUPro.Windows
 
         private void BtnSave_Click(object sender, RoutedEventArgs e)
         {
-            ReadFromUI();
+            if (!ReadFromUI())
+                return;
 
             var dialog = new Microsoft.Win32.SaveFileDialog
             {

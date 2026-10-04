@@ -525,9 +525,30 @@ namespace WiinUPro.Windows
             var calibration = GyroCalibration.Default;
             calibration.speedMaxX = 500;
             calibration.angleRangeX = 60;
+            calibration.angleDeadzoneX = 10;
             unavailable.SetCalibration(calibration);
             AssertMotionPlusNear(unavailable.gyroCalibration.speedMaxX, 500, 0, "Motion Plus speed calibration was not applied.");
             AssertMotionPlusNear(unavailable.gyroCalibration.angleRangeX, 60, 0, "Motion Plus angle calibration was not applied.");
+            AssertMotionPlusNear(unavailable.gyroCalibration.angleDeadzoneX, 10, 0, "Motion Plus angle dead zone was not applied.");
+
+            AssertMotionPlusNear(GyroCalibration.NormalizeAngle(5, 0, 45, 10), 0, 0, "Angle dead zone did not suppress small movement.");
+            AssertMotionPlusNear(GyroCalibration.NormalizeAngle(27.5, 0, 45, 10), 0.5, 0.001, "Angle dead zone did not preserve calibrated range.");
+            AssertMotionPlusNear(GyroCalibration.NormalizeAngle(-45, 0, 45, 10), -1, 0, "Negative angle calibration was not normalized independently.");
+
+            var firstAssignmentCalibration = GyroCalibration.Default;
+            firstAssignmentCalibration.angleRangeX = 30;
+            var secondAssignmentCalibration = GyroCalibration.Default;
+            secondAssignmentCalibration.angleRangeX = 90;
+            AssertMotionPlusNear(
+                GyroCalibration.NormalizeAngle(15, 0, firstAssignmentCalibration.angleRangeX),
+                0.5,
+                0.001,
+                "First calibrated assignment source changed unexpectedly.");
+            AssertMotionPlusNear(
+                GyroCalibration.NormalizeAngle(15, 0, secondAssignmentCalibration.angleRangeX),
+                1d / 6d,
+                0.001,
+                "Second calibrated assignment source changed unexpectedly.");
         }
 
         private static Gyroscope ParseMotionPlusSample(int delta, bool slowMode)
