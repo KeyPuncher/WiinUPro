@@ -557,6 +557,11 @@ namespace WiinUPro.Windows
             AssertMotionPlusNear(OrientationPreview.ClampNormalized(-2), -1, 0, "Orientation preview did not clamp negative input.");
             AssertMotionPlusNear(OrientationPreview.ClampNormalized(2), 1, 0, "Orientation preview did not clamp positive input.");
 
+            var captured = OrientationPreview.CaptureNormalizedInputs(2, -2, 0.25);
+            AssertMotionPlusNear(captured.Pitch, 1, 0, "Preview pitch input was not clamped independently.");
+            AssertMotionPlusNear(captured.Yaw, -1, 0, "Preview yaw input was not clamped independently.");
+            AssertMotionPlusNear(captured.Roll, 0.25, 0, "Preview roll input was changed unexpectedly.");
+
             var neutral = OrientationPreview.CalculateForwardPoint(0, 0, 0);
             var positiveYaw = OrientationPreview.CalculateForwardPoint(0, 1, 0);
             var negativeYaw = OrientationPreview.CalculateForwardPoint(0, -1, 0);
@@ -567,6 +572,44 @@ namespace WiinUPro.Windows
             AssertMotionPlus(negativeYaw.X < neutral.X, "Orientation preview negative yaw direction was inverted.");
             AssertMotionPlus(positivePitch.Y < neutral.Y, "Orientation preview positive pitch direction was inverted.");
             AssertMotionPlus(negativePitch.Y > neutral.Y, "Orientation preview negative pitch direction was inverted.");
+
+            var fullTurn = OrientationPreview.CalculateForwardPointFromAngles(0, 180, 0);
+            AssertMotionPlus(Math.Abs(fullTurn.X - neutral.X) > 20, "Absolute yaw did not move beyond the normalized preview range.");
+            var wrapped = OrientationPreview.CalculateForwardPointFromAngles(0, 361, 0);
+            var oneDegree = OrientationPreview.CalculateForwardPointFromAngles(0, 1, 0);
+            AssertMotionPlusNear(wrapped.X, oneDegree.X, 0.001, "Absolute angle geometry did not wrap continuously.");
+
+            var assignmentGyro = ParseMotionPlusSample(100, true);
+            var previewInputs = OrientationPreview.CaptureNormalizedInputs(
+                assignmentGyro.Pitch,
+                assignmentGyro.Yaw,
+                assignmentGyro.Roll);
+            AssertMotionPlusNear(previewInputs.Pitch, assignmentGyro.Pitch, 0, "Preview pitch diverged from mpAngleX.");
+            AssertMotionPlusNear(previewInputs.Yaw, assignmentGyro.Yaw, 0, "Preview yaw diverged from mpAngleY.");
+            AssertMotionPlusNear(previewInputs.Roll, assignmentGyro.Roll, 0, "Preview roll diverged from mpAngleZ.");
+
+            var preview = new OrientationPreview
+            {
+                UseAbsoluteAngles = true,
+                Availability = OrientationAvailability.Active,
+                PitchAngle = 10,
+                YawAngle = 359,
+                RollAngle = 20,
+                StatusText = string.Empty
+            };
+            AssertMotionPlus(preview.Availability == OrientationAvailability.Active,
+                "Orientation preview did not enter the active state.");
+            preview.Availability = OrientationAvailability.Unavailable;
+            preview.StatusText = "Motion Plus unavailable";
+            AssertMotionPlus(preview.Availability == OrientationAvailability.Unavailable,
+                "Orientation preview did not expose the unavailable state.");
+            preview.PitchAngle = 11;
+            preview.YawAngle = 1;
+            preview.RollAngle = 21;
+            preview.Availability = OrientationAvailability.Active;
+            preview.StatusText = string.Empty;
+            AssertMotionPlus(preview.Availability == OrientationAvailability.Active,
+                "Orientation preview did not recover to the active state.");
         }
 
         private static Gyroscope ParseMotionPlusSample(int delta, bool slowMode)

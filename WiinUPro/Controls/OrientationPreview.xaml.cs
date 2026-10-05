@@ -36,6 +36,22 @@ namespace WiinUPro
             DependencyProperty.Register("Roll", typeof(double), typeof(OrientationPreview),
                 new PropertyMetadata(0d, OnOrientationChanged));
 
+        public static readonly DependencyProperty PitchAngleProperty =
+            DependencyProperty.Register("PitchAngle", typeof(double), typeof(OrientationPreview),
+                new PropertyMetadata(0d, OnOrientationChanged));
+
+        public static readonly DependencyProperty YawAngleProperty =
+            DependencyProperty.Register("YawAngle", typeof(double), typeof(OrientationPreview),
+                new PropertyMetadata(0d, OnOrientationChanged));
+
+        public static readonly DependencyProperty RollAngleProperty =
+            DependencyProperty.Register("RollAngle", typeof(double), typeof(OrientationPreview),
+                new PropertyMetadata(0d, OnOrientationChanged));
+
+        public static readonly DependencyProperty UseAbsoluteAnglesProperty =
+            DependencyProperty.Register("UseAbsoluteAngles", typeof(bool), typeof(OrientationPreview),
+                new PropertyMetadata(false, OnOrientationChanged));
+
         public static readonly DependencyProperty AvailabilityProperty =
             DependencyProperty.Register("Availability", typeof(OrientationAvailability), typeof(OrientationPreview),
                 new PropertyMetadata(OrientationAvailability.Unavailable, OnStateChanged));
@@ -70,6 +86,30 @@ namespace WiinUPro
             set { SetValue(RollProperty, value); }
         }
 
+        public double PitchAngle
+        {
+            get { return (double)GetValue(PitchAngleProperty); }
+            set { SetValue(PitchAngleProperty, value); }
+        }
+
+        public double YawAngle
+        {
+            get { return (double)GetValue(YawAngleProperty); }
+            set { SetValue(YawAngleProperty, value); }
+        }
+
+        public double RollAngle
+        {
+            get { return (double)GetValue(RollAngleProperty); }
+            set { SetValue(RollAngleProperty, value); }
+        }
+
+        public bool UseAbsoluteAngles
+        {
+            get { return (bool)GetValue(UseAbsoluteAnglesProperty); }
+            set { SetValue(UseAbsoluteAnglesProperty, value); }
+        }
+
         public OrientationAvailability Availability
         {
             get { return (OrientationAvailability)GetValue(AvailabilityProperty); }
@@ -94,6 +134,14 @@ namespace WiinUPro
             set { SetValue(ShowLabelsProperty, value); }
         }
 
+        private bool _visualAnglesInitialized;
+        private double _lastPitchAngle;
+        private double _lastYawAngle;
+        private double _lastRollAngle;
+        private double _unwrappedPitchAngle;
+        private double _unwrappedYawAngle;
+        private double _unwrappedRollAngle;
+
         public OrientationPreview()
         {
             InitializeComponent();
@@ -107,23 +155,78 @@ namespace WiinUPro
             return value;
         }
 
+        public static OrientationRenderInputs CaptureNormalizedInputs(double pitch, double yaw, double roll)
+        {
+            return new OrientationRenderInputs(
+                ClampNormalized(pitch),
+                ClampNormalized(yaw),
+                ClampNormalized(roll));
+        }
+
         public static Point CalculateForwardPoint(double pitch, double yaw, double roll)
         {
+            OrientationRenderInputs inputs = CaptureNormalizedInputs(pitch, yaw, roll);
             Point3D forward = Rotate(new Point3D(0, 0, BodyLength / 2 + 28),
-                ClampNormalized(pitch) * 35,
-                ClampNormalized(yaw) * 35,
-                ClampNormalized(roll) * 35);
+                inputs.Pitch * 35,
+                inputs.Yaw * 35,
+                inputs.Roll * 35);
+            return Project(forward);
+        }
+
+        public static Point CalculateForwardPointFromAngles(double pitchAngle, double yawAngle, double rollAngle)
+        {
+            Point3D forward = Rotate(new Point3D(0, 0, BodyLength / 2 + 28),
+                pitchAngle,
+                yawAngle,
+                rollAngle);
             return Project(forward);
         }
 
         private void UpdateVisual()
         {
-            double pitch = ClampNormalized(Pitch);
-            double yaw = ClampNormalized(Yaw);
-            double roll = ClampNormalized(Roll);
-            double pitchAngle = pitch * 35;
-            double yawAngle = yaw * 35;
-            double rollAngle = roll * 35;
+            if (Availability != OrientationAvailability.Active)
+                _visualAnglesInitialized = false;
+
+            OrientationRenderInputs inputs = CaptureNormalizedInputs(Pitch, Yaw, Roll);
+            double pitch = inputs.Pitch;
+            double yaw = inputs.Yaw;
+            double roll = inputs.Roll;
+            double pitchAngle;
+            double yawAngle;
+            double rollAngle;
+
+            if (UseAbsoluteAngles)
+            {
+                if (!_visualAnglesInitialized)
+                {
+                    _lastPitchAngle = PitchAngle;
+                    _lastYawAngle = YawAngle;
+                    _lastRollAngle = RollAngle;
+                    _unwrappedPitchAngle = PitchAngle;
+                    _unwrappedYawAngle = YawAngle;
+                    _unwrappedRollAngle = RollAngle;
+                    _visualAnglesInitialized = true;
+                }
+                else
+                {
+                    _unwrappedPitchAngle += ShortestAngleDelta(_lastPitchAngle, PitchAngle);
+                    _unwrappedYawAngle += ShortestAngleDelta(_lastYawAngle, YawAngle);
+                    _unwrappedRollAngle += ShortestAngleDelta(_lastRollAngle, RollAngle);
+                    _lastPitchAngle = PitchAngle;
+                    _lastYawAngle = YawAngle;
+                    _lastRollAngle = RollAngle;
+                }
+
+                pitchAngle = _unwrappedPitchAngle;
+                yawAngle = _unwrappedYawAngle;
+                rollAngle = _unwrappedRollAngle;
+            }
+            else
+            {
+                pitchAngle = pitch * 35;
+                yawAngle = yaw * 35;
+                rollAngle = roll * 35;
+            }
 
             Point3D[] corners =
             {
@@ -146,7 +249,9 @@ namespace WiinUPro
             bodyFront.Points = Points(projected[4], projected[5], projected[6], projected[7]);
 
             Point front = Project(Rotate(new Point3D(0, 0, BodyLength / 2 + 4), pitchAngle, yawAngle, rollAngle));
-            Point cue = CalculateForwardPoint(pitch, yaw, roll);
+            Point cue = UseAbsoluteAngles
+                ? CalculateForwardPointFromAngles(pitchAngle, yawAngle, rollAngle)
+                : CalculateForwardPoint(pitch, yaw, roll);
             forwardLine.X1 = front.X;
             forwardLine.Y1 = front.Y;
             forwardLine.X2 = cue.X;
@@ -156,10 +261,30 @@ namespace WiinUPro
             Canvas.SetLeft(referenceMarker, CenterX - 4);
             Canvas.SetTop(referenceMarker, CenterY - 4);
             referenceMarker.Visibility = ReferenceActive ? Visibility.Visible : Visibility.Collapsed;
-            pitchLabel.Text = ShowLabels ? string.Format("Pitch {0:0.00}", pitch) : string.Empty;
-            yawLabel.Text = ShowLabels ? string.Format("Yaw {0:0.00}", yaw) : string.Empty;
-            rollLabel.Text = ShowLabels ? string.Format("Roll {0:0.00}", roll) : string.Empty;
+            pitchLabel.Text = ShowLabels
+                ? string.Format("Pitch {0:0.00} ({1:0}°)", pitch, UseAbsoluteAngles ? NormalizeAngleForLabel(PitchAngle) : pitchAngle)
+                : string.Empty;
+            yawLabel.Text = ShowLabels
+                ? string.Format("Yaw {0:0.00} ({1:0}°)", yaw, UseAbsoluteAngles ? NormalizeAngleForLabel(YawAngle) : yawAngle)
+                : string.Empty;
+            rollLabel.Text = ShowLabels
+                ? string.Format("Roll {0:0.00} ({1:0}°)", roll, UseAbsoluteAngles ? NormalizeAngleForLabel(RollAngle) : rollAngle)
+                : string.Empty;
             UpdateStateVisual();
+        }
+
+        private static double NormalizeAngleForLabel(double angle)
+        {
+            angle %= 360d;
+            return angle < 0 ? angle + 360d : angle;
+        }
+
+        private static double ShortestAngleDelta(double previous, double current)
+        {
+            double delta = current - previous;
+            while (delta > 180d) delta -= 360d;
+            while (delta < -180d) delta += 360d;
+            return delta;
         }
 
         private void UpdateStateVisual()
@@ -229,7 +354,10 @@ namespace WiinUPro
 
         private static void OnOrientationChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            ((OrientationPreview)d).UpdateVisual();
+            OrientationPreview preview = (OrientationPreview)d;
+            if (e.Property == UseAbsoluteAnglesProperty && !(bool)e.NewValue)
+                preview._visualAnglesInitialized = false;
+            preview.UpdateVisual();
         }
 
         private static void OnStateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -248,6 +376,21 @@ namespace WiinUPro
                 X = x;
                 Y = y;
                 Z = z;
+            }
+
+        }
+
+        public struct OrientationRenderInputs
+        {
+            public readonly double Pitch;
+            public readonly double Yaw;
+            public readonly double Roll;
+
+            public OrientationRenderInputs(double pitch, double yaw, double roll)
+            {
+                Pitch = pitch;
+                Yaw = yaw;
+                Roll = roll;
             }
         }
     }

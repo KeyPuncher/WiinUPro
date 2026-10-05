@@ -93,6 +93,10 @@ namespace WiinUPro
                 orientationPreview.Pitch = mp.gyroscope.Pitch;
                 orientationPreview.Yaw = mp.gyroscope.Yaw;
                 orientationPreview.Roll = mp.gyroscope.Roll;
+                orientationPreview.PitchAngle = mp.gyroscope.PitchAngle;
+                orientationPreview.YawAngle = mp.gyroscope.YawAngle;
+                orientationPreview.RollAngle = mp.gyroscope.RollAngle;
+                orientationPreview.UseAbsoluteAngles = mp.MotionPlusConnected;
                 orientationPreview.Availability = mp.MotionPlusConnected
                     ? OrientationAvailability.Active
                     : OrientationAvailability.Unavailable;
