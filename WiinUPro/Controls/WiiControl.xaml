@@ -39,7 +39,7 @@
                     <local:ArcGauge x:Name="gaugeAccelZ" LabelText="Z" Mode="Needle" AccentColor="#AAFFAA" Margin="205,465,210,150"/>
                 </Grid>
                 <!-- Gyroscope (if connected) -->
-                <Canvas x:Name="viewGyroRow" Visibility="Visible" Height="292" Width="173" Canvas.Left="397" Canvas.Top="177" Tag="mpGyro"  MouseLeftButtonUp="OpenGyroMenu" MouseRightButtonUp="OpenGyroMenu" ToolTip="UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET">
+                <Canvas x:Name="viewGyroRow" Visibility="Visible" Height="292" Width="350" Canvas.Left="397" Canvas.Top="177" Tag="mpGyro"  MouseLeftButtonUp="OpenGyroMenu" MouseRightButtonUp="OpenGyroMenu" ToolTip="UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET">
                     <Image Source="/WiinUPro;component/Images/Controllers/Wiimote/motionplus.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,0,0,0" Width="170" Height="151" Canvas.Top="20"/>
                     <TextBlock x:Name="txtGyroStatus" Canvas.Left="4" Canvas.Top="168" Width="165" Text="Motion Plus unavailable" TextAlignment="Center" Foreground="#FFAAAAAA" FontSize="10"/>
                     <local:ArcGauge x:Name="gaugeGyroPitch" Canvas.Top="0" Canvas.Left="0" LabelText="Pitch" Mode="FilledArc" AccentColor="#FF8844"/>
@@ -48,6 +48,10 @@
                     <local:CompassGauge x:Name="compassGyroPitch" Canvas.Top="0" Canvas.Left="72" LabelText="Pitch"/>
                     <local:CompassGauge x:Name="compassGyroYaw"   Canvas.Top="70" Canvas.Left="72" LabelText="Yaw"/>
                     <local:CompassGauge x:Name="compassGyroRoll"  Canvas.Top="140" Canvas.Left="72" LabelText="Roll"/>
+                    <local:OrientationPreview x:Name="orientationPreview" Canvas.Left="175" Canvas.Top="25"
+                                               Width="170" Height="220"
+                                               Availability="Unavailable"
+                                               StatusText="Motion Plus unavailable"/>
                 </Canvas>
             </Canvas>
         </Viewbox>

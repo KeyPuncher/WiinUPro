@@ -500,6 +500,7 @@ namespace WiinUPro.Windows
 
         public static void RunMotionPlusRegressionAssertions()
         {
+            AssertOrientationPreviewGeometry();
             var slow = ParseMotionPlusSample(100, true);
             var fast = ParseMotionPlusSample(100, false);
 
@@ -549,6 +550,23 @@ namespace WiinUPro.Windows
                 1d / 6d,
                 0.001,
                 "Second calibrated assignment source changed unexpectedly.");
+        }
+
+        private static void AssertOrientationPreviewGeometry()
+        {
+            AssertMotionPlusNear(OrientationPreview.ClampNormalized(-2), -1, 0, "Orientation preview did not clamp negative input.");
+            AssertMotionPlusNear(OrientationPreview.ClampNormalized(2), 1, 0, "Orientation preview did not clamp positive input.");
+
+            var neutral = OrientationPreview.CalculateForwardPoint(0, 0, 0);
+            var positiveYaw = OrientationPreview.CalculateForwardPoint(0, 1, 0);
+            var negativeYaw = OrientationPreview.CalculateForwardPoint(0, -1, 0);
+            var positivePitch = OrientationPreview.CalculateForwardPoint(1, 0, 0);
+            var negativePitch = OrientationPreview.CalculateForwardPoint(-1, 0, 0);
+
+            AssertMotionPlus(positiveYaw.X > neutral.X, "Orientation preview positive yaw direction was inverted.");
+            AssertMotionPlus(negativeYaw.X < neutral.X, "Orientation preview negative yaw direction was inverted.");
+            AssertMotionPlus(positivePitch.Y < neutral.Y, "Orientation preview positive pitch direction was inverted.");
+            AssertMotionPlus(negativePitch.Y > neutral.Y, "Orientation preview negative pitch direction was inverted.");
         }
 
         private static Gyroscope ParseMotionPlusSample(int delta, bool slowMode)

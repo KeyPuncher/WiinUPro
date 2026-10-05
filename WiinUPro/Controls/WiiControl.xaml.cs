@@ -90,6 +90,15 @@ namespace WiinUPro
                 txtGyroStatus.Text = mp.MotionPlusConnected
                     ? string.Format("Motion Plus active ({0}{1})", reportMode, mp.PassthroughEnabled ? ", passthrough" : "")
                     : "Motion Plus unavailable";
+                orientationPreview.Pitch = mp.gyroscope.Pitch;
+                orientationPreview.Yaw = mp.gyroscope.Yaw;
+                orientationPreview.Roll = mp.gyroscope.Roll;
+                orientationPreview.Availability = mp.MotionPlusConnected
+                    ? OrientationAvailability.Active
+                    : OrientationAvailability.Unavailable;
+                orientationPreview.StatusText = mp.MotionPlusConnected
+                    ? string.Format("{0} report mode{1}", reportMode, mp.PassthroughEnabled ? ", passthrough" : "")
+                    : "Motion Plus unavailable";
             }
             else if (state is Nunchuk)
             {

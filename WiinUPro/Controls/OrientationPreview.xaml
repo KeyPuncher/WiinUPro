@@ -1,0 +1,23 @@
+<UserControl x:Class="WiinUPro.OrientationPreview"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             MinWidth="140" MinHeight="120">
+    <Grid Background="Transparent">
+        <Canvas x:Name="orientationCanvas" Width="220" Height="170">
+            <Polygon x:Name="bodySide" Fill="{StaticResource BackgroundSub}" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
+            <Polygon x:Name="bodyTop" Fill="{StaticResource TextBody}" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
+            <Polygon x:Name="bodyFront" Fill="{StaticResource BlueBrush}" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
+            <Line x:Name="forwardLine" Stroke="{StaticResource OrangeBrush}" StrokeThickness="4"/>
+            <Polygon x:Name="forwardHead" Fill="{StaticResource OrangeBrush}"/>
+            <Ellipse x:Name="referenceMarker" Width="8" Height="8" Fill="{StaticResource GreenBrush}"/>
+            <TextBlock x:Name="pitchLabel" Foreground="{StaticResource TextHeader}" FontSize="10" Canvas.Left="4" Canvas.Top="4"/>
+            <TextBlock x:Name="yawLabel" Foreground="{StaticResource TextHeader}" FontSize="10" Canvas.Left="4" Canvas.Top="20"/>
+            <TextBlock x:Name="rollLabel" Foreground="{StaticResource TextHeader}" FontSize="10" Canvas.Left="4" Canvas.Top="36"/>
+            <Border x:Name="statusBorder" Background="{StaticResource BackgroundMain}" BorderBrush="{StaticResource Outline}"
+                    BorderThickness="1" Padding="6,4" Canvas.Left="20" Canvas.Top="64" Width="180">
+                <TextBlock x:Name="statusText" Foreground="{StaticResource TextBody}" TextAlignment="Center"
+                           TextWrapping="Wrap"/>
+            </Border>
+        </Canvas>
+    </Grid>
+</UserControl>
