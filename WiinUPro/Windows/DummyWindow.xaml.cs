@@ -501,6 +501,7 @@ namespace WiinUPro.Windows
         public static void RunMotionPlusRegressionAssertions()
         {
             AssertOrientationPreviewGeometry();
+            AssertGyroCalibrationPreviewState();
             var slow = ParseMotionPlusSample(100, true);
             var fast = ParseMotionPlusSample(100, false);
 
@@ -550,6 +551,41 @@ namespace WiinUPro.Windows
                 1d / 6d,
                 0.001,
                 "Second calibrated assignment source changed unexpectedly.");
+        }
+
+        private static void AssertGyroCalibrationPreviewState()
+        {
+            var gyro = ParseMotionPlusSample(0, true);
+            AssertMotionPlus(GyroCalibrationWindow.GetReportMode(gyro) == "normal",
+                "Calibration preview did not identify normal report mode.");
+
+            gyro.slowY = false;
+            AssertMotionPlus(GyroCalibrationWindow.GetReportMode(gyro) == "mixed",
+                "Calibration preview did not identify mixed report mode.");
+
+            gyro.slowX = false;
+            gyro.slowZ = false;
+            AssertMotionPlus(GyroCalibrationWindow.GetReportMode(gyro) == "fast",
+                "Calibration preview did not identify fast report mode.");
+
+            gyro.ResetOrientationReference();
+            AssertMotionPlus(gyro.HasOrientationReference,
+                "Calibration preview reference state was not established.");
+            AssertMotionPlusNear(gyro.RelativePitch, 0, 0,
+                "Calibration preview reference was not neutral.");
+
+            gyro.PitchAngle = 12;
+            gyro.YawAngle = 8;
+            gyro.RollAngle = 4;
+            gyro.RefreshNormalizedValues();
+            AssertMotionPlus(Math.Abs(gyro.RelativePitch) > 0,
+                "Calibration preview did not expose movement after recentering.");
+
+            gyro.ClearOrientationReference();
+            AssertMotionPlus(!gyro.HasOrientationReference,
+                "Calibration preview reference state was not cleared.");
+            AssertMotionPlusNear(gyro.RelativePitch, 0, 0,
+                "Calibration preview exposed stale relative orientation after reference clear.");
         }
 
         private static void AssertOrientationPreviewGeometry()

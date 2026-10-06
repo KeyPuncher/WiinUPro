@@ -195,6 +195,11 @@ namespace NintrollerLib
             get { return hasReference ? CircularDelta(RollAngle, referenceRoll) : 0; }
         }
 
+        public bool HasOrientationReference
+        {
+            get { return hasReference; }
+        }
+
         public static double CircularDelta(double angle, double reference)
         {
             double delta = angle - reference;

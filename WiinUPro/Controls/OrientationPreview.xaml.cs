@@ -141,6 +141,12 @@ namespace WiinUPro
         private double _unwrappedPitchAngle;
         private double _unwrappedYawAngle;
         private double _unwrappedRollAngle;
+        private readonly Point3D[] _corners = new Point3D[8];
+        private readonly Point[] _projected = new Point[8];
+        private readonly PointCollection _bodySidePoints = new PointCollection();
+        private readonly PointCollection _bodyTopPoints = new PointCollection();
+        private readonly PointCollection _bodyFrontPoints = new PointCollection();
+        private readonly PointCollection _forwardHeadPoints = new PointCollection();
 
         public OrientationPreview()
         {
@@ -228,25 +234,24 @@ namespace WiinUPro
                 rollAngle = roll * 35;
             }
 
-            Point3D[] corners =
-            {
-                new Point3D(-BodyWidth / 2, -BodyHeight / 2, -BodyLength / 2),
-                new Point3D( BodyWidth / 2, -BodyHeight / 2, -BodyLength / 2),
-                new Point3D( BodyWidth / 2,  BodyHeight / 2, -BodyLength / 2),
-                new Point3D(-BodyWidth / 2,  BodyHeight / 2, -BodyLength / 2),
-                new Point3D(-BodyWidth / 2, -BodyHeight / 2,  BodyLength / 2),
-                new Point3D( BodyWidth / 2, -BodyHeight / 2,  BodyLength / 2),
-                new Point3D( BodyWidth / 2,  BodyHeight / 2,  BodyLength / 2),
-                new Point3D(-BodyWidth / 2,  BodyHeight / 2,  BodyLength / 2)
-            };
+            _corners[0] = new Point3D(-BodyWidth / 2, -BodyHeight / 2, -BodyLength / 2);
+            _corners[1] = new Point3D( BodyWidth / 2, -BodyHeight / 2, -BodyLength / 2);
+            _corners[2] = new Point3D( BodyWidth / 2,  BodyHeight / 2, -BodyLength / 2);
+            _corners[3] = new Point3D(-BodyWidth / 2,  BodyHeight / 2, -BodyLength / 2);
+            _corners[4] = new Point3D(-BodyWidth / 2, -BodyHeight / 2,  BodyLength / 2);
+            _corners[5] = new Point3D( BodyWidth / 2, -BodyHeight / 2,  BodyLength / 2);
+            _corners[6] = new Point3D( BodyWidth / 2,  BodyHeight / 2,  BodyLength / 2);
+            _corners[7] = new Point3D(-BodyWidth / 2,  BodyHeight / 2,  BodyLength / 2);
 
-            Point[] projected = new Point[corners.Length];
-            for (int i = 0; i < corners.Length; i++)
-                projected[i] = Project(Rotate(corners[i], pitchAngle, yawAngle, rollAngle));
+            for (int i = 0; i < _corners.Length; i++)
+                _projected[i] = Project(Rotate(_corners[i], pitchAngle, yawAngle, rollAngle));
 
-            bodySide.Points = Points(projected[0], projected[1], projected[5], projected[4]);
-            bodyTop.Points = Points(projected[0], projected[4], projected[7], projected[3]);
-            bodyFront.Points = Points(projected[4], projected[5], projected[6], projected[7]);
+            SetPoints(_bodySidePoints, _projected[0], _projected[1], _projected[5], _projected[4]);
+            SetPoints(_bodyTopPoints, _projected[0], _projected[4], _projected[7], _projected[3]);
+            SetPoints(_bodyFrontPoints, _projected[4], _projected[5], _projected[6], _projected[7]);
+            bodySide.Points = _bodySidePoints;
+            bodyTop.Points = _bodyTopPoints;
+            bodyFront.Points = _bodyFrontPoints;
 
             Point front = Project(Rotate(new Point3D(0, 0, BodyLength / 2 + 4), pitchAngle, yawAngle, rollAngle));
             Point cue = UseAbsoluteAngles
@@ -256,7 +261,8 @@ namespace WiinUPro
             forwardLine.Y1 = front.Y;
             forwardLine.X2 = cue.X;
             forwardLine.Y2 = cue.Y;
-            forwardHead.Points = Arrowhead(front, cue);
+            SetArrowhead(_forwardHeadPoints, front, cue);
+            forwardHead.Points = _forwardHeadPoints;
 
             Canvas.SetLeft(referenceMarker, CenterX - 4);
             Canvas.SetTop(referenceMarker, CenterY - 4);
@@ -304,12 +310,16 @@ namespace WiinUPro
             forwardHead.Opacity = active ? 1 : 0.2;
         }
 
-        private static PointCollection Points(params Point[] points)
+        private static void SetPoints(PointCollection target, Point first, Point second, Point third, Point fourth)
         {
-            return new PointCollection(points);
+            target.Clear();
+            target.Add(first);
+            target.Add(second);
+            target.Add(third);
+            target.Add(fourth);
         }
 
-        private static PointCollection Arrowhead(Point start, Point end)
+        private static void SetArrowhead(PointCollection target, Point start, Point end)
         {
             Vector direction = start - end;
             if (direction.Length < 0.1)
@@ -317,7 +327,10 @@ namespace WiinUPro
             direction.Normalize();
             Vector side = new Vector(-direction.Y, direction.X);
             Point basePoint = end + direction * 10;
-            return Points(end, basePoint + side * 5, basePoint - side * 5);
+            target.Clear();
+            target.Add(end);
+            target.Add(basePoint + side * 5);
+            target.Add(basePoint - side * 5);
         }
 
         private static Point Project(Point3D point)

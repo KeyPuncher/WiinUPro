@@ -16,6 +16,7 @@ namespace WiinUPro.Windows
 
         private GyroCalibration _calibration;
         private Gyroscope _liveGyro; // updated from outside via Update()
+        private bool _resetRequested;
 
         public GyroCalibrationWindow(GyroCalibration current, string filename = "")
         {
@@ -31,15 +32,37 @@ namespace WiinUPro.Windows
         {
             _liveGyro = gyro;
             _hasLiveGyro = available;
-            string reportMode = gyro.slowX && gyro.slowY && gyro.slowZ
-                ? "normal"
-                : (!gyro.slowX && !gyro.slowY && !gyro.slowZ ? "fast" : "mixed");
-            lblStatus.Text = available
-                ? string.Format("Motion Plus active ({0} report mode)", reportMode)
-                : "Motion Plus unavailable";
+            string reportMode = GetReportMode(gyro);
+            lblStatus.Text = _resetRequested
+                ? "Orientation reset requested; close this window to apply it."
+                : available
+                    ? string.Format("Motion Plus active ({0} report mode)", reportMode)
+                    : "Motion Plus unavailable";
             lblStatus.Foreground = available
                 ? System.Windows.Media.Brushes.LightGreen
                 : System.Windows.Media.Brushes.Orange;
+
+            orientationPreview.Pitch = available ? gyro.Pitch : 0;
+            orientationPreview.Yaw = available ? gyro.Yaw : 0;
+            orientationPreview.Roll = available ? gyro.Roll : 0;
+            orientationPreview.PitchAngle = available ? gyro.PitchAngle : 0;
+            orientationPreview.YawAngle = available ? gyro.YawAngle : 0;
+            orientationPreview.RollAngle = available ? gyro.RollAngle : 0;
+            orientationPreview.UseAbsoluteAngles = available;
+            orientationPreview.Availability = available
+                ? OrientationAvailability.Active
+                : OrientationAvailability.Unavailable;
+            orientationPreview.ReferenceActive = available && gyro.HasOrientationReference && !_resetRequested;
+            orientationPreview.StatusText = _resetRequested
+                ? "Reset requested"
+                : available
+                    ? string.Format("{0} report mode", reportMode)
+                    : "Motion Plus unavailable";
+            lblReferenceStatus.Text = _resetRequested
+                ? "Reference reset requested. The live controller will apply it when this window closes."
+                : available && gyro.HasOrientationReference
+                    ? "Runtime reference active"
+                    : "Reference not established";
 
             lblLivePitch.Text      = $"{gyro.SpeedAngleX:F1} °/s";
             lblLiveYaw.Text        = $"{gyro.SpeedAngleY:F1} °/s";
@@ -50,6 +73,13 @@ namespace WiinUPro.Windows
             lblLivePitchNormalized.Text = $"angle {gyro.Pitch:F2} / speed {gyro.SpeedX:F2}";
             lblLiveYawNormalized.Text = $"angle {gyro.Yaw:F2} / speed {gyro.SpeedY:F2}";
             lblLiveRollNormalized.Text = $"angle {gyro.Roll:F2} / speed {gyro.SpeedZ:F2}";
+        }
+
+        public static string GetReportMode(Gyroscope gyro)
+        {
+            return gyro.slowX && gyro.slowY && gyro.slowZ
+                ? "normal"
+                : (!gyro.slowX && !gyro.slowY && !gyro.slowZ ? "fast" : "mixed");
         }
 
         private void LoadToUI(GyroCalibration cal)
@@ -201,7 +231,11 @@ namespace WiinUPro.Windows
         private void BtnResetOrientation_Click(object sender, RoutedEventArgs e)
         {
             if (_hasLiveGyro)
+            {
                 ResetRequested = true;
+                _resetRequested = true;
+                Update(_liveGyro, true);
+            }
         }
 
         private void BtnAccept_Click(object sender, RoutedEventArgs e)
