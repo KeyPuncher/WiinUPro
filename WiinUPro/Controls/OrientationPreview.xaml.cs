@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Shapes;
 
 namespace WiinUPro
 {
@@ -145,12 +146,29 @@ namespace WiinUPro
         private readonly Point[] _projected = new Point[8];
         private readonly PointCollection _bodySidePoints = new PointCollection();
         private readonly PointCollection _bodyTopPoints = new PointCollection();
+        private readonly PointCollection _bodyBottomPoints = new PointCollection();
+        private readonly PointCollection _bodyRightPoints = new PointCollection();
+        private readonly PointCollection _bodyBackPoints = new PointCollection();
         private readonly PointCollection _bodyFrontPoints = new PointCollection();
+        private readonly PointCollection _dPadPoints = new PointCollection();
+        private readonly PointCollection _aButtonPoints = new PointCollection();
+        private readonly PointCollection _bButtonPoints = new PointCollection();
         private readonly PointCollection _forwardHeadPoints = new PointCollection();
+        private readonly Point3D[] _dPad = new Point3D[12];
+        private readonly Point3D[] _bButton = new Point3D[4];
+        private Point3D _topControlCenter;
+        private readonly double[] _faceDepths = new double[6];
+        private readonly Polygon[] _faces = new Polygon[6];
 
         public OrientationPreview()
         {
             InitializeComponent();
+            _faces[0] = bodyTop;
+            _faces[1] = bodySide;
+            _faces[2] = bodyBottom;
+            _faces[3] = bodyRight;
+            _faces[4] = bodyBack;
+            _faces[5] = bodyFront;
             UpdateVisual();
         }
 
@@ -246,12 +264,21 @@ namespace WiinUPro
             for (int i = 0; i < _corners.Length; i++)
                 _projected[i] = Project(Rotate(_corners[i], pitchAngle, yawAngle, rollAngle));
 
-            SetPoints(_bodySidePoints, _projected[0], _projected[1], _projected[5], _projected[4]);
-            SetPoints(_bodyTopPoints, _projected[0], _projected[4], _projected[7], _projected[3]);
+            SetPoints(_bodyTopPoints, _projected[0], _projected[1], _projected[5], _projected[4]);
+            SetPoints(_bodyBottomPoints, _projected[3], _projected[7], _projected[6], _projected[2]);
+            SetPoints(_bodySidePoints, _projected[0], _projected[4], _projected[7], _projected[3]);
+            SetPoints(_bodyRightPoints, _projected[1], _projected[2], _projected[6], _projected[5]);
+            SetPoints(_bodyBackPoints, _projected[0], _projected[3], _projected[2], _projected[1]);
             SetPoints(_bodyFrontPoints, _projected[4], _projected[5], _projected[6], _projected[7]);
-            bodySide.Points = _bodySidePoints;
             bodyTop.Points = _bodyTopPoints;
+            bodyBottom.Points = _bodyBottomPoints;
+            bodySide.Points = _bodySidePoints;
+            bodyRight.Points = _bodyRightPoints;
+            bodyBack.Points = _bodyBackPoints;
             bodyFront.Points = _bodyFrontPoints;
+            UpdateFaceDepth(pitchAngle, yawAngle, rollAngle);
+
+            UpdateTopControls(pitchAngle, yawAngle, rollAngle);
 
             Point front = Project(Rotate(new Point3D(0, 0, BodyLength / 2 + 4), pitchAngle, yawAngle, rollAngle));
             Point cue = UseAbsoluteAngles
@@ -306,8 +333,98 @@ namespace WiinUPro
             bodySide.Opacity = active ? 1 : 0.35;
             bodyTop.Opacity = active ? 1 : 0.35;
             bodyFront.Opacity = active ? 1 : 0.35;
+            dPadShape.Opacity = active ? 1 : 0.35;
+            aButtonShape.Opacity = active ? 1 : 0.35;
+            bButtonShape.Opacity = active ? 1 : 0.35;
             forwardLine.Opacity = active ? 1 : 0.2;
             forwardHead.Opacity = active ? 1 : 0.2;
+        }
+
+        private void UpdateTopControls(double pitch, double yaw, double roll)
+        {
+            const double topY = -BodyHeight / 2 - 0.8;
+            const double undersideY = BodyHeight / 2 + 0.8;
+
+            _dPad[0] = new Point3D(-5, topY, 38);
+            _dPad[1] = new Point3D(5, topY, 38);
+            _dPad[2] = new Point3D(5, topY, 32);
+            _dPad[3] = new Point3D(11, topY, 32);
+            _dPad[4] = new Point3D(11, topY, 22);
+            _dPad[5] = new Point3D(5, topY, 22);
+            _dPad[6] = new Point3D(5, topY, 16);
+            _dPad[7] = new Point3D(-5, topY, 16);
+            _dPad[8] = new Point3D(-5, topY, 22);
+            _dPad[9] = new Point3D(-11, topY, 22);
+            _dPad[10] = new Point3D(-11, topY, 32);
+            _dPad[11] = new Point3D(-5, topY, 32);
+            SetProjectedPoints(_dPadPoints, _dPad, pitch, yaw, roll);
+            dPadShape.Points = _dPadPoints;
+
+            _topControlCenter = new Point3D(0, topY, 6);
+            SetProjectedEllipse(_aButtonPoints, _topControlCenter, 6, 6, pitch, yaw, roll);
+            aButtonShape.Points = _aButtonPoints;
+
+            _bButton[0] = new Point3D(-6, undersideY, 15);
+            _bButton[1] = new Point3D(6, undersideY, 15);
+            _bButton[2] = new Point3D(6, undersideY, 29);
+            _bButton[3] = new Point3D(-6, undersideY, 29);
+            SetProjectedPoints(_bButtonPoints, _bButton, pitch, yaw, roll);
+            bButtonShape.Points = _bButtonPoints;
+        }
+
+        private void UpdateFaceDepth(double pitch, double yaw, double roll)
+        {
+            _faceDepths[0] = AverageDepth(0, 1, 5, 4, pitch, yaw, roll);
+            _faceDepths[1] = AverageDepth(0, 4, 7, 3, pitch, yaw, roll);
+            _faceDepths[2] = AverageDepth(3, 7, 6, 2, pitch, yaw, roll);
+            _faceDepths[3] = AverageDepth(1, 2, 6, 5, pitch, yaw, roll);
+            _faceDepths[4] = AverageDepth(0, 3, 2, 1, pitch, yaw, roll);
+            _faceDepths[5] = AverageDepth(4, 5, 6, 7, pitch, yaw, roll);
+
+            for (int i = 0; i < _faces.Length; i++)
+            {
+                int order = 0;
+                for (int j = 0; j < _faceDepths.Length; j++)
+                    if (_faceDepths[j] < _faceDepths[i])
+                        order++;
+                Panel.SetZIndex(_faces[i], order);
+            }
+
+            Panel.SetZIndex(dPadShape, Panel.GetZIndex(bodyTop) + 1);
+            Panel.SetZIndex(aButtonShape, Panel.GetZIndex(bodyTop) + 1);
+            Panel.SetZIndex(bButtonShape, Panel.GetZIndex(bodyBottom) + 1);
+        }
+
+        private double AverageDepth(int first, int second, int third, int fourth,
+            double pitch, double yaw, double roll)
+        {
+            return (Rotate(_corners[first], pitch, yaw, roll).Z +
+                    Rotate(_corners[second], pitch, yaw, roll).Z +
+                    Rotate(_corners[third], pitch, yaw, roll).Z +
+                    Rotate(_corners[fourth], pitch, yaw, roll).Z) / 4;
+        }
+
+        private static void SetProjectedPoints(PointCollection target, Point3D[] points, double pitch, double yaw, double roll)
+        {
+            target.Clear();
+            for (int i = 0; i < points.Length; i++)
+                target.Add(Project(Rotate(points[i], pitch, yaw, roll)));
+        }
+
+        private static void SetProjectedEllipse(PointCollection target, Point3D center, double radiusX, double radiusZ,
+            double pitch, double yaw, double roll)
+        {
+            target.Clear();
+            const int pointCount = 12;
+            for (int i = 0; i < pointCount; i++)
+            {
+                double angle = i * 2 * Math.PI / pointCount;
+                Point3D point = new Point3D(
+                    center.X + Math.Cos(angle) * radiusX,
+                    center.Y,
+                    center.Z + Math.Sin(angle) * radiusZ);
+                target.Add(Project(Rotate(point, pitch, yaw, roll)));
+            }
         }
 
         private static void SetPoints(PointCollection target, Point first, Point second, Point third, Point fourth)
