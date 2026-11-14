@@ -150,6 +150,9 @@
     <Compile Include="Windows\DebugDeviceWindow.xaml.cs">
       <DependentUpon>DebugDeviceWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Windows\MotionPlusDebugWindow.xaml.cs">
+      <DependentUpon>MotionPlusDebugWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Windows\DevicePrefsWindow.xaml.cs">
       <DependentUpon>DevicePrefsWindow.xaml</DependentUpon>
     </Compile>
@@ -222,6 +225,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Windows\DebugDeviceWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Windows\MotionPlusDebugWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

@@ -110,6 +110,10 @@
         Unknown,
         Extension_A,
         Extension_B,
+        MotionPlusIdentify,
+        MotionPlusActiveIdentify,
+        MotionPlusCalibration,
+        MotionPlusCalibrationB,
         EnableIR
     };
 
@@ -120,7 +124,11 @@
         IR_Step2,
         IR_Step3,
         IR_Step4,
-        IR_Step5
+        IR_Step5,
+        MotionPlusEnable,
+        MotionPlusDeactivate,
+        MotionPlusStandardInit,
+        MotionPlusInit
     }
 
     internal enum StatusType

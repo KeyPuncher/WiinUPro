@@ -21,6 +21,7 @@ namespace WiinUPro
         public event Windows.IRCalibrationWindow.IRCalibrationDel OnIRCalibrated;
         public event Action<GyroCalibration, string> OnGyroCalibrated;
         public event Action OnGyroReset;
+        public event Action OnGyroInitialize;
 
         protected string _calibrationTarget;
         protected Windows.JoyCalibrationWindow _openJoyWindow;
@@ -28,6 +29,7 @@ namespace WiinUPro
         protected Windows.IRCalibrationWindow _openIRWindow;
         protected Windows.GyroCalibrationWindow _openGyroWindow;
         protected INintrollerState _lastState;
+        private bool _motionPlusInitializationPending;
 
         private WiiControl()
         {
@@ -54,12 +56,19 @@ namespace WiinUPro
                 if (viewClassicControllerPro.Visibility == Visibility.Visible) viewClassicControllerPro.Visibility = Visibility.Collapsed;
                 if (viewGuitar.Visibility == Visibility.Visible) viewGuitar.Visibility = Visibility.Collapsed;
                 if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
-                if (viewGyroRow.Visibility == Visibility.Visible) viewGyroRow.Visibility = Visibility.Collapsed;
+                viewGyroRow.Visibility = Visibility.Visible;
+                txtGyroStatus.Text = _motionPlusInitializationPending
+                    ? "Motion Plus requires initialization"
+                    : "Motion Plus unavailable";
+                btnInitializeGyro.Visibility = Visibility.Visible;
 
                 UpdateWiimoteVisual((Wiimote)state);
+                if (_motionPlusInitializationPending)
+                    ShowMotionPlusInitialization();
             }
             else if (state is WiimotePlus)
             {
+                _motionPlusInitializationPending = false;
                 if (viewNunchuk.Visibility == Visibility.Visible) viewNunchuk.Visibility = Visibility.Collapsed;
                 if (viewClassicController.Visibility == Visibility.Visible) viewClassicController.Visibility = Visibility.Collapsed;
                 if (viewClassicControllerPro.Visibility == Visibility.Visible) viewClassicControllerPro.Visibility = Visibility.Collapsed;
@@ -89,7 +98,12 @@ namespace WiinUPro
                     : (!mp.gyroscope.slowX && !mp.gyroscope.slowY && !mp.gyroscope.slowZ ? "fast" : "mixed");
                 txtGyroStatus.Text = mp.MotionPlusConnected
                     ? string.Format("Motion Plus active ({0}{1})", reportMode, mp.PassthroughEnabled ? ", passthrough" : "")
-                    : "Motion Plus unavailable";
+                    : (mp.MotionPlusInitializationRequired
+                        ? "Motion Plus requires initialization"
+                        : "Motion Plus unavailable");
+                btnInitializeGyro.Visibility = mp.MotionPlusConnected
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
                 orientationPreview.Pitch = mp.gyroscope.Pitch;
                 orientationPreview.Yaw = mp.gyroscope.Yaw;
                 orientationPreview.Roll = mp.gyroscope.Roll;
@@ -102,8 +116,11 @@ namespace WiinUPro
                     : OrientationAvailability.Unavailable;
                 orientationPreview.StatusText = mp.MotionPlusConnected
                     ? string.Format("{0} report mode{1}", reportMode, mp.PassthroughEnabled ? ", passthrough" : "")
-                    : "Motion Plus unavailable";
+                    : (mp.MotionPlusInitializationRequired
+                        ? "Initialize Motion Plus"
+                        : "Motion Plus unavailable");
             }
+
             else if (state is Nunchuk)
             {
                 if (viewNunchuk.Visibility != Visibility.Visible) viewNunchuk.Visibility = Visibility.Visible;
@@ -260,6 +277,23 @@ namespace WiinUPro
                 takRimL.Stroke = tak.rimLeft ? System.Windows.Media.Brushes.Blue : System.Windows.Media.Brushes.White;
                 takRimR.Stroke = tak.rimRight ? System.Windows.Media.Brushes.Blue : System.Windows.Media.Brushes.White;
             }
+        }
+
+        private void InitializeGyro_Click(object sender, RoutedEventArgs e)
+        {
+            btnInitializeGyro.Visibility = Visibility.Collapsed;
+            txtGyroStatus.Text = "Initializing Motion Plus...";
+            OnGyroInitialize?.Invoke();
+        }
+
+        public void ShowMotionPlusInitialization()
+        {
+            _motionPlusInitializationPending = true;
+            viewGyroRow.Visibility = Visibility.Visible;
+            txtGyroStatus.Text = "Motion Plus requires initialization";
+            btnInitializeGyro.Visibility = Visibility.Visible;
+            orientationPreview.Availability = OrientationAvailability.Unavailable;
+            orientationPreview.StatusText = "Initialize Motion Plus";
         }
 
         public void SetInputTooltip(string inputName, string tooltip)
@@ -730,7 +764,7 @@ namespace WiinUPro
             if (_analogMenuInput == INPUT_NAMES.MOTION_PLUS.PREFIX)
             {
                 args.Add(INPUT_NAMES.MOTION_PLUS.ANGLE_Y, new AssignmentCollection(new List<IAssignment> { new MouseAbsoluteAssignment(MousePosition.X) }));
-                args.Add(INPUT_NAMES.MOTION_PLUS.ANGLE_X, new AssignmentCollection(new List<IAssignment> { new MouseAbsoluteAssignment(MousePosition.Y) }));
+                args.Add(INPUT_NAMES.MOTION_PLUS.ANGLE_X, new AssignmentCollection(new List<IAssignment> { new MouseAbsoluteAssignment(MousePosition.Y) { Invert = true } }));
                 CallEvent_OnQuickAssign(args);
                 return;
             }

@@ -22,8 +22,6 @@ namespace WiinUPro
         private const double BodyWidth = 42;
         private const double BodyHeight = 14;
         private const double BodyLength = 118;
-        private const double ProjectionX = 0.42;
-        private const double ProjectionY = 0.24;
 
         public static readonly DependencyProperty PitchProperty =
             DependencyProperty.Register("Pitch", typeof(double), typeof(OrientationPreview),
@@ -241,15 +239,15 @@ namespace WiinUPro
                     _lastRollAngle = RollAngle;
                 }
 
-                pitchAngle = _unwrappedPitchAngle;
+                pitchAngle = -_unwrappedPitchAngle;
                 yawAngle = _unwrappedYawAngle;
-                rollAngle = _unwrappedRollAngle;
+                rollAngle = -_unwrappedRollAngle;
             }
             else
             {
-                pitchAngle = pitch * 35;
+                pitchAngle = -pitch * 35;
                 yawAngle = yaw * 35;
-                rollAngle = roll * 35;
+                rollAngle = -roll * 35;
             }
 
             _corners[0] = new Point3D(-BodyWidth / 2, -BodyHeight / 2, -BodyLength / 2);
@@ -385,7 +383,7 @@ namespace WiinUPro
             {
                 int order = 0;
                 for (int j = 0; j < _faceDepths.Length; j++)
-                    if (_faceDepths[j] < _faceDepths[i])
+                    if (_faceDepths[j] > _faceDepths[i])
                         order++;
                 Panel.SetZIndex(_faces[i], order);
             }
@@ -453,8 +451,8 @@ namespace WiinUPro
         private static Point Project(Point3D point)
         {
             return new Point(
-                CenterX + point.X + point.Z * ProjectionX,
-                CenterY - point.Y - point.Z * ProjectionY);
+                CenterX + point.X,
+                CenterY + point.Y);
         }
 
         private static Point3D Rotate(Point3D point, double pitch, double yaw, double roll)

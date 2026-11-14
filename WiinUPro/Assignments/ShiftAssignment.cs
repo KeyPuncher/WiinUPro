@@ -15,6 +15,7 @@ namespace WiinUPro
         /// True if this shift assignment toggles between states.
         /// </summary>
         public bool Toggles { get; set; }
+        public bool ResetMotionPlus { get; set; }
 
         /// <summary>
         /// The shift states to be toggle between
@@ -50,6 +51,13 @@ namespace WiinUPro
             if (_isEnabled != isDown)
             {
                 _isEnabled = isDown;
+
+                if (ResetMotionPlus)
+                {
+                    if (isDown)
+                        _control.ResetMotionPlusOrientation();
+                    return;
+                }
 
                 if (Toggles)
                 {
@@ -99,6 +107,7 @@ namespace WiinUPro
 
             bool result = true;
             result &= Toggles == obj.Toggles;
+            result &= ResetMotionPlus == obj.ResetMotionPlus;
             if (Toggles)
             {
                 result &= ToggleStates == obj.ToggleStates;
@@ -130,6 +139,11 @@ namespace WiinUPro
                 return false;
             }
 
+            if (ResetMotionPlus != other.ResetMotionPlus)
+            {
+                return false;
+            }
+
             if (Toggles)
             {
                 return TargetState == other.TargetState;
@@ -143,6 +157,8 @@ namespace WiinUPro
         public override int GetHashCode()
         {
             int hash = (int)TargetState + 1;
+            if (ResetMotionPlus)
+                hash = (hash * 17) + 1;
 
             if (Toggles && ToggleStates != null)
             {
@@ -160,6 +176,8 @@ namespace WiinUPro
         {
             string result = "";
 
+            if (ResetMotionPlus)
+                return "Reset Motion Plus";
             if (Toggles)
             {
                 foreach (var state in ToggleStates)

@@ -93,6 +93,7 @@ namespace WiinUPro
             if (collection.ShiftAssignment)
             {
                 ShiftAssignment shifty = collection.Assignments[0] as ShiftAssignment;
+                checkResetMotionPlus.IsChecked = shifty.ResetMotionPlus;
                 radioToggle.IsChecked = shifty.Toggles;
 
                 if (shifty.Toggles)
@@ -821,6 +822,7 @@ namespace WiinUPro
             if (tabControl.SelectedIndex == 4)
             {
                 var shifty = new ShiftAssignment(_control);
+                shifty.ResetMotionPlus = checkResetMotionPlus.IsChecked ?? false;
                 shifty.Toggles = radioToggle.IsChecked ?? false;
 
                 if (shifty.Toggles)

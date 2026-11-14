@@ -487,7 +487,8 @@ namespace NintrollerLib
 
                 case ControllerType.MotionPlus:
                 case ControllerType.MotionPlusNunchuk:
-                    report = InputReport.BtnsAccIRExt;
+                    // Adding IR doesn't seem to work with the motion plus.
+                    report = InputReport.BtnsAccExt;
                     break;
 
                 case ControllerType.Nunchuk:
@@ -771,6 +772,14 @@ namespace NintrollerLib
                             // Extension/Type
                             // Not relyable for Pro Controller U
                             bool ext = (report[3] & 0x02) != 0;
+                            if (_motionPlusInitializationPending ||
+                                _currentType == ControllerType.MotionPlus ||
+                                _currentType == ControllerType.MotionPlusNunchuk ||
+                                _currentType == ControllerType.MotionPlusCC)
+                            {
+                                break;
+                            }
+
                             if (ext || _proControllerUSupport)
                             {
                                 //lock (_readingObj)
@@ -1096,6 +1105,91 @@ namespace NintrollerLib
                             }
                             break;
 
+                        case ReadReportType.MotionPlusIdentify:
+                            if (!noError || report.Length < 12)
+                            {
+                                Log("Motion Plus identification read failed");
+                                _motionPlusInitializationPending = false;
+                                _readType = ReadReportType.Unknown;
+                                break;
+                            }
+
+                            byte[] motionPlusId = new byte[6];
+                            Array.Copy(report, 6, motionPlusId, 0, motionPlusId.Length);
+
+                            bool inactive = motionPlusId[0] == 0x00 &&
+                                motionPlusId[1] == 0x00 &&
+                                motionPlusId[2] == 0xA6 &&
+                                motionPlusId[3] == 0x20 &&
+                                motionPlusId[5] == 0x05;
+
+                            bool active = (motionPlusId[0] == 0x00 || motionPlusId[0] == 0x01) &&
+                                motionPlusId[1] == 0x00 &&
+                                motionPlusId[2] == 0xA4 &&
+                                motionPlusId[3] == 0x20 &&
+                                motionPlusId[5] == 0x05;
+
+                            if (inactive)
+                            {
+                                StartMotionPlus(ControllerType.InactiveWiimotePlus);
+                            }
+                            else if (active)
+                            {
+                                ControllerType activeType = motionPlusId[4] == 0x05
+                                    ? ControllerType.MotionPlusNunchuk
+                                    : motionPlusId[4] == 0x07
+                                        ? ControllerType.MotionPlusCC
+                                        : ControllerType.MotionPlus;
+                                _motionPlusActivationType = activeType;
+                                _readType = ReadReportType.MotionPlusActiveIdentify;
+                                ReadMemory(Constants.REGISTER_EXTENSION_TYPE, 6);
+                            }
+                            else
+                            {
+                                Log("Unexpected Motion Plus identification: " +
+                                    BitConverter.ToString(motionPlusId));
+                                _motionPlusInitializationPending = false;
+                                _readType = ReadReportType.Unknown;
+                            }
+                            break;
+
+                        case ReadReportType.MotionPlusActiveIdentify:
+                            if (!noError || report.Length < 12 ||
+                                report[8] != 0xA4 || report[9] != 0x20 || report[11] != 0x05)
+                            {
+                                Log("Active Motion Plus bank unavailable; attempting direct activation");
+                                StartMotionPlus(_motionPlusActivationType == ControllerType.MotionPlusNunchuk
+                                    ? ControllerType.InactiveMotionPlusNC
+                                    : _motionPlusActivationType == ControllerType.MotionPlusCC
+                                        ? ControllerType.InactiveMotionPlusCC
+                                        : ControllerType.InactiveWiimotePlus);
+                                break;
+                            }
+
+                            Log("Verified active Motion Plus identifier at A400FA");
+                            CompleteMotionPlusInitialization(_motionPlusActivationType);
+                            break;
+
+                        case ReadReportType.MotionPlusCalibration:
+                            // Allow Motion Plus initialization to settle.
+                            if (!noError)
+                                Log("Motion Plus calibration read failed; continuing activation");
+
+                            _readType = ReadReportType.MotionPlusCalibrationB;
+                            ReadMemory(0x04A60030, 16);
+                            break;
+
+                        case ReadReportType.MotionPlusCalibrationB:
+                            if (!noError)
+                                Log("Motion Plus second calibration read failed; continuing activation");
+
+                            _readType = ReadReportType.Unknown;
+                            _ackType = AcknowledgementType.MotionPlusInit;
+                            WriteToMemory(Constants.REGISTER_MOTIONPLUS_INIT,
+                                new byte[] { _motionPlusActivationType == ControllerType.MotionPlusNunchuk ? (byte)0x05 :
+                                             _motionPlusActivationType == ControllerType.MotionPlusCC ? (byte)0x07 : (byte)0x04 });
+                            break;
+
                         default:
                             Log("Unrecognized Read Memory report");
                             break;
@@ -1166,6 +1260,26 @@ namespace NintrollerLib
                             //    SetReportType(InputReport.BtnsAccIR);
                             //}
                             #endregion
+                            break;
+
+                        case AcknowledgementType.MotionPlusEnable:
+                            _readType = ReadReportType.MotionPlusCalibration;
+                            ReadMemory(0x04A60020, 16);
+                            break;
+
+                        case AcknowledgementType.MotionPlusDeactivate:
+                            _ackType = AcknowledgementType.MotionPlusStandardInit;
+                            WriteToMemory(Constants.REGISTER_EXTENSION_INIT_2, new byte[] { 0x00 });
+                            break;
+
+                        case AcknowledgementType.MotionPlusStandardInit:
+                            _readType = ReadReportType.MotionPlusIdentify;
+                            ReadMemory(Constants.REGISTER_MOTIONPLUS_ID, 6);
+                            break;
+
+                        case AcknowledgementType.MotionPlusInit:
+                            _ackType = AcknowledgementType.NA;
+                            CompleteMotionPlusInitialization(_motionPlusActivationType);
                             break;
 
                         case AcknowledgementType.IR_Step1:
@@ -1491,16 +1605,81 @@ namespace NintrollerLib
             // TODO: Check if we need to monitor the acknowledgment report
         }
 
+        private void ResetMotionPlusForInitialization(ControllerType type)
+        {
+            _motionPlusResetAttempted = true;
+            _motionPlusInitializationPending = true;
+            _motionPlusActivationType = type == ControllerType.MotionPlusNunchuk
+                ? ControllerType.MotionPlusNunchuk
+                : type == ControllerType.MotionPlusCC
+                    ? ControllerType.MotionPlusCC
+                    : ControllerType.MotionPlus;
+            _ackType = AcknowledgementType.MotionPlusDeactivate;
+            WriteToMemory(Constants.REGISTER_EXTENSION_INIT_1, new byte[] { 0x55 });
+        }
+
         private void StartMotionPlus(ControllerType type)
         {
-            byte activationMode = 0x04;
+            _motionPlusInitializationPending = true;
+            _motionPlusActivationType = type == ControllerType.InactiveMotionPlusNC
+                ? ControllerType.MotionPlusNunchuk
+                : type == ControllerType.InactiveMotionPlusCC
+                    ? ControllerType.MotionPlusCC
+                    : ControllerType.MotionPlus;
+            _ackType = AcknowledgementType.MotionPlusEnable;
+            // Enable the Motion Plus extension interface before activation.
+            WriteToMemory(Constants.REGISTER_MOTIONPLUS_EXT, new byte[] { 0x55 });
+        }
 
-            if (type == ControllerType.InactiveMotionPlusNC)
-                activationMode = 0x05;
-            else if (type == ControllerType.InactiveMotionPlusCC)
-                activationMode = 0x07;
+        private void CompleteMotionPlusInitialization(ControllerType type)
+        {
+            _motionPlusResetAttempted = false;
+            _motionPlusInitializationPending = false;
+            _readType = ReadReportType.Unknown;
+            _currentType = type == ControllerType.Unknown
+                ? ControllerType.MotionPlus
+                : type;
 
-            WriteToMemory(Constants.REGISTER_MOTIONPLUS_INIT, new byte[] { activationMode });
+            var motionPlus = new WiimotePlus(_calibrations.WiimoteCalibration);
+            if (_currentType == ControllerType.MotionPlusNunchuk ||
+                _currentType == ControllerType.MotionPlusCC)
+                motionPlus.SetPassthroughMode(true);
+
+            _state = motionPlus;
+            if (!_calibrations.MotionPlusCalibration.CalibrationEmpty)
+                _state.SetCalibration(_calibrations.MotionPlusCalibration);
+
+            motionPlus = (WiimotePlus)_state;
+            motionPlus.gyroscope.BeginRestCalibration(60);
+            _state = motionPlus;
+
+            ExtensionChange(this, new NintrollerExtensionEventArgs(_currentType));
+            SetDefaultReportType();
+        }
+
+        public void InitializeMotionPlus()
+        {
+            _motionPlusResetAttempted = false;
+            if (_currentType == ControllerType.Wiimote)
+            {
+                _motionPlusInitializationPending = true;
+                _readType = ReadReportType.MotionPlusIdentify;
+                ReadMemory(Constants.REGISTER_MOTIONPLUS_ID, 6);
+                return;
+            }
+
+            switch (_currentType)
+            {
+                case ControllerType.InactiveWiimotePlus:
+                case ControllerType.InactiveMotionPlus:
+                case ControllerType.InactiveMotionPlusB:
+                case ControllerType.InactiveMotionPlusNC:
+                case ControllerType.InactiveMotionPlusCC:
+                    StartMotionPlus(_currentType);
+                    break;
+                default:
+                    return;
+            }
         }
 
         /// <summary>
@@ -1638,6 +1817,7 @@ namespace NintrollerLib
             if (_state is WiimotePlus)
             {
                 WiimotePlus motionPlus = (WiimotePlus)_state;
+                motionPlus.BeginRestCalibration(60);
                 motionPlus.ResetOrientationReference();
                 _state = motionPlus;
             }

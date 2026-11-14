@@ -152,7 +152,9 @@ namespace WiinUPro
                     _stream = new WinBtStream(_info.DevicePath);
                 }
 
-                _nintroller = new Nintroller(_stream, _info.PID);
+                _nintroller = _info.Type == ControllerType.Other
+                    ? new Nintroller(_stream, _info.PID)
+                    : new Nintroller(_stream, _info.Type);
             }
 
             _nintroller.StateUpdate += _nintroller_StateUpdate;
@@ -162,6 +164,7 @@ namespace WiinUPro
             // TODO: Seems OpenConnection() can still succeed on toshiba w/o device connected
             if (_dummy != null || _stream.OpenConnection())
             {
+                CreateController(_nintroller.Type);
                 _nintroller.BeginReading();
 
                 if (_nintroller.Type != ControllerType.Other)
@@ -172,7 +175,8 @@ namespace WiinUPro
 
                 // We need a function we can await for the type to come back
                 // But the hint type may be present
-                CreateController(_nintroller.Type);
+                if (_controller == null)
+                    CreateController(_nintroller.Type);
                 
                 if (_controller != null)
                 {
@@ -188,7 +192,6 @@ namespace WiinUPro
                     success = true;
                 }
 
-                _nintroller.Disconnected += _nintroller_Disconnected;
             }
 #if DEBUGz
             else
@@ -209,6 +212,9 @@ namespace WiinUPro
 
         public void Disconnect()
         {
+            if (_nintroller == null)
+                return;
+
             _nintroller.RumbleEnabled = false;
             _nintroller.StopReading();
 
@@ -238,6 +244,7 @@ namespace WiinUPro
                     ((WiiControl)_controller).OnTriggerCalibrated -= _nintroller_TriggerCalibrated;
                     ((WiiControl)_controller).OnGyroCalibrated -= _nintroller_GyroCalibrated;
                     ((WiiControl)_controller).OnGyroReset -= _nintroller.ResetMotionPlusOrientation;
+                    ((WiiControl)_controller).OnGyroInitialize -= _nintroller.InitializeMotionPlus;
                 }
 
                 if (_controller is GameCubeControl)
@@ -281,6 +288,12 @@ namespace WiinUPro
         {
             // TODO: Consider when one is turned off while another is still on
             _nintroller.RumbleEnabled = state;
+        }
+
+        public void ResetMotionPlusOrientation()
+        {
+            if (_nintroller != null)
+                _nintroller.ResetMotionPlusOrientation();
         }
 
         private void LoadCalibrations(DevicePrefs prefs)
@@ -404,6 +417,7 @@ namespace WiinUPro
                     ((WiiControl)_controller).OnIRCalibrated += _nintroller_IRCalibrated;
                     ((WiiControl)_controller).OnGyroCalibrated += _nintroller_GyroCalibrated;
                     ((WiiControl)_controller).OnGyroReset += _nintroller.ResetMotionPlusOrientation;
+                    ((WiiControl)_controller).OnGyroInitialize += _nintroller.InitializeMotionPlus;
                     break;
 
                 case ControllerType.Other:
@@ -418,6 +432,9 @@ namespace WiinUPro
 
             if (_controller != null)
             {
+                if (_controller is WiiControl)
+                    ((WiiControl)_controller).ShowMotionPlusInitialization();
+
                 _controller.ChangeLEDs(_nintroller.Led1, _nintroller.Led2, _nintroller.Led3, _nintroller.Led4);
                 _controller.OnChangeLEDs += SetLeds;
                 _controller.OnInputSelected += InputSelected;

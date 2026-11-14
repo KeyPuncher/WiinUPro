@@ -126,7 +126,7 @@
 
                         <Button x:Name="btnSetCenter" Content="Set Center from Current Position" Style="{StaticResource BasicButton}"
                                 Click="BtnSetCenter_Click" HorizontalAlignment="Left" Margin="0,0,0,12"/>
-                        <Button x:Name="btnResetOrientation" Content="Reset Orientation Reference" Style="{StaticResource BasicButton}"
+                        <Button x:Name="btnResetOrientation" Content="Reset Orientation (Face Up)" Style="{StaticResource BasicButton}"
                                 Click="BtnResetOrientation_Click" HorizontalAlignment="Left" Margin="0,0,0,12"/>
 
                         <!-- Pitch Angle -->

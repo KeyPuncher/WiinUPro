@@ -11,6 +11,7 @@ namespace NintrollerLib
         public Gyroscope gyroscope;
         public GyroCalibration gyroCalibration;
         public bool MotionPlusConnected { get; private set; }
+        public bool MotionPlusInitializationRequired { get; private set; }
         public bool PassthroughEnabled { get; private set; }
 
         private long _lastTicks;
@@ -23,6 +24,7 @@ namespace NintrollerLib
             gyroCalibration = GyroCalibration.Default;
             gyroscope.SetCalibration(gyroCalibration);
             MotionPlusConnected = false;
+            MotionPlusInitializationRequired = false;
             PassthroughEnabled = false;
         }
 
@@ -34,6 +36,7 @@ namespace NintrollerLib
             gyroscope.SetCalibration(gyroCalibration);
             _lastTicks = DateTime.UtcNow.Ticks;
             MotionPlusConnected = false;
+            MotionPlusInitializationRequired = false;
             PassthroughEnabled = false;
             
             // Set default zero points for gyro
@@ -48,11 +51,51 @@ namespace NintrollerLib
         {
             wiimote = new Wiimote(data, wiimote);
 
+            if (MotionPlusInitializationRequired)
+            {
+                MotionPlusConnected = false;
+                gyroscope.ClearOrientationReference();
+                gyroscope.SpeedAngleX = 0;
+                gyroscope.SpeedAngleY = 0;
+                gyroscope.SpeedAngleZ = 0;
+                gyroscope.RefreshNormalizedValues();
+                return;
+            }
+
             InputReport reportType = (InputReport)data[0];
+            if (reportType != InputReport.BtnsAccExt)
+            {
+                MotionPlusConnected = false;
+                gyroscope.ClearOrientationReference();
+                gyroscope.SpeedAngleX = 0;
+                gyroscope.SpeedAngleY = 0;
+                gyroscope.SpeedAngleZ = 0;
+                gyroscope.RefreshNormalizedValues();
+                return;
+            }
+
             int offset = Utils.GetExtensionOffset(reportType);
 
             if (offset > 0 && data.Length >= offset + 6)
             {
+                bool invalidMotionPlusData = data[offset] == 0xFF &&
+                    data[offset + 1] == 0xFF &&
+                    data[offset + 2] == 0xFF &&
+                    data[offset + 3] == 0xFF &&
+                    data[offset + 4] == 0xFF &&
+                    data[offset + 5] == 0xFF;
+
+                if (invalidMotionPlusData)
+                {
+                    MotionPlusConnected = false;
+                    gyroscope.ClearOrientationReference();
+                    gyroscope.SpeedAngleX = 0;
+                    gyroscope.SpeedAngleY = 0;
+                    gyroscope.SpeedAngleZ = 0;
+                    gyroscope.RefreshNormalizedValues();
+                    return;
+                }
+
                 if (PassthroughEnabled && (data[offset + 5] & 0x02) == 0)
                 {
                     MotionPlusConnected = false;
@@ -66,6 +109,34 @@ namespace NintrollerLib
 
                 gyroscope.Parse(data, offset);
                 MotionPlusConnected = true;
+
+                if (gyroscope.RestCalibrationPending && wiimote.accelerometer.Z < 0.5f)
+                {
+                    gyroscope.SpeedAngleX = 0;
+                    gyroscope.SpeedAngleY = 0;
+                    gyroscope.SpeedAngleZ = 0;
+                    gyroscope.RefreshNormalizedValues();
+                    _lastTicks = DateTime.UtcNow.Ticks;
+                    return;
+                }
+
+                gyroscope.AccumulateRestCalibration();
+                if (gyroscope.RestCalibrationPending)
+                {
+                    gyroscope.SpeedAngleX = 0;
+                    gyroscope.SpeedAngleY = 0;
+                    gyroscope.SpeedAngleZ = 0;
+                    gyroscope.RefreshNormalizedValues();
+                    _lastTicks = DateTime.UtcNow.Ticks;
+                    return;
+                }
+
+                if (!gyroscope.HasOrientationReference)
+                {
+                    gyroscope.ResetOrientationReference();
+                    _lastTicks = DateTime.UtcNow.Ticks;
+                    return;
+                }
                 
                 long currentTicks = DateTime.UtcNow.Ticks;
                 if (_lastTicks > 0)
@@ -156,9 +227,19 @@ namespace NintrollerLib
             PassthroughEnabled = enabled;
         }
 
+        public void SetMotionPlusInitializationRequired(bool required)
+        {
+            MotionPlusInitializationRequired = required;
+        }
+
         public void ResetOrientationReference()
         {
             gyroscope.ResetOrientationReference();
+        }
+
+        public void BeginRestCalibration(int sampleCount)
+        {
+            gyroscope.BeginRestCalibration(sampleCount);
         }
 
         public void SetCalibration(INintrollerState from)
@@ -169,6 +250,7 @@ namespace NintrollerLib
                 gyroscope.Calibrate(((WiimotePlus)from).gyroscope);
                 gyroscope.SetCalibration(gyroCalibration);
                 MotionPlusConnected = ((WiimotePlus)from).MotionPlusConnected;
+                MotionPlusInitializationRequired = ((WiimotePlus)from).MotionPlusInitializationRequired;
                 PassthroughEnabled = ((WiimotePlus)from).PassthroughEnabled;
             }
             else if (from.GetType() == typeof(Wiimote))

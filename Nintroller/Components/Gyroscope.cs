@@ -18,6 +18,8 @@ namespace NintrollerLib
         public double PitchAngle, YawAngle, RollAngle;
         private double referencePitch, referenceYaw, referenceRoll;
         private bool hasReference;
+        private double referenceAccPitch, referenceAccRoll;
+        private bool hasAccelerometerReference;
 
         public int centerX, centerY, centerZ;
         private GyroCalibration calibration;
@@ -25,6 +27,9 @@ namespace NintrollerLib
 
         public bool slowX, slowY, slowZ;
         public bool extensionConnected;
+        private int restCalibrationRemaining;
+        private int restCalibrationSampleCount;
+        private long restSumX, restSumY, restSumZ;
 
         private GyroCalibration EffectiveCalibration
         {
@@ -45,6 +50,8 @@ namespace NintrollerLib
 
         const double UNIT_PER_DEGREE = 8192 / 595d;
         const double HIGH_SPEED_MULT = 2000 / 440d;
+        const double PITCH_SIGN = -1d;
+        const double ROLL_SIGN = -1d;
 
         public void Parse(byte[] input, int offset = 0)
         {
@@ -62,9 +69,9 @@ namespace NintrollerLib
 
             extensionConnected = (input[offset + 4] & 0x01) == 0;
 
-            SpeedAngleX = NormalizeSpeed(rawX, centerX, slowX);
+            SpeedAngleX = PITCH_SIGN * NormalizeSpeed(rawX, centerX, slowX);
             SpeedAngleY = NormalizeSpeed(rawY, centerY, slowY);
-            SpeedAngleZ = NormalizeSpeed(rawZ, centerZ, slowZ);
+            SpeedAngleZ = ROLL_SIGN * NormalizeSpeed(rawZ, centerZ, slowZ);
             RefreshNormalizedSpeedValues();
         }
 
@@ -101,15 +108,22 @@ namespace NintrollerLib
                 hasReference = true;
             }
 
-            // Complementary filter: blend gyro with accelerometer for pitch/roll (yaw can't be gravity-corrected)
             if (acc.X != 0 || acc.Y != 0 || acc.Z != 0)
             {
-                // Derive pitch/roll from accelerometer gravity vector
-                double accPitch = Math.Atan2(acc.Y, acc.Z) * (180.0 / Math.PI);
-                double accRoll = Math.Atan2(-acc.X, Math.Sqrt(acc.Y * acc.Y + acc.Z * acc.Z)) * (180.0 / Math.PI);
+                double accPitch = PITCH_SIGN * Math.Atan2(acc.Y, acc.Z) * (180.0 / Math.PI);
+                if (!hasAccelerometerReference)
+                {
+                    referenceAccPitch = accPitch;
+                    hasAccelerometerReference = true;
+                }
 
-                PitchAngle = FILTER_WEIGHT * PitchAngle + (1 - FILTER_WEIGHT) * accPitch;
-                RollAngle  = FILTER_WEIGHT * RollAngle + (1 - FILTER_WEIGHT) * accRoll;
+                double accelerationMagnitude = Math.Sqrt(acc.X * acc.X + acc.Y * acc.Y + acc.Z * acc.Z);
+                double angularSpeed = Math.Abs(SpeedAngleX) + Math.Abs(SpeedAngleY) + Math.Abs(SpeedAngleZ);
+                if (Math.Abs(accelerationMagnitude - 1d) < 0.15d && angularSpeed < 35d)
+                {
+                    double relativeAccPitch = CircularDelta(accPitch, referenceAccPitch);
+                    PitchAngle += (1 - FILTER_WEIGHT) * CircularDelta(relativeAccPitch, PitchAngle);
+                }
             }
 
             // Wrap to 0-360
@@ -174,9 +188,54 @@ namespace NintrollerLib
             RefreshNormalizedAngleValues();
         }
 
+        public void BeginRestCalibration(int sampleCount)
+        {
+            restCalibrationSampleCount = Math.Max(1, sampleCount);
+            restCalibrationRemaining = restCalibrationSampleCount;
+            restSumX = 0;
+            restSumY = 0;
+            restSumZ = 0;
+            PitchAngle = 0;
+            YawAngle = 0;
+            RollAngle = 0;
+            ClearOrientationReference();
+            SpeedAngleX = 0;
+            SpeedAngleY = 0;
+            SpeedAngleZ = 0;
+            RefreshNormalizedValues();
+        }
+
+        public bool AccumulateRestCalibration()
+        {
+            if (restCalibrationRemaining <= 0)
+                return false;
+
+            restSumX += rawX;
+            restSumY += rawY;
+            restSumZ += rawZ;
+            restCalibrationRemaining--;
+
+            if (restCalibrationRemaining > 0)
+                return false;
+
+            centerX = (int)Math.Round(restSumX / (double)restCalibrationSampleCount);
+            centerY = (int)Math.Round(restSumY / (double)restCalibrationSampleCount);
+            centerZ = (int)Math.Round(restSumZ / (double)restCalibrationSampleCount);
+            SpeedAngleX = 0;
+            SpeedAngleY = 0;
+            SpeedAngleZ = 0;
+            PitchAngle = 0;
+            YawAngle = 0;
+            RollAngle = 0;
+            ClearOrientationReference();
+            RefreshNormalizedValues();
+            return true;
+        }
+
         public void ClearOrientationReference()
         {
             hasReference = false;
+            hasAccelerometerReference = false;
             RefreshNormalizedAngleValues();
         }
 
@@ -198,6 +257,11 @@ namespace NintrollerLib
         public bool HasOrientationReference
         {
             get { return hasReference; }
+        }
+
+        public bool RestCalibrationPending
+        {
+            get { return restCalibrationRemaining > 0; }
         }
 
         public static double CircularDelta(double angle, double reference)

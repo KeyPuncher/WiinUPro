@@ -451,6 +451,11 @@ namespace WiinUPro
             return;
         }
 
+        public void ResetMotionPlusOrientation()
+        {
+            return;
+        }
+
         private void PollData()
         {
             while (_readCancel != null && !_readCancel.Token.IsCancellationRequested)

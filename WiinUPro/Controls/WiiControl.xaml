@@ -42,6 +42,7 @@
                 <Canvas x:Name="viewGyroRow" Visibility="Visible" Height="513" Width="203" Canvas.Left="397" Canvas.Top="177" Tag="mpGyro"  MouseLeftButtonUp="OpenGyroMenu" MouseRightButtonUp="OpenGyroMenu" ToolTip="UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET" HorizontalAlignment="Center" VerticalAlignment="Top">
                     <Image Source="/WiinUPro;component/Images/Controllers/Wiimote/motionplus.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,0,0,0" Width="170" Height="151" Canvas.Top="20"/>
                     <TextBlock x:Name="txtGyroStatus" Canvas.Left="4" Canvas.Top="168" Width="165" Text="Motion Plus unavailable" TextAlignment="Center" Foreground="#FFAAAAAA" FontSize="10"/>
+                    <Button x:Name="btnInitializeGyro" Canvas.Left="28" Canvas.Top="188" Width="114" Height="24" Content="Initialize" Visibility="Collapsed" Click="InitializeGyro_Click"/>
                     <local:ArcGauge x:Name="gaugeGyroPitch" Canvas.Top="0" Canvas.Left="0" LabelText="Pitch" Mode="FilledArc" AccentColor="#FF8844"/>
                     <local:ArcGauge x:Name="gaugeGyroYaw"   Canvas.Top="70" Canvas.Left="0" LabelText="Yaw"   Mode="FilledArc" AccentColor="#4488FF"/>
                     <local:ArcGauge x:Name="gaugeGyroRoll"  Canvas.Top="140" Canvas.Left="0" LabelText="Roll"  Mode="FilledArc" AccentColor="#44CC88"/>

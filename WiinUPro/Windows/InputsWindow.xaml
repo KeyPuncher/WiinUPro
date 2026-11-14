@@ -474,6 +474,7 @@
                     </GroupBox>
                     <RadioButton x:Name="radioHold" Content="Hold" HorizontalAlignment="Left" Margin="49,38,0,0" VerticalAlignment="Top" GroupName="ShiftType" IsChecked="True" Click="ChangeShiftType" Style="{StaticResource RadioButtonStyle}" Uid="Input_Shift_Hold"/>
                     <RadioButton x:Name="radioToggle" Content="Toggle" HorizontalAlignment="Left" Margin="311,38,0,0" VerticalAlignment="Top" GroupName="ShiftType" Click="ChangeShiftType" Style="{StaticResource RadioButtonStyle}" Uid="Input_Shift_Toggle"/>
+                    <CheckBox x:Name="checkResetMotionPlus" Content="Reset Motion Plus Orientation" HorizontalAlignment="Left" Margin="49,270,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}"/>
                 </Grid>
             </TabItem>
         </TabControl>

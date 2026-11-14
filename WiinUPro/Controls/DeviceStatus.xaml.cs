@@ -172,6 +172,24 @@ namespace WiinUPro
                     extIndex = 0;
                     break;
 
+                case ControllerType.InactiveWiimotePlus:
+                    img = "wiimote_black_24.png";
+                    deviceName = "Wii Remote Plus (initialize Motion Plus)";
+                    extIndex = 0;
+                    break;
+
+                case ControllerType.MotionPlus:
+                case ControllerType.MotionPlusNunchuk:
+                case ControllerType.MotionPlusCC:
+                case ControllerType.InactiveMotionPlus:
+                case ControllerType.InactiveMotionPlusB:
+                case ControllerType.InactiveMotionPlusNC:
+                case ControllerType.InactiveMotionPlusCC:
+                    img = "wiimote_black_24.png";
+                    deviceName = "Wii Remote + Motion Plus";
+                    extIndex = 0;
+                    break;
+
                 case ControllerType.Nunchuk:
                 case ControllerType.NunchukB:
                     img = "Wiimote+Nunchuck_black_24.png";
@@ -322,14 +340,29 @@ namespace WiinUPro
 
         private void debug_Click(object sender, RoutedEventArgs e)
         {
-            connectBtn_Click(sender, e);
+            if (Ninty != null && !Ninty.Connected)
+                connectBtn_Click(sender, e);
 
-            if (Ninty.Connected)
+            if (Ninty != null && Ninty.Connected)
             {
                 var debugger = new Windows.DebugDeviceWindow(Ninty._nintroller);
                 debugger.Show();
             }
         }
+
+        private void motionPlusDebug_Click(object sender, RoutedEventArgs e)
+        {
+            if (Ninty != null && !Ninty.Connected)
+                connectBtn_Click(sender, e);
+
+            if (Ninty != null && Ninty.Connected && Ninty._nintroller != null)
+            {
+                var debugger = new Windows.MotionPlusDebugWindow(Ninty._nintroller);
+                debugger.Owner = Window.GetWindow(this);
+                debugger.Show();
+            }
+        }
+
     }
 
     public interface IDeviceControl
@@ -343,5 +376,6 @@ namespace WiinUPro
         bool Connect();
         void Disconnect();
         void AddRumble(bool state);
+        void ResetMotionPlusOrientation();
     }
 }
