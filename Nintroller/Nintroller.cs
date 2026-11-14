@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 using System.IO;
+using System.Threading;
 
 namespace NintrollerLib
 {
@@ -35,7 +36,7 @@ namespace NintrollerLib
 
         // General
         private bool               _connected                   = false;
-        private bool               _proControllerUSupport       = true;
+        private bool               _proControllerUSupport       = false;
         private INintrollerState   _state                       = new Wiimote();
         private CalibrationStorage _calibrations                = new CalibrationStorage();
         private ControllerType     _currentType                 = ControllerType.Unknown;
@@ -52,9 +53,13 @@ namespace NintrollerLib
         private int              _streamSize = Constants.REPORT_LENGTH;
         private bool             _reading    = false;        // true if actively reading
         private readonly object  _readingObj = new object(); // for locking/blocking
+        private readonly ManualResetEvent _readCompleted = new ManualResetEvent(true);
         
         // help with parsing Reports
         private AcknowledgementType _ackType    = AcknowledgementType.NA;
+        private bool _motionPlusInitializationPending;
+        private ControllerType _motionPlusActivationType;
+        private bool _motionPlusResetAttempted;
         private StatusType          _statusType = StatusType.Unknown;
         private ReadReportType      _readType   = ReadReportType.Unknown;
         #endregion
@@ -327,6 +332,7 @@ namespace NintrollerLib
             if(hintType==ControllerType.ProController)
             {
                 this.IsControllerTypeAmbiguous = true;
+                _proControllerUSupport = true;
             }
         }
 
@@ -528,16 +534,19 @@ namespace NintrollerLib
                     
                     try
                     {
+                        _readCompleted.Reset();
                         ar = _stream.BeginRead(readResult, 0, readResult.Length, RecieveDataAsync, readResult);
                         wh = ar.AsyncWaitHandle;
                     }
                     catch (ObjectDisposedException)
                     {
                         Log("Can't read, the stream was disposed");
+                        _readCompleted.Set();
                     }
                     catch (IOException e)
                     {
                         Log("Error Begining Read, is it not connected?");
+                        _readCompleted.Set();
                         StopReading();
                         Disconnected?.Invoke(this, new DisconnectedEventArgs(e));
                     }
@@ -552,7 +561,8 @@ namespace NintrollerLib
                         if (wh != null && !wh.SafeWaitHandle.IsClosed && !wh.WaitOne(3000))
                         {
                             // If read is not completed send a status report to check connection status
-                            GetStatus();
+                            if (_reading && _connected)
+                                GetStatus();
                         }
                     }
                     catch (ObjectDisposedException)
@@ -567,6 +577,8 @@ namespace NintrollerLib
         // Recieve Data from reading the stream
         private void RecieveDataAsync (IAsyncResult data)
         {
+            bool restartReading = false;
+
             try
             {
                 // Convert the result
@@ -586,11 +598,8 @@ namespace NintrollerLib
                     ParseReport(result);
                 }
 
-                // start another read if we are still to be reading
-                if (_reading)
-                {
-                    ReadAsync();
-                }
+                // Wait for the callback before restarting the read.
+                restartReading = _reading;
             }
             catch (OperationCanceledException)
             {
@@ -601,10 +610,21 @@ namespace NintrollerLib
                 Log("IO Error, is the device not connected?");
                 if (_reading || _connected)
                 {
-                    StopReading();
+                    StopReading(false);
                     Disconnected?.Invoke(this, new DisconnectedEventArgs(e));
                 }
             }
+            catch (ObjectDisposedException)
+            {
+                Log("Async read completed after the stream was closed");
+            }
+            finally
+            {
+                _readCompleted.Set();
+            }
+
+            if (restartReading)
+                ReadAsync();
         }
 
         // Request data from the device's memory
@@ -1749,8 +1769,23 @@ namespace NintrollerLib
         /// </summary>
         public void StopReading()
         {
-            _reading = false;
-            _connected = false;
+            StopReading(true);
+        }
+
+        private void StopReading(bool waitForRead)
+        {
+            lock (_readingObj)
+            {
+                _reading = false;
+                _connected = false;
+            }
+
+            // Wait for the pending read callback before closing the stream.
+            if (_stream != null)
+                _stream.Close();
+
+            if (waitForRead)
+                _readCompleted.WaitOne(3000);
         }
 
         #endregion
@@ -1920,7 +1955,6 @@ namespace NintrollerLib
         /// The controller's last known battery level.
         /// </summary>
         public BatteryStatus batteryLevel;
-        
         /// <summary>
         /// Create the event argument with provided parameters.
         /// </summary>
