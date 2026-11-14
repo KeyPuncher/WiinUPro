@@ -34,6 +34,7 @@ namespace Shared.Windows
         protected SafeFileHandle _fileHandle;
         protected FileStream _fileStream;
         protected object _writerBlock;
+        private bool _closed;
         #endregion
 
         #region Properties
@@ -132,6 +133,7 @@ namespace Shared.Windows
 
             try
             {
+                _closed = false;
                 if (OverrideSharingMode)
                 {
                     _fileHandle = CreateFile(_hidPath, FileAccess.ReadWrite, OverridenFileShare, IntPtr.Zero, FileMode.Open, EFileAttributes.Overlapped, IntPtr.Zero);
@@ -142,9 +144,13 @@ namespace Shared.Windows
                     _fileHandle = CreateFile(_hidPath, FileAccess.ReadWrite, SharingMode, IntPtr.Zero, FileMode.Open, EFileAttributes.Overlapped, IntPtr.Zero);
                 }
                 _fileStream = new FileStream(_fileHandle, FileAccess.ReadWrite, 22, true);
+                System.Diagnostics.Debug.WriteLine(
+                    "Bluetooth HID opened: " + _hidPath + " handle=" +
+                    _fileHandle.DangerousGetHandle().ToString("X"));
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                System.Diagnostics.Debug.WriteLine("Bluetooth HID open failed: " + _hidPath + " " + ex);
                 _fileHandle = null;
                 // If we were tring to get exclusive access try again
                 if (SharingMode == FileShare.None)
@@ -346,19 +352,39 @@ namespace Shared.Windows
         #region System.IO.Stream Methods
         public override void Close()
         {
-            _fileStream?.Close();
-            _fileHandle?.Close();
+            FileStream fileStream = _fileStream;
+            SafeFileHandle fileHandle = _fileHandle;
+            _fileStream = null;
+            _fileHandle = null;
+
+            if (_closed)
+                return;
+
+            _closed = true;
+            System.Diagnostics.Debug.WriteLine("Bluetooth HID closing: " + _hidPath);
+            fileStream?.Close();
+            fileHandle?.Close();
         }
 
         public override IAsyncResult BeginRead(byte[] buffer, int offset, int count, AsyncCallback callback, object state)
         {
-            return _fileStream?.BeginRead(buffer, 0, count, callback, state);
+            FileStream fileStream = _fileStream;
+            if (fileStream == null || _closed)
+                throw new ObjectDisposedException(nameof(WinBtStream));
+
+            //System.Diagnostics.Debug.WriteLine("Bluetooth HID BeginRead: " + count + " bytes");
+            return fileStream.BeginRead(buffer, offset, count, callback, state);
         }
 
         public override int EndRead(IAsyncResult asyncResult)
         {
-            // TODO: Handle device not connected
-            return _fileStream?.EndRead(asyncResult) ?? -1;
+            FileStream fileStream = _fileStream;
+            if (fileStream == null)
+                throw new ObjectDisposedException(nameof(WinBtStream));
+
+            int result = fileStream.EndRead(asyncResult);
+            //System.Diagnostics.Debug.WriteLine("Bluetooth HID EndRead: " + result + " bytes");
+            return result;
         }
 
         public override void Write(byte[] buffer, int offset, int count)
@@ -374,48 +400,20 @@ namespace Shared.Windows
 
             lock (_writerBlock)
             {
-                if (UseWriteFile)
+                try
                 {
-                    uint written = 0;
-                    var nativeOverlap = new NativeOverlapped();
+                    if (_fileStream == null || !_fileStream.CanWrite)
+                        throw new IOException("Bluetooth HID stream is not writable.");
 
-                    // Provide a reset event that will get set once asynchronouse writing has completed
-                    var resetEvent = new ManualResetEvent(false);
-                    nativeOverlap.EventHandle = resetEvent.SafeWaitHandle.DangerousGetHandle();
-
-                    // success is most likely to be false which can mean it is being completed asynchronously, in this case we need to wait
-                    var dh = _fileHandle.DangerousGetHandle();
-                    bool success = false;
-                    try
-                    {
-                        success = WriteFile(dh, buffer, (uint)buffer.Length, out written, ref nativeOverlap);
-                    }
-                    catch (System.ComponentModel.Win32Exception ex)
-                    {
-#if DEBUG
-                        System.Diagnostics.Debug.WriteLine("caught native exception! " + ex.Message);
-#endif
-                    }
-                    
-                    uint error = GetLastError();
-
-                    // Wait for the async operation to complete
-                    if (!success && error == 997)
-                    {
-                        resetEvent.WaitOne(8000);
-                    }
-
-                    // Example for async and callback
-                    //bool success = WriteFileEx(_fileHandle.DangerousGetHandle(), buffer, out written, ref nativeOverlap, 
-                    //    (errorCode, bytesTransfered, nativeOver) =>
-                    //{
-                    //    System.Diagnostics.Debug.Write(errorCode);
-                    //});
+                    // FileStream owns the overlapped state. Do not pass a stack-allocated
+                    // NativeOverlapped to WriteFile: Windows may use it after this method returns.
+                    _fileStream.Write(buffer, 0, buffer.Length);
+                    _fileStream.Flush();
                 }
-                else
+                catch (Exception ex)
                 {
-                    _fileStream?.Write(buffer, 0, buffer.Length);
-                    // Should we even bother using SetOutputReport?
+                    System.Diagnostics.Debug.WriteLine("Bluetooth HID write failed: " + ex);
+                    throw;
                 }
             }
         }
