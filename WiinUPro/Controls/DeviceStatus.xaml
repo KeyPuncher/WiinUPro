@@ -7,6 +7,11 @@
              mc:Ignorable="d" 
              d:DesignHeight="64" d:DesignWidth="240">
     <Grid>
+        <Grid.ContextMenu>
+            <ContextMenu>
+                <MenuItem Header="Forget Bluetooth device" Click="ForgetDevice_Click"/>
+            </ContextMenu>
+        </Grid.ContextMenu>
         <Image x:Name="icon" Height="64" Width="64" Source="/WiinUPro;component/Images/Icons/ProController_black_24.png" HorizontalAlignment="Left"/>
         <Label x:Name="nickname" Content="Unidentified Controller" HorizontalAlignment="Left" Margin="69,0,0,0" VerticalAlignment="Top" Width="171"/>
         <Label x:Name="status" Content="Not Connected" HorizontalAlignment="Left" Margin="69,16,0,0" VerticalAlignment="Top"/>

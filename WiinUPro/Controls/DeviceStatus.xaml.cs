@@ -5,6 +5,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Shared;
 using NintrollerLib;
+using Shared.Windows;
 
 namespace WiinUPro
 {
@@ -363,6 +364,42 @@ namespace WiinUPro
             }
         }
 
+        private void ForgetDevice_Click(object sender, RoutedEventArgs e)
+            {
+                if (Info == null || string.IsNullOrEmpty(Info.DevicePath) ||
+                    !Info.DevicePath.StartsWith("\\\\?\\BTHENUM\\", StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                int marker = Info.DevicePath.IndexOf("DEV_", StringComparison.OrdinalIgnoreCase);
+                if (marker < 0 || marker + 16 > Info.DevicePath.Length)
+                    return;
+
+                string addressText = Info.DevicePath.Substring(marker + 4, 12);
+                ulong address;
+                if (!ulong.TryParse(addressText, System.Globalization.NumberStyles.HexNumber,
+                    System.Globalization.CultureInfo.InvariantCulture, out address))
+                    return;
+
+                if (MessageBox.Show("Forget this Bluetooth device from Windows? You will need to sync it again before reconnecting.",
+                    "Forget Bluetooth device", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                    return;
+
+                if (Ninty != null && Ninty.Connected)
+                    Ninty.Disconnect();
+
+                uint error = NativeImports.BluetoothRemoveDevice(ref address);
+                if (error == 0)
+                {
+                    connectBtn.IsEnabled = true;
+                    status.Content = "Forgotten";
+                    CloseTab?.Invoke(this);
+                }
+                else
+                {
+                    MessageBox.Show("Windows could not forget this Bluetooth device. Error " + error,
+                        "Forget Bluetooth device", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
     }
 
     public interface IDeviceControl
