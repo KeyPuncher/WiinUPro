@@ -253,6 +253,17 @@ namespace NintrollerLib
             RefreshNormalizedValues();
         }
 
+        public void SetFactoryGyroscopeCalibration(GyroscopeFactoryCalibration calibration)
+        {
+            SetFactoryGyroscopeCalibration(
+                calibration.FastYawZero, calibration.FastRollZero, calibration.FastPitchZero,
+                calibration.FastYawScale, calibration.FastRollScale, calibration.FastPitchScale,
+                calibration.FastDegreesDiv6,
+                calibration.SlowYawZero, calibration.SlowRollZero, calibration.SlowPitchZero,
+                calibration.SlowYawScale, calibration.SlowRollScale, calibration.SlowPitchScale,
+                calibration.SlowDegreesDiv6);
+        }
+
         private ushort GetFastZero(int axis)
         {
             return axis == 0 ? fastZeroX : axis == 1 ? fastZeroY : fastZeroZ;

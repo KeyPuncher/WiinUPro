@@ -235,6 +235,11 @@ namespace NintrollerLib
             wiimote.SetFactoryAccelerometerCalibration(x0, y0, z0, xg, yg, zg);
         }
 
+        public void SetFactoryAccelerometerCalibration(AccelerometerFactoryCalibration calibration)
+        {
+            wiimote.SetFactoryAccelerometerCalibration(calibration);
+        }
+
         public void SetMotionPlusInitializationRequired(bool required)
         {
             MotionPlusInitializationRequired = required;

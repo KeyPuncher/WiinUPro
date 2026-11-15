@@ -125,6 +125,11 @@ namespace NintrollerLib
             accelerometer.SetFactoryAccelerometerCalibration(x0, y0, z0, xg, yg, zg);
         }
 
+        public void SetFactoryAccelerometerCalibration(AccelerometerFactoryCalibration calibration)
+        {
+            accelerometer.SetFactoryAccelerometerCalibration(calibration);
+        }
+
         public void SetCalibration(INintrollerState from)
         {
             if (from.CalibrationEmpty)

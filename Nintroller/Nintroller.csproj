@@ -40,6 +40,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Components\Accelerometer.cs" />
+    <Compile Include="Components\FactoryCalibration.cs" />
     <Compile Include="Controllers\BalanceBoard.cs" />
     <Compile Include="Controllers\ClassicController.cs" />
     <Compile Include="Controllers\ClassicControllerPro.cs" />

@@ -61,28 +61,7 @@ namespace NintrollerLib
         private ControllerType _motionPlusActivationType;
         private bool _motionPlusResetAttempted;
         private bool _wiimoteCalibrationRequested;
-        private bool _wiimoteCalibrationRead;
-        private int _wiimoteAccelX0;
-        private int _wiimoteAccelY0;
-        private int _wiimoteAccelZ0;
-        private int _wiimoteAccelXG;
-        private int _wiimoteAccelYG;
-        private int _wiimoteAccelZG;
-        private ushort _motionPlusFastYawZero;
-        private ushort _motionPlusFastRollZero;
-        private ushort _motionPlusFastPitchZero;
-        private ushort _motionPlusFastYawScale;
-        private ushort _motionPlusFastRollScale;
-        private ushort _motionPlusFastPitchScale;
-        private byte _motionPlusFastDegreesDiv6;
-        private ushort _motionPlusSlowYawZero;
-        private ushort _motionPlusSlowRollZero;
-        private ushort _motionPlusSlowPitchZero;
-        private ushort _motionPlusSlowYawScale;
-        private ushort _motionPlusSlowRollScale;
-        private ushort _motionPlusSlowPitchScale;
-        private byte _motionPlusSlowDegreesDiv6;
-        private bool _motionPlusCalibrationRead;
+        private FactoryCalibration _factoryCalibration;
         private StatusType          _statusType = StatusType.Unknown;
         private ReadReportType      _readType   = ReadReportType.Unknown;
         #endregion
@@ -894,17 +873,21 @@ namespace NintrollerLib
                         case ReadReportType.WiimoteCalibration:
                             if (noError && report.Length >= 13)
                             {
-                                _wiimoteAccelX0 = report[6];
-                                _wiimoteAccelY0 = report[7];
-                                _wiimoteAccelZ0 = report[8];
-                                _wiimoteAccelXG = report[10];
-                                _wiimoteAccelYG = report[11];
-                                _wiimoteAccelZG = report[12];
-                                if (_wiimoteAccelXG == _wiimoteAccelX0 ||
-                                    _wiimoteAccelYG == _wiimoteAccelY0 ||
-                                    _wiimoteAccelZG == _wiimoteAccelZ0)
+                                _factoryCalibration.Accelerometer = new AccelerometerFactoryCalibration
                                 {
-                                    _wiimoteCalibrationRead = false;
+                                    IsValid = true,
+                                    CenterX = report[6],
+                                    CenterY = report[7],
+                                    CenterZ = report[8],
+                                    OneGX = report[10],
+                                    OneGY = report[11],
+                                    OneGZ = report[12]
+                                };
+                                if (_factoryCalibration.Accelerometer.OneGX == _factoryCalibration.Accelerometer.CenterX ||
+                                    _factoryCalibration.Accelerometer.OneGY == _factoryCalibration.Accelerometer.CenterY ||
+                                    _factoryCalibration.Accelerometer.OneGZ == _factoryCalibration.Accelerometer.CenterZ)
+                                {
+                                    _factoryCalibration.Accelerometer.IsValid = false;
                                 }
                             }
                             GetStatus();
@@ -1262,13 +1245,13 @@ namespace NintrollerLib
                                 Log("Motion Plus calibration read failed; continuing activation");
                             else if (report.Length >= 19)
                             {
-                                _motionPlusFastYawZero = ReadMotionPlusCalibrationValue(report, 6);
-                                _motionPlusFastRollZero = ReadMotionPlusCalibrationValue(report, 8);
-                                _motionPlusFastPitchZero = ReadMotionPlusCalibrationValue(report, 10);
-                                _motionPlusFastYawScale = ReadMotionPlusCalibrationValue(report, 12);
-                                _motionPlusFastRollScale = ReadMotionPlusCalibrationValue(report, 14);
-                                _motionPlusFastPitchScale = ReadMotionPlusCalibrationValue(report, 16);
-                                _motionPlusFastDegreesDiv6 = report[18];
+                                _factoryCalibration.Gyroscope.FastYawZero = ReadMotionPlusCalibrationValue(report, 6);
+                                _factoryCalibration.Gyroscope.FastRollZero = ReadMotionPlusCalibrationValue(report, 8);
+                                _factoryCalibration.Gyroscope.FastPitchZero = ReadMotionPlusCalibrationValue(report, 10);
+                                _factoryCalibration.Gyroscope.FastYawScale = ReadMotionPlusCalibrationValue(report, 12);
+                                _factoryCalibration.Gyroscope.FastRollScale = ReadMotionPlusCalibrationValue(report, 14);
+                                _factoryCalibration.Gyroscope.FastPitchScale = ReadMotionPlusCalibrationValue(report, 16);
+                                _factoryCalibration.Gyroscope.FastDegreesDiv6 = report[18];
                             }
 
                             _readType = ReadReportType.MotionPlusCalibrationB;
@@ -1280,16 +1263,16 @@ namespace NintrollerLib
                                 Log("Motion Plus second calibration read failed; continuing activation");
                             else if (report.Length >= 19)
                             {
-                                _motionPlusSlowYawZero = ReadMotionPlusCalibrationValue(report, 6);
-                                _motionPlusSlowRollZero = ReadMotionPlusCalibrationValue(report, 8);
-                                _motionPlusSlowPitchZero = ReadMotionPlusCalibrationValue(report, 10);
-                                _motionPlusSlowYawScale = ReadMotionPlusCalibrationValue(report, 12);
-                                _motionPlusSlowRollScale = ReadMotionPlusCalibrationValue(report, 14);
-                                _motionPlusSlowPitchScale = ReadMotionPlusCalibrationValue(report, 16);
-                                _motionPlusSlowDegreesDiv6 = report[18];
-                                _motionPlusCalibrationRead =
-                                    _motionPlusFastDegreesDiv6 > 0 &&
-                                    _motionPlusSlowDegreesDiv6 > 0;
+                                _factoryCalibration.Gyroscope.SlowYawZero = ReadMotionPlusCalibrationValue(report, 6);
+                                _factoryCalibration.Gyroscope.SlowRollZero = ReadMotionPlusCalibrationValue(report, 8);
+                                _factoryCalibration.Gyroscope.SlowPitchZero = ReadMotionPlusCalibrationValue(report, 10);
+                                _factoryCalibration.Gyroscope.SlowYawScale = ReadMotionPlusCalibrationValue(report, 12);
+                                _factoryCalibration.Gyroscope.SlowRollScale = ReadMotionPlusCalibrationValue(report, 14);
+                                _factoryCalibration.Gyroscope.SlowPitchScale = ReadMotionPlusCalibrationValue(report, 16);
+                                _factoryCalibration.Gyroscope.SlowDegreesDiv6 = report[18];
+                                _factoryCalibration.Gyroscope.IsValid =
+                                    _factoryCalibration.Gyroscope.FastDegreesDiv6 > 0 &&
+                                    _factoryCalibration.Gyroscope.SlowDegreesDiv6 > 0;
                             }
 
                             _readType = ReadReportType.Unknown;
@@ -1769,21 +1752,15 @@ namespace NintrollerLib
 
         private void ApplyFactoryCalibration(ref WiimotePlus motionPlus)
         {
-            if (_wiimoteCalibrationRead)
+            if (_factoryCalibration.Accelerometer.IsValid)
             {
                 motionPlus.SetFactoryAccelerometerCalibration(
-                    _wiimoteAccelX0, _wiimoteAccelY0, _wiimoteAccelZ0,
-                    _wiimoteAccelXG, _wiimoteAccelYG, _wiimoteAccelZG);
+                    _factoryCalibration.Accelerometer);
             }
-            if (_motionPlusCalibrationRead)
+            if (_factoryCalibration.Gyroscope.IsValid)
             {
                 motionPlus.gyroscope.SetFactoryGyroscopeCalibration(
-                    _motionPlusFastYawZero, _motionPlusFastRollZero, _motionPlusFastPitchZero,
-                    _motionPlusFastYawScale, _motionPlusFastRollScale, _motionPlusFastPitchScale,
-                    _motionPlusFastDegreesDiv6,
-                    _motionPlusSlowYawZero, _motionPlusSlowRollZero, _motionPlusSlowPitchZero,
-                    _motionPlusSlowYawScale, _motionPlusSlowRollScale, _motionPlusSlowPitchScale,
-                    _motionPlusSlowDegreesDiv6);
+                    _factoryCalibration.Gyroscope);
             }
         }
 

@@ -107,6 +107,13 @@ namespace NintrollerLib
             factoryOneGZ = zg;
         }
 
+        public void SetFactoryAccelerometerCalibration(AccelerometerFactoryCalibration calibration)
+        {
+            SetFactoryAccelerometerCalibration(
+                calibration.CenterX, calibration.CenterY, calibration.CenterZ,
+                calibration.OneGX, calibration.OneGY, calibration.OneGZ);
+        }
+
         private static double NormalizeGravityAxis(int raw, int center, int oneG)
         {
             if (oneG == 0)
