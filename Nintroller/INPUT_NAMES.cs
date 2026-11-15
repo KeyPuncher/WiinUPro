@@ -249,6 +249,11 @@ namespace NintrollerLib
             public const string ANGLE_Y = "mpAngleY";
             public const string ANGLE_Z = "mpAngleZ";
 
+            // Reset-relative controller pointing vector (-1 to +1 per component)
+            public const string POINTING_X = "mpPointingX";
+            public const string POINTING_Y = "mpPointingY";
+            public const string POINTING_Z = "mpPointingZ";
+
             // Split speed axes (0 to +1 each)
             public const string SPEED_X_POS = "mpSpeedXPos"; // Pitch up
             public const string SPEED_X_NEG = "mpSpeedXNeg"; // Pitch down

@@ -25,6 +25,8 @@ namespace NintrollerLib
         public int maxX, maxY, maxZ;
         /// <summary>Magnitude where positions should be ignored when within.</summary>
         public int deadX, deadY, deadZ;
+        private int factoryCenterX, factoryCenterY, factoryCenterZ;
+        private int factoryOneGX, factoryOneGY, factoryOneGZ;
 
         /// <summary>
         /// Parses 3 byte accelerometer raw data.
@@ -78,6 +80,49 @@ namespace NintrollerLib
             X = Nintroller.Normalize(rawX, minX, centerX, maxX, deadX);
             Y = Nintroller.Normalize(rawY, minY, centerY, maxY, deadY);
             Z = Nintroller.Normalize(rawZ, minZ, centerZ, maxZ, deadZ);
+        }
+
+        public double GravityX
+        {
+            get { return NormalizeGravityAxis(rawX, factoryCenterX, factoryOneGX); }
+        }
+
+        public double GravityY
+        {
+            get { return NormalizeGravityAxis(rawY, factoryCenterY, factoryOneGY); }
+        }
+
+        public double GravityZ
+        {
+            get { return NormalizeGravityAxis(rawZ, factoryCenterZ, factoryOneGZ); }
+        }
+
+        public void SetFactoryAccelerometerCalibration(int x0, int y0, int z0, int xg, int yg, int zg)
+        {
+            factoryCenterX = x0;
+            factoryCenterY = y0;
+            factoryCenterZ = z0;
+            factoryOneGX = xg;
+            factoryOneGY = yg;
+            factoryOneGZ = zg;
+        }
+
+        private static double NormalizeGravityAxis(int raw, int center, int oneG)
+        {
+            if (oneG == 0)
+            {
+                center = 127;
+                oneG = 159;
+            }
+
+            if (oneG == center)
+                return 0;
+
+            double range = oneG - center;
+            if (range <= 0)
+                return Math.Max(-1d, Math.Min(1d, (center - raw) / -range));
+
+            return Math.Max(-1d, Math.Min(1d, (raw - center) / range));
         }
 
         /// <summary>

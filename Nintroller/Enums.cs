@@ -114,6 +114,7 @@
         MotionPlusActiveIdentify,
         MotionPlusCalibration,
         MotionPlusCalibrationB,
+        WiimoteCalibration,
         EnableIR
     };
 

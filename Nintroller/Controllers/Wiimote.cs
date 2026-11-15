@@ -120,6 +120,11 @@ namespace NintrollerLib
             }
         }
 
+        public void SetFactoryAccelerometerCalibration(int x0, int y0, int z0, int xg, int yg, int zg)
+        {
+            accelerometer.SetFactoryAccelerometerCalibration(x0, y0, z0, xg, yg, zg);
+        }
+
         public void SetCalibration(INintrollerState from)
         {
             if (from.CalibrationEmpty)

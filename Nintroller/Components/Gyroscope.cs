@@ -16,10 +16,15 @@ namespace NintrollerLib
         public double Pitch, Yaw, Roll;
         // Absolute orientation in degrees (0-360)
         public double PitchAngle, YawAngle, RollAngle;
-        private double referencePitch, referenceYaw, referenceRoll;
+        // Controller front direction in the reset-relative reference frame.
+        public double PointingX, PointingY, PointingZ;
+        public double RightX, RightY, RightZ;
+        public double UpX, UpY, UpZ;
         private bool hasReference;
-        private double referenceAccPitch, referenceAccRoll;
-        private bool hasAccelerometerReference;
+        private Quaternion orientation;
+        private Quaternion referenceOrientation;
+        private Vector3 referenceGravityWorld;
+        private bool hasGravityReference;
 
         public int centerX, centerY, centerZ;
         private GyroCalibration calibration;
@@ -30,6 +35,13 @@ namespace NintrollerLib
         private int restCalibrationRemaining;
         private int restCalibrationSampleCount;
         private long restSumX, restSumY, restSumZ;
+        private ushort fastZeroY, fastZeroZ, fastZeroX;
+        private ushort fastScaleY, fastScaleZ, fastScaleX;
+        private byte fastDegreesDiv6;
+        private ushort slowZeroY, slowZeroZ, slowZeroX;
+        private ushort slowScaleY, slowScaleZ, slowScaleX;
+        private byte slowDegreesDiv6;
+        private bool hasFactoryCalibration;
 
         private GyroCalibration EffectiveCalibration
         {
@@ -69,14 +81,23 @@ namespace NintrollerLib
 
             extensionConnected = (input[offset + 4] & 0x01) == 0;
 
-            SpeedAngleX = PITCH_SIGN * NormalizeSpeed(rawX, centerX, slowX);
-            SpeedAngleY = NormalizeSpeed(rawY, centerY, slowY);
-            SpeedAngleZ = ROLL_SIGN * NormalizeSpeed(rawZ, centerZ, slowZ);
+            SpeedAngleX = PITCH_SIGN * NormalizeSpeed(rawX, centerX, slowX, 0);
+            SpeedAngleY = NormalizeSpeed(rawY, centerY, slowY, 1);
+            SpeedAngleZ = ROLL_SIGN * NormalizeSpeed(rawZ, centerZ, slowZ, 2);
             RefreshNormalizedSpeedValues();
         }
 
-        private double NormalizeSpeed(int raw, int center, bool slowMode)
+        private double NormalizeSpeed(int raw, int center, bool slowMode, int axis)
         {
+            if (hasFactoryCalibration)
+            {
+                ushort zero = slowMode ? GetSlowZero(axis) : GetFastZero(axis);
+                ushort scale = slowMode ? GetSlowScale(axis) : GetFastScale(axis);
+                byte degreesDiv6 = slowMode ? slowDegreesDiv6 : fastDegreesDiv6;
+                if (scale > zero && degreesDiv6 > 0)
+                    return (raw - center) * (degreesDiv6 * 6d) / (scale - zero);
+            }
+
             double speed = (raw - center) / UNIT_PER_DEGREE;
 
             if (!slowMode)
@@ -95,36 +116,63 @@ namespace NintrollerLib
                 return;
             }
 
-            // Integrate angular velocity into absolute angle
-            PitchAngle += SpeedAngleX * dt;
-            YawAngle   += SpeedAngleY * dt;
-            RollAngle  += SpeedAngleZ * dt;
+            Vector3 angularVelocity = new Vector3(
+                SpeedAngleX * (Math.PI / 180d),
+                SpeedAngleY * (Math.PI / 180d),
+                SpeedAngleZ * (Math.PI / 180d));
+            orientation = Quaternion.Normalize(
+                orientation * Quaternion.FromAngularVelocity(angularVelocity, dt));
 
             if (!hasReference)
             {
-                referencePitch = PitchAngle;
-                referenceYaw = YawAngle;
-                referenceRoll = RollAngle;
+                referenceOrientation = orientation;
                 hasReference = true;
             }
 
-            if (acc.X != 0 || acc.Y != 0 || acc.Z != 0)
+            Vector3 measuredGravity = Vector3.Normalize(new Vector3(
+                acc.GravityX, acc.GravityZ, acc.GravityY));
+            if (measuredGravity.Length > 0)
             {
-                double accPitch = PITCH_SIGN * Math.Atan2(acc.Y, acc.Z) * (180.0 / Math.PI);
-                if (!hasAccelerometerReference)
+                if (!hasGravityReference)
                 {
-                    referenceAccPitch = accPitch;
-                    hasAccelerometerReference = true;
+                    referenceGravityWorld = orientation.Rotate(measuredGravity);
+                    hasGravityReference = true;
                 }
 
-                double accelerationMagnitude = Math.Sqrt(acc.X * acc.X + acc.Y * acc.Y + acc.Z * acc.Z);
+                Vector3 predictedGravity = Quaternion.Inverse(orientation).Rotate(referenceGravityWorld);
+                double accelerationMagnitude = Math.Sqrt(
+                    acc.GravityX * acc.GravityX +
+                    acc.GravityY * acc.GravityY +
+                    acc.GravityZ * acc.GravityZ);
                 double angularSpeed = Math.Abs(SpeedAngleX) + Math.Abs(SpeedAngleY) + Math.Abs(SpeedAngleZ);
                 if (Math.Abs(accelerationMagnitude - 1d) < 0.15d && angularSpeed < 35d)
                 {
-                    double relativeAccPitch = CircularDelta(accPitch, referenceAccPitch);
-                    PitchAngle += (1 - FILTER_WEIGHT) * CircularDelta(relativeAccPitch, PitchAngle);
+                    Vector3 correction = Vector3.Cross(predictedGravity, measuredGravity);
+                    orientation = Quaternion.Normalize(
+                        orientation * Quaternion.FromRotationVector(correction * (1 - FILTER_WEIGHT)));
                 }
             }
+
+            Quaternion relativeOrientation = Quaternion.Inverse(referenceOrientation) * orientation;
+            relativeOrientation.ToEulerDegrees(
+                out double pitch,
+                out double yaw,
+                out double roll);
+            PitchAngle = WrapAngle(pitch);
+            YawAngle = WrapAngle(yaw);
+            RollAngle = WrapAngle(roll);
+            Vector3 pointing = relativeOrientation.Rotate(new Vector3(0, 0, 1));
+            PointingX = pointing.X;
+            PointingY = pointing.Y;
+            PointingZ = pointing.Z;
+            Vector3 right = relativeOrientation.Rotate(new Vector3(1, 0, 0));
+            RightX = right.X;
+            RightY = right.Y;
+            RightZ = right.Z;
+            Vector3 up = relativeOrientation.Rotate(new Vector3(0, 1, 0));
+            UpX = up.X;
+            UpY = up.Y;
+            UpZ = up.Z;
 
             // Wrap to 0-360
             PitchAngle = WrapAngle(PitchAngle);
@@ -179,12 +227,66 @@ namespace NintrollerLib
             RefreshNormalizedValues();
         }
 
+        public void SetFactoryGyroscopeCalibration(
+            ushort fastYawZero, ushort fastRollZero, ushort fastPitchZero,
+            ushort fastYawScale, ushort fastRollScale, ushort fastPitchScale,
+            byte fastDegreesDiv6,
+            ushort slowYawZero, ushort slowRollZero, ushort slowPitchZero,
+            ushort slowYawScale, ushort slowRollScale, ushort slowPitchScale,
+            byte slowDegreesDiv6)
+        {
+            this.fastZeroY = fastYawZero;
+            this.fastZeroZ = fastRollZero;
+            this.fastZeroX = fastPitchZero;
+            this.fastScaleY = fastYawScale;
+            this.fastScaleZ = fastRollScale;
+            this.fastScaleX = fastPitchScale;
+            this.fastDegreesDiv6 = fastDegreesDiv6;
+            this.slowZeroY = slowYawZero;
+            this.slowZeroZ = slowRollZero;
+            this.slowZeroX = slowPitchZero;
+            this.slowScaleY = slowYawScale;
+            this.slowScaleZ = slowRollScale;
+            this.slowScaleX = slowPitchScale;
+            this.slowDegreesDiv6 = slowDegreesDiv6;
+            hasFactoryCalibration = fastDegreesDiv6 > 0 && slowDegreesDiv6 > 0;
+            RefreshNormalizedValues();
+        }
+
+        private ushort GetFastZero(int axis)
+        {
+            return axis == 0 ? fastZeroX : axis == 1 ? fastZeroY : fastZeroZ;
+        }
+
+        private ushort GetFastScale(int axis)
+        {
+            return axis == 0 ? fastScaleX : axis == 1 ? fastScaleY : fastScaleZ;
+        }
+
+        private ushort GetSlowZero(int axis)
+        {
+            return axis == 0 ? slowZeroX : axis == 1 ? slowZeroY : slowZeroZ;
+        }
+
+        private ushort GetSlowScale(int axis)
+        {
+            return axis == 0 ? slowScaleX : axis == 1 ? slowScaleY : slowScaleZ;
+        }
+
         public void ResetOrientationReference()
         {
-            referencePitch = PitchAngle;
-            referenceYaw = YawAngle;
-            referenceRoll = RollAngle;
+            referenceOrientation = orientation;
             hasReference = true;
+            hasGravityReference = false;
+            PointingX = 0;
+            PointingY = 0;
+            PointingZ = 1;
+            RightX = 1;
+            RightY = 0;
+            RightZ = 0;
+            UpX = 0;
+            UpY = 1;
+            UpZ = 0;
             RefreshNormalizedAngleValues();
         }
 
@@ -198,6 +300,17 @@ namespace NintrollerLib
             PitchAngle = 0;
             YawAngle = 0;
             RollAngle = 0;
+            PointingX = 0;
+            PointingY = 0;
+            PointingZ = 1;
+            RightX = 1;
+            RightY = 0;
+            RightZ = 0;
+            UpX = 0;
+            UpY = 1;
+            UpZ = 0;
+            orientation = Quaternion.Identity;
+            referenceOrientation = Quaternion.Identity;
             ClearOrientationReference();
             SpeedAngleX = 0;
             SpeedAngleY = 0;
@@ -227,6 +340,9 @@ namespace NintrollerLib
             PitchAngle = 0;
             YawAngle = 0;
             RollAngle = 0;
+            PointingX = 0;
+            PointingY = 0;
+            PointingZ = 1;
             ClearOrientationReference();
             RefreshNormalizedValues();
             return true;
@@ -235,23 +351,50 @@ namespace NintrollerLib
         public void ClearOrientationReference()
         {
             hasReference = false;
-            hasAccelerometerReference = false;
+            hasGravityReference = false;
+            PointingX = 0;
+            PointingY = 0;
+            PointingZ = 0;
+            RightX = 0;
+            RightY = 0;
+            RightZ = 0;
+            UpX = 0;
+            UpY = 0;
+            UpZ = 0;
             RefreshNormalizedAngleValues();
         }
 
         public double RelativePitch
         {
-            get { return hasReference ? CircularDelta(PitchAngle, referencePitch) : 0; }
+            get
+            {
+                if (!hasReference) return 0;
+                Quaternion relative = Quaternion.Inverse(referenceOrientation) * orientation;
+                relative.ToEulerDegrees(out double pitch, out double yaw, out double roll);
+                return pitch;
+            }
         }
 
         public double RelativeYaw
         {
-            get { return hasReference ? CircularDelta(YawAngle, referenceYaw) : 0; }
+            get
+            {
+                if (!hasReference) return 0;
+                Quaternion relative = Quaternion.Inverse(referenceOrientation) * orientation;
+                relative.ToEulerDegrees(out double pitch, out double yaw, out double roll);
+                return yaw;
+            }
         }
 
         public double RelativeRoll
         {
-            get { return hasReference ? CircularDelta(RollAngle, referenceRoll) : 0; }
+            get
+            {
+                if (!hasReference) return 0;
+                Quaternion relative = Quaternion.Inverse(referenceOrientation) * orientation;
+                relative.ToEulerDegrees(out double pitch, out double yaw, out double roll);
+                return roll;
+            }
         }
 
         public bool HasOrientationReference
@@ -270,6 +413,123 @@ namespace NintrollerLib
             while (delta > 180) delta -= 360;
             while (delta < -180) delta += 360;
             return delta;
+        }
+
+        private struct Vector3
+        {
+            public double X, Y, Z;
+
+            public Vector3(double x, double y, double z)
+            {
+                X = x;
+                Y = y;
+                Z = z;
+            }
+
+            public double Length
+            {
+                get { return Math.Sqrt(X * X + Y * Y + Z * Z); }
+            }
+
+            public static Vector3 operator *(Vector3 value, double scalar)
+            {
+                return new Vector3(value.X * scalar, value.Y * scalar, value.Z * scalar);
+            }
+
+            public static Vector3 Cross(Vector3 left, Vector3 right)
+            {
+                return new Vector3(
+                    left.Y * right.Z - left.Z * right.Y,
+                    left.Z * right.X - left.X * right.Z,
+                    left.X * right.Y - left.Y * right.X);
+            }
+
+            public static Vector3 Normalize(Vector3 value)
+            {
+                double length = value.Length;
+                return length > 0 ? value * (1d / length) : new Vector3();
+            }
+        }
+
+        private struct Quaternion
+        {
+            public double X, Y, Z, W;
+
+            public Quaternion(double x, double y, double z, double w)
+            {
+                X = x;
+                Y = y;
+                Z = z;
+                W = w;
+            }
+
+            public static Quaternion Identity
+            {
+                get { return new Quaternion(0, 0, 0, 1); }
+            }
+
+            public static Quaternion operator *(Quaternion left, Quaternion right)
+            {
+                return new Quaternion(
+                    left.W * right.X + left.X * right.W + left.Y * right.Z - left.Z * right.Y,
+                    left.W * right.Y - left.X * right.Z + left.Y * right.W + left.Z * right.X,
+                    left.W * right.Z + left.X * right.Y - left.Y * right.X + left.Z * right.W,
+                    left.W * right.W - left.X * right.X - left.Y * right.Y - left.Z * right.Z);
+            }
+
+            public static Quaternion Normalize(Quaternion value)
+            {
+                double length = Math.Sqrt(
+                    value.X * value.X + value.Y * value.Y +
+                    value.Z * value.Z + value.W * value.W);
+                return length > 0
+                    ? new Quaternion(value.X / length, value.Y / length, value.Z / length, value.W / length)
+                    : Identity;
+            }
+
+            public static Quaternion Inverse(Quaternion value)
+            {
+                return new Quaternion(-value.X, -value.Y, -value.Z, value.W);
+            }
+
+            public static Quaternion FromAngularVelocity(Vector3 angularVelocity, double dt)
+            {
+                double angle = angularVelocity.Length * dt;
+                if (angle < 1e-12)
+                    return Identity;
+
+                Vector3 axis = angularVelocity * (1d / angularVelocity.Length);
+                double halfAngle = angle / 2d;
+                double sine = Math.Sin(halfAngle);
+                return new Quaternion(
+                    axis.X * sine, axis.Y * sine, axis.Z * sine, Math.Cos(halfAngle));
+            }
+
+            public static Quaternion FromRotationVector(Vector3 rotation)
+            {
+                return FromAngularVelocity(rotation, 1d);
+            }
+
+            public Vector3 Rotate(Vector3 value)
+            {
+                Quaternion rotated = this * new Quaternion(value.X, value.Y, value.Z, 0) * Inverse(this);
+                return new Vector3(rotated.X, rotated.Y, rotated.Z);
+            }
+
+            public void ToEulerDegrees(out double x, out double y, out double z)
+            {
+                double sinX = 2d * (W * X + Y * Z);
+                double cosX = 1d - 2d * (X * X + Y * Y);
+                x = Math.Atan2(sinX, cosX) * (180d / Math.PI);
+
+                double sinY = 2d * (W * Y - Z * X);
+                sinY = Math.Max(-1d, Math.Min(1d, sinY));
+                y = Math.Asin(sinY) * (180d / Math.PI);
+
+                double sinZ = 2d * (W * Z + X * Y);
+                double cosZ = 1d - 2d * (Y * Y + Z * Z);
+                z = Math.Atan2(sinZ, cosZ) * (180d / Math.PI);
+            }
         }
     }
 }

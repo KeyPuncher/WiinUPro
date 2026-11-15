@@ -110,7 +110,7 @@ namespace NintrollerLib
                 gyroscope.Parse(data, offset);
                 MotionPlusConnected = true;
 
-                if (gyroscope.RestCalibrationPending && wiimote.accelerometer.Z < 0.5f)
+                if (gyroscope.RestCalibrationPending && wiimote.accelerometer.GravityZ < 0.5d)
                 {
                     gyroscope.SpeedAngleX = 0;
                     gyroscope.SpeedAngleY = 0;
@@ -187,6 +187,9 @@ namespace NintrollerLib
                 case INPUT_NAMES.MOTION_PLUS.ANGLE_X: return (float)normAngleX;
                 case INPUT_NAMES.MOTION_PLUS.ANGLE_Y: return (float)normAngleY;
                 case INPUT_NAMES.MOTION_PLUS.ANGLE_Z: return (float)normAngleZ;
+                case INPUT_NAMES.MOTION_PLUS.POINTING_X: return (float)gyroscope.PointingX;
+                case INPUT_NAMES.MOTION_PLUS.POINTING_Y: return (float)gyroscope.PointingY;
+                case INPUT_NAMES.MOTION_PLUS.POINTING_Z: return (float)gyroscope.PointingZ;
 
                 case INPUT_NAMES.MOTION_PLUS.SPEED_X_POS: return normSpeedX > 0 ? (float)normSpeedX : 0f;
                 case INPUT_NAMES.MOTION_PLUS.SPEED_X_NEG: return normSpeedX < 0 ? (float)-normSpeedX : 0f;
@@ -225,6 +228,11 @@ namespace NintrollerLib
         public void SetPassthroughMode(bool enabled)
         {
             PassthroughEnabled = enabled;
+        }
+
+        public void SetFactoryAccelerometerCalibration(int x0, int y0, int z0, int xg, int yg, int zg)
+        {
+            wiimote.SetFactoryAccelerometerCalibration(x0, y0, z0, xg, yg, zg);
         }
 
         public void SetMotionPlusInitializationRequired(bool required)
@@ -342,6 +350,12 @@ namespace NintrollerLib
             yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_X, (float)normAngleX);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_Y, (float)normAngleY);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_Z, (float)normAngleZ);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.POINTING_X,
+                MotionPlusConnected ? (float)gyroscope.PointingX : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.POINTING_Y,
+                MotionPlusConnected ? (float)gyroscope.PointingY : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.POINTING_Z,
+                MotionPlusConnected ? (float)gyroscope.PointingZ : 0);
 
             yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_X_POS, normSpeedX > 0 ? (float)normSpeedX : 0f);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_X_NEG, normSpeedX < 0 ? (float)-normSpeedX : 0f);

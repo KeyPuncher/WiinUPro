@@ -63,6 +63,38 @@ namespace WiinUPro
             DependencyProperty.Register("ReferenceActive", typeof(bool), typeof(OrientationPreview),
                 new PropertyMetadata(false, OnStateChanged));
 
+        public static readonly DependencyProperty UseOrientationBasisProperty =
+            DependencyProperty.Register("UseOrientationBasis", typeof(bool), typeof(OrientationPreview),
+                new PropertyMetadata(false, OnOrientationChanged));
+
+        public static readonly DependencyProperty RightXProperty =
+            DependencyProperty.Register("RightX", typeof(double), typeof(OrientationPreview),
+                new PropertyMetadata(1d, OnOrientationChanged));
+        public static readonly DependencyProperty RightYProperty =
+            DependencyProperty.Register("RightY", typeof(double), typeof(OrientationPreview),
+                new PropertyMetadata(0d, OnOrientationChanged));
+        public static readonly DependencyProperty RightZProperty =
+            DependencyProperty.Register("RightZ", typeof(double), typeof(OrientationPreview),
+                new PropertyMetadata(0d, OnOrientationChanged));
+        public static readonly DependencyProperty UpXProperty =
+            DependencyProperty.Register("UpX", typeof(double), typeof(OrientationPreview),
+                new PropertyMetadata(0d, OnOrientationChanged));
+        public static readonly DependencyProperty UpYProperty =
+            DependencyProperty.Register("UpY", typeof(double), typeof(OrientationPreview),
+                new PropertyMetadata(1d, OnOrientationChanged));
+        public static readonly DependencyProperty UpZProperty =
+            DependencyProperty.Register("UpZ", typeof(double), typeof(OrientationPreview),
+                new PropertyMetadata(0d, OnOrientationChanged));
+        public static readonly DependencyProperty ForwardXProperty =
+            DependencyProperty.Register("ForwardX", typeof(double), typeof(OrientationPreview),
+                new PropertyMetadata(0d, OnOrientationChanged));
+        public static readonly DependencyProperty ForwardYProperty =
+            DependencyProperty.Register("ForwardY", typeof(double), typeof(OrientationPreview),
+                new PropertyMetadata(0d, OnOrientationChanged));
+        public static readonly DependencyProperty ForwardZProperty =
+            DependencyProperty.Register("ForwardZ", typeof(double), typeof(OrientationPreview),
+                new PropertyMetadata(1d, OnOrientationChanged));
+
         public static readonly DependencyProperty ShowLabelsProperty =
             DependencyProperty.Register("ShowLabels", typeof(bool), typeof(OrientationPreview),
                 new PropertyMetadata(true, OnStateChanged));
@@ -126,6 +158,22 @@ namespace WiinUPro
             get { return (bool)GetValue(ReferenceActiveProperty); }
             set { SetValue(ReferenceActiveProperty, value); }
         }
+
+        public bool UseOrientationBasis
+        {
+            get { return (bool)GetValue(UseOrientationBasisProperty); }
+            set { SetValue(UseOrientationBasisProperty, value); }
+        }
+
+        public double RightX { get { return (double)GetValue(RightXProperty); } set { SetValue(RightXProperty, value); } }
+        public double RightY { get { return (double)GetValue(RightYProperty); } set { SetValue(RightYProperty, value); } }
+        public double RightZ { get { return (double)GetValue(RightZProperty); } set { SetValue(RightZProperty, value); } }
+        public double UpX { get { return (double)GetValue(UpXProperty); } set { SetValue(UpXProperty, value); } }
+        public double UpY { get { return (double)GetValue(UpYProperty); } set { SetValue(UpYProperty, value); } }
+        public double UpZ { get { return (double)GetValue(UpZProperty); } set { SetValue(UpZProperty, value); } }
+        public double ForwardX { get { return (double)GetValue(ForwardXProperty); } set { SetValue(ForwardXProperty, value); } }
+        public double ForwardY { get { return (double)GetValue(ForwardYProperty); } set { SetValue(ForwardYProperty, value); } }
+        public double ForwardZ { get { return (double)GetValue(ForwardZProperty); } set { SetValue(ForwardZProperty, value); } }
 
         public bool ShowLabels
         {
@@ -260,7 +308,7 @@ namespace WiinUPro
             _corners[7] = new Point3D(-BodyWidth / 2,  BodyHeight / 2,  BodyLength / 2);
 
             for (int i = 0; i < _corners.Length; i++)
-                _projected[i] = Project(Rotate(_corners[i], pitchAngle, yawAngle, rollAngle));
+                _projected[i] = Project(Transform(_corners[i], pitchAngle, yawAngle, rollAngle));
 
             SetPoints(_bodyTopPoints, _projected[0], _projected[1], _projected[5], _projected[4]);
             SetPoints(_bodyBottomPoints, _projected[3], _projected[7], _projected[6], _projected[2]);
@@ -278,10 +326,14 @@ namespace WiinUPro
 
             UpdateTopControls(pitchAngle, yawAngle, rollAngle);
 
-            Point front = Project(Rotate(new Point3D(0, 0, BodyLength / 2 + 4), pitchAngle, yawAngle, rollAngle));
-            Point cue = UseAbsoluteAngles
-                ? CalculateForwardPointFromAngles(pitchAngle, yawAngle, rollAngle)
-                : CalculateForwardPoint(pitch, yaw, roll);
+            Point front = Project(Transform(new Point3D(0, 0, BodyLength / 2 + 4),
+                pitchAngle, yawAngle, rollAngle));
+            Point cue = UseOrientationBasis
+                ? Project(Transform(new Point3D(0, 0, BodyLength / 2 + 28),
+                    pitchAngle, yawAngle, rollAngle))
+                : UseAbsoluteAngles
+                    ? CalculateForwardPointFromAngles(pitchAngle, yawAngle, rollAngle)
+                    : CalculateForwardPoint(pitch, yaw, roll);
             forwardLine.X1 = front.X;
             forwardLine.Y1 = front.Y;
             forwardLine.X2 = cue.X;
@@ -396,20 +448,34 @@ namespace WiinUPro
         private double AverageDepth(int first, int second, int third, int fourth,
             double pitch, double yaw, double roll)
         {
-            return (Rotate(_corners[first], pitch, yaw, roll).Z +
-                    Rotate(_corners[second], pitch, yaw, roll).Z +
-                    Rotate(_corners[third], pitch, yaw, roll).Z +
-                    Rotate(_corners[fourth], pitch, yaw, roll).Z) / 4;
+            return (Transform(_corners[first], pitch, yaw, roll).Z +
+                    Transform(_corners[second], pitch, yaw, roll).Z +
+                    Transform(_corners[third], pitch, yaw, roll).Z +
+                    Transform(_corners[fourth], pitch, yaw, roll).Z) / 4;
         }
 
-        private static void SetProjectedPoints(PointCollection target, Point3D[] points, double pitch, double yaw, double roll)
+        private Point3D Transform(Point3D point, double pitch, double yaw, double roll)
+        {
+            if (!UseOrientationBasis)
+                return Rotate(point, pitch, yaw, roll);
+
+            // The live sensor frame and the 2D preview use opposite handedness
+            // for pitch and roll. Reflect both sides of the basis transform so
+            // those axes match the physical controller while yaw is unchanged.
+            double x = point.X * RightX - point.Y * UpX + point.Z * ForwardX;
+            double y = point.X * RightY - point.Y * UpY + point.Z * ForwardY;
+            double z = point.X * RightZ - point.Y * UpZ + point.Z * ForwardZ;
+            return new Point3D(x, -y, z);
+        }
+
+        private void SetProjectedPoints(PointCollection target, Point3D[] points, double pitch, double yaw, double roll)
         {
             target.Clear();
             for (int i = 0; i < points.Length; i++)
-                target.Add(Project(Rotate(points[i], pitch, yaw, roll)));
+                target.Add(Project(Transform(points[i], pitch, yaw, roll)));
         }
 
-        private static void SetProjectedEllipse(PointCollection target, Point3D center, double radiusX, double radiusZ,
+        private void SetProjectedEllipse(PointCollection target, Point3D center, double radiusX, double radiusZ,
             double pitch, double yaw, double roll)
         {
             target.Clear();
@@ -421,7 +487,7 @@ namespace WiinUPro
                     center.X + Math.Cos(angle) * radiusX,
                     center.Y,
                     center.Z + Math.Sin(angle) * radiusZ);
-                target.Add(Project(Rotate(point, pitch, yaw, roll)));
+                target.Add(Project(Transform(point, pitch, yaw, roll)));
             }
         }
 

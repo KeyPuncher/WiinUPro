@@ -48,6 +48,16 @@ namespace WiinUPro.Windows
             orientationPreview.PitchAngle = available ? gyro.PitchAngle : 0;
             orientationPreview.YawAngle = available ? gyro.YawAngle : 0;
             orientationPreview.RollAngle = available ? gyro.RollAngle : 0;
+            orientationPreview.RightX = available ? gyro.RightX : 1;
+            orientationPreview.RightY = available ? gyro.RightY : 0;
+            orientationPreview.RightZ = available ? gyro.RightZ : 0;
+            orientationPreview.UpX = available ? gyro.UpX : 0;
+            orientationPreview.UpY = available ? gyro.UpY : 1;
+            orientationPreview.UpZ = available ? gyro.UpZ : 0;
+            orientationPreview.ForwardX = available ? gyro.PointingX : 0;
+            orientationPreview.ForwardY = available ? gyro.PointingY : 0;
+            orientationPreview.ForwardZ = available ? gyro.PointingZ : 1;
+            orientationPreview.UseOrientationBasis = available;
             orientationPreview.UseAbsoluteAngles = available;
             orientationPreview.Availability = available
                 ? OrientationAvailability.Active

@@ -494,7 +494,7 @@ namespace WiinUPro.Windows
                 }
             }
 
-            AssertMotionPlus(motionPlusInputCount == 25, "Unavailable Motion Plus state did not enumerate neutral inputs.");
+            AssertMotionPlus(motionPlusInputCount == 28, "Unavailable Motion Plus state did not enumerate neutral inputs.");
         }
 
 
@@ -520,6 +520,20 @@ namespace WiinUPro.Windows
             AssertMotionPlusNear(slow.Pitch, 0, 0.001, "Motion Plus first orientation sample was not neutral.");
             slow.UpdateOrientation(0.01, default(Accelerometer));
             AssertMotionPlus(slow.Pitch > 0, "Motion Plus relative angle did not advance after the neutral sample.");
+
+            var tiltCorrection = ParseMotionPlusSample(0, true);
+            tiltCorrection.UpdateOrientation(0.01, CreateGravitySample(0, 0, 1));
+            for (int i = 0; i < 30; i++)
+                tiltCorrection.UpdateOrientation(0.02, CreateGravitySample(0.5, 0, 0.8660254));
+            AssertMotionPlus(tiltCorrection.RollAngle > 5 && tiltCorrection.RollAngle < 360,
+                "Motion Plus roll was not corrected by gravity.");
+
+            var userCalibratedAccelerometer = CreateGravitySample(0.5, 0, 0.8660254);
+            userCalibratedAccelerometer.minX = 120;
+            userCalibratedAccelerometer.centerX = 127;
+            userCalibratedAccelerometer.maxX = 134;
+            AssertMotionPlusNear(userCalibratedAccelerometer.GravityX, 0.5, 0.01,
+                "Motion Plus gravity used user accelerometer calibration.");
 
             var unavailable = new WiimotePlus(new Wiimote());
             AssertMotionPlusDisconnected(unavailable, "Unavailable Motion Plus state produced output.");
@@ -670,6 +684,25 @@ namespace WiinUPro.Windows
 
             gyroscope.Parse(report);
             return gyroscope;
+        }
+
+        private static Accelerometer CreateGravitySample(double x, double y, double z)
+        {
+            return new Accelerometer
+            {
+                rawX = (int)Math.Round(127 + x * 32),
+                rawY = (int)Math.Round(127 + y * 32),
+                rawZ = (int)Math.Round(127 + z * 32),
+                centerX = 127,
+                centerY = 127,
+                centerZ = 127,
+                minX = 95,
+                minY = 95,
+                minZ = 95,
+                maxX = 159,
+                maxY = 159,
+                maxZ = 159
+            };
         }
 
         private void EnsureMotionPlus()
