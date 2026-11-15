@@ -190,6 +190,8 @@ namespace NintrollerLib
                 case INPUT_NAMES.MOTION_PLUS.POINTING_X: return (float)gyroscope.PointingX;
                 case INPUT_NAMES.MOTION_PLUS.POINTING_Y: return (float)gyroscope.PointingY;
                 case INPUT_NAMES.MOTION_PLUS.POINTING_Z: return (float)gyroscope.PointingZ;
+                case INPUT_NAMES.MOTION_PLUS.POINTER_X: return (float)gyroscope.PointerX;
+                case INPUT_NAMES.MOTION_PLUS.POINTER_Y: return (float)gyroscope.PointerY;
 
                 case INPUT_NAMES.MOTION_PLUS.SPEED_X_POS: return normSpeedX > 0 ? (float)normSpeedX : 0f;
                 case INPUT_NAMES.MOTION_PLUS.SPEED_X_NEG: return normSpeedX < 0 ? (float)-normSpeedX : 0f;
@@ -361,6 +363,10 @@ namespace NintrollerLib
                 MotionPlusConnected ? (float)gyroscope.PointingY : 0);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.POINTING_Z,
                 MotionPlusConnected ? (float)gyroscope.PointingZ : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.POINTER_X,
+                MotionPlusConnected ? (float)gyroscope.PointerX : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.POINTER_Y,
+                MotionPlusConnected ? (float)gyroscope.PointerY : 0);
 
             yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_X_POS, normSpeedX > 0 ? (float)normSpeedX : 0f);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_X_NEG, normSpeedX < 0 ? (float)-normSpeedX : 0f);

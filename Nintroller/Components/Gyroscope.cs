@@ -18,6 +18,8 @@ namespace NintrollerLib
         public double PitchAngle, YawAngle, RollAngle;
         // Controller front direction in the reset-relative reference frame.
         public double PointingX, PointingY, PointingZ;
+        // Rectangular screen-oriented coordinates derived from pointing angles.
+        public double PointerX, PointerY;
         public double RightX, RightY, RightZ;
         public double UpX, UpY, UpZ;
         private bool hasReference;
@@ -59,6 +61,7 @@ namespace NintrollerLib
         private const double FILTER_WEIGHT = 0.98;
         private const double MIN_SAMPLE_INTERVAL = 0.0001;
         private const double MAX_SAMPLE_INTERVAL = 0.25;
+        private const double MAX_GRAVITY_CORRECTION_SPEED = 8d;
 
         const double UNIT_PER_DEGREE = 8192 / 595d;
         const double HIGH_SPEED_MULT = 2000 / 440d;
@@ -145,7 +148,8 @@ namespace NintrollerLib
                     acc.GravityY * acc.GravityY +
                     acc.GravityZ * acc.GravityZ);
                 double angularSpeed = Math.Abs(SpeedAngleX) + Math.Abs(SpeedAngleY) + Math.Abs(SpeedAngleZ);
-                if (Math.Abs(accelerationMagnitude - 1d) < 0.15d && angularSpeed < 35d)
+                if (Math.Abs(accelerationMagnitude - 1d) < 0.1d &&
+                    angularSpeed < MAX_GRAVITY_CORRECTION_SPEED)
                 {
                     Vector3 correction = Vector3.Cross(predictedGravity, measuredGravity);
                     orientation = Quaternion.Normalize(
@@ -179,6 +183,7 @@ namespace NintrollerLib
             YawAngle   = WrapAngle(YawAngle);
             RollAngle  = WrapAngle(RollAngle);
             RefreshNormalizedAngleValues();
+            RefreshNormalizedPointerValues();
         }
 
         public void RefreshNormalizedValues()
@@ -203,6 +208,31 @@ namespace NintrollerLib
             Pitch = GyroCalibration.NormalizeAngle(RelativePitch, 0, values.angleRangeX, values.angleDeadzoneX);
             Yaw = GyroCalibration.NormalizeAngle(RelativeYaw, 0, values.angleRangeY, values.angleDeadzoneY);
             Roll = GyroCalibration.NormalizeAngle(RelativeRoll, 0, values.angleRangeZ, values.angleDeadzoneZ);
+        }
+
+        private void RefreshNormalizedPointerValues()
+        {
+            GyroCalibration values = EffectiveCalibration;
+            PointerX = NormalizePointerAngle(
+                Math.Atan2(PointingX, PointingZ) * (180d / Math.PI),
+                values.angleRangeY, values.angleDeadzoneY);
+            PointerY = NormalizePointerAngle(
+                Math.Atan2(PointingY, Math.Sqrt(PointingX * PointingX + PointingZ * PointingZ)) *
+                    (180d / Math.PI),
+                values.angleRangeX, values.angleDeadzoneX);
+        }
+
+        private static double NormalizePointerAngle(double angle, double range, double deadzone)
+        {
+            if (range <= 0) return 0;
+
+            double magnitude = Math.Abs(angle);
+            deadzone = Math.Max(0, Math.Min(range - double.Epsilon, deadzone));
+            if (magnitude <= deadzone)
+                return 0;
+
+            double normalized = (magnitude - deadzone) / (range - deadzone);
+            return Math.Sign(angle) * Math.Max(0, Math.Min(1, normalized));
         }
 
         private double WrapAngle(double angle)
@@ -292,6 +322,8 @@ namespace NintrollerLib
             PointingX = 0;
             PointingY = 0;
             PointingZ = 1;
+            PointerX = 0;
+            PointerY = 0;
             RightX = 1;
             RightY = 0;
             RightZ = 0;
@@ -314,6 +346,8 @@ namespace NintrollerLib
             PointingX = 0;
             PointingY = 0;
             PointingZ = 1;
+            PointerX = 0;
+            PointerY = 0;
             RightX = 1;
             RightY = 0;
             RightZ = 0;
@@ -366,6 +400,8 @@ namespace NintrollerLib
             PointingX = 0;
             PointingY = 0;
             PointingZ = 0;
+            PointerX = 0;
+            PointerY = 0;
             RightX = 0;
             RightY = 0;
             RightZ = 0;

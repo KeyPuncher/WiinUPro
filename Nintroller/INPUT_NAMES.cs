@@ -253,6 +253,8 @@ namespace NintrollerLib
             public const string POINTING_X = "mpPointingX";
             public const string POINTING_Y = "mpPointingY";
             public const string POINTING_Z = "mpPointingZ";
+            public const string POINTER_X = "mpPointerX";
+            public const string POINTER_Y = "mpPointerY";
 
             // Split speed axes (0 to +1 each)
             public const string SPEED_X_POS = "mpSpeedXPos"; // Pitch up

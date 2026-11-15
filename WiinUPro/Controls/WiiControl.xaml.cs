@@ -773,8 +773,8 @@ namespace WiinUPro
             Dictionary<string, AssignmentCollection> args = new Dictionary<string, AssignmentCollection>();
             if (_analogMenuInput == INPUT_NAMES.MOTION_PLUS.PREFIX)
             {
-                args.Add(INPUT_NAMES.MOTION_PLUS.ANGLE_Y, new AssignmentCollection(new List<IAssignment> { new MouseAbsoluteAssignment(MousePosition.X) }));
-                args.Add(INPUT_NAMES.MOTION_PLUS.ANGLE_X, new AssignmentCollection(new List<IAssignment> { new MouseAbsoluteAssignment(MousePosition.Y) { Invert = true } }));
+                args.Add(INPUT_NAMES.MOTION_PLUS.POINTER_X, new AssignmentCollection(new List<IAssignment> { new MouseAbsoluteAssignment(MousePosition.X) }));
+                args.Add(INPUT_NAMES.MOTION_PLUS.POINTER_Y, new AssignmentCollection(new List<IAssignment> { new MouseAbsoluteAssignment(MousePosition.Y) }));
                 CallEvent_OnQuickAssign(args);
                 return;
             }
