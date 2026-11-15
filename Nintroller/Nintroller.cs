@@ -59,7 +59,6 @@ namespace NintrollerLib
         private AcknowledgementType _ackType    = AcknowledgementType.NA;
         private bool _motionPlusInitializationPending;
         private ControllerType _motionPlusActivationType;
-        private bool _motionPlusResetAttempted;
         private bool _wiimoteCalibrationRequested;
         private FactoryCalibration _factoryCalibration;
         private StatusType          _statusType = StatusType.Unknown;
@@ -1699,7 +1698,6 @@ namespace NintrollerLib
 
         private void ResetMotionPlusForInitialization(ControllerType type)
         {
-            _motionPlusResetAttempted = true;
             _motionPlusInitializationPending = true;
             _motionPlusActivationType = type == ControllerType.MotionPlusNunchuk
                 ? ControllerType.MotionPlusNunchuk
@@ -1725,7 +1723,6 @@ namespace NintrollerLib
 
         private void CompleteMotionPlusInitialization(ControllerType type)
         {
-            _motionPlusResetAttempted = false;
             _motionPlusInitializationPending = false;
             _readType = ReadReportType.Unknown;
             _currentType = type == ControllerType.Unknown
@@ -1766,7 +1763,6 @@ namespace NintrollerLib
 
         public void InitializeMotionPlus()
         {
-            _motionPlusResetAttempted = false;
             if (_currentType == ControllerType.Wiimote)
             {
                 _motionPlusInitializationPending = true;

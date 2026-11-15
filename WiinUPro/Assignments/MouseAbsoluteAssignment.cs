@@ -8,7 +8,6 @@ namespace WiinUPro
         static float yPosition = 0.5f;
 
         public MousePosition Input { get; set; }
-        public bool Invert { get; set; }
 
         private float _lastValue = float.MinValue;
 
@@ -28,9 +27,6 @@ namespace WiinUPro
             }
 
             _lastValue = value;
-            if (Invert)
-                value = -value;
-
             float output = (Math.Min(1f, Math.Max(-1f, value)) + 1f) / 2f;
 
             switch (Input)
@@ -62,7 +58,7 @@ namespace WiinUPro
             }
             else
             {
-                return Input == other.Input && Invert == other.Invert;
+                return Input == other.Input;
             }
         }
 
@@ -76,14 +72,13 @@ namespace WiinUPro
             }
             else
             {
-                return Input == other.Input && Invert == other.Invert;
+                return Input == other.Input;
             }
         }
 
         public override int GetHashCode()
         {
-            int hash = ((int)Input + 1) * (Invert ? -1 : 1);
-            return hash;
+            return (int)Input + 1;
         }
 
         public override string ToString()
