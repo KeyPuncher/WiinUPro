@@ -38,6 +38,8 @@
                     <local:ArcGauge x:Name="gaugeAccelY" LabelText="Y" LabelForeground="#CC333333" Mode="Needle" AccentColor="#88CCFF" Margin="205,368,210,200"/>
                     <local:ArcGauge x:Name="gaugeAccelZ" LabelText="Z" LabelForeground="#CC333333" Mode="Needle" AccentColor="#AAFFAA" Margin="205,465,210,150"/>
                 </Grid>
+                <!-- Battery Level -->
+                <TextBlock x:Name="batteryLabel" Canvas.Left="430" Canvas.Top="122" Text="Battery: --%" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBody}" Visibility="Hidden"/>
                 <!-- Gyroscope (if connected) -->
                 <Border x:Name="viewGyroRow" Visibility="Visible" Width="328" Height="526" Canvas.Left="402" Canvas.Top="162"
                         Background="#33000000" BorderBrush="{StaticResource Outline}" BorderThickness="1" CornerRadius="6" Padding="8"
