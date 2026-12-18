@@ -8,7 +8,7 @@ namespace WiinUPro
     public partial class CompassGauge : UserControl
     {
         private const double CenterX = 50;
-        private const double CenterY = 23;
+        private const double CenterY = 25;
         private const double NeedleLength = 17;
 
         public static readonly DependencyProperty AngleProperty =

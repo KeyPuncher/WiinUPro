@@ -7,9 +7,9 @@
              mc:Ignorable="d">
     <StackPanel Orientation="Horizontal">
         <!-- Wiimote -->
-        <Viewbox x:Name="viewWiimote" Width="700">
-            <Canvas Width="600" Height="700" Background="Transparent">
-                <Grid Margin="0,0,0,0">
+        <Viewbox x:Name="viewWiimote" Width="840">
+            <Canvas Width="740" Height="700" Background="Transparent">
+                <Grid Width="600" Height="700" Margin="0,0,0,0">
                     <Image Source="/WiinUPro;component/Images/Controllers/Wiimote/wiimote_front.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0" Width="200" Height="697"/>
                     <Image Source="/WiinUPro;component/Images/Controllers/Wiimote/wiimote_back.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="200,0,0,0" Width="200" Height="697"/>
                     <Image Source="/WiinUPro;component/Images/Controllers/Wiimote/wiimote_top.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="400,0,0,0" Width="170" Height="151"/>
@@ -39,21 +39,95 @@
                     <local:ArcGauge x:Name="gaugeAccelZ" LabelText="Z" Mode="Needle" AccentColor="#AAFFAA" Margin="205,465,210,150"/>
                 </Grid>
                 <!-- Gyroscope (if connected) -->
-                <Canvas x:Name="viewGyroRow" Visibility="Visible" Height="513" Width="203" Canvas.Left="397" Canvas.Top="177" Tag="mpGyro"  MouseLeftButtonUp="OpenGyroMenu" MouseRightButtonUp="OpenGyroMenu" ToolTip="UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET" HorizontalAlignment="Center" VerticalAlignment="Top">
-                    <Image Source="/WiinUPro;component/Images/Controllers/Wiimote/motionplus.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,0,0,0" Width="170" Height="151" Canvas.Top="20"/>
-                    <TextBlock x:Name="txtGyroStatus" Canvas.Left="4" Canvas.Top="168" Width="165" Text="Motion Plus unavailable" TextAlignment="Center" Foreground="#FFAAAAAA" FontSize="10"/>
-                    <Button x:Name="btnInitializeGyro" Canvas.Left="28" Canvas.Top="188" Width="114" Height="24" Content="Initialize" Visibility="Collapsed" Click="InitializeGyro_Click"/>
-                    <local:ArcGauge x:Name="gaugeGyroPitch" Canvas.Top="0" Canvas.Left="0" LabelText="Pitch" Mode="FilledArc" AccentColor="#FF8844"/>
-                    <local:ArcGauge x:Name="gaugeGyroYaw"   Canvas.Top="70" Canvas.Left="0" LabelText="Yaw"   Mode="FilledArc" AccentColor="#4488FF"/>
-                    <local:ArcGauge x:Name="gaugeGyroRoll"  Canvas.Top="140" Canvas.Left="0" LabelText="Roll"  Mode="FilledArc" AccentColor="#44CC88"/>
-                    <local:CompassGauge x:Name="compassGyroPitch" Canvas.Top="0" Canvas.Left="72" LabelText="Pitch"/>
-                    <local:CompassGauge x:Name="compassGyroYaw"   Canvas.Top="70" Canvas.Left="72" LabelText="Yaw"/>
-                    <local:CompassGauge x:Name="compassGyroRoll"  Canvas.Top="140" Canvas.Left="72" LabelText="Roll"/>
-                    <local:OrientationPreview x:Name="orientationPreview" Canvas.Left="5" Canvas.Top="252"
-                                               Width="170" Height="220"
-                                               Availability="Unavailable"
-                                               StatusText="Motion Plus unavailable"/>
-                </Canvas>
+                <Border x:Name="viewGyroRow" Visibility="Visible" Width="328" Height="526" Canvas.Left="402" Canvas.Top="162"
+                        Background="#33000000" BorderBrush="{StaticResource Outline}" BorderThickness="1" CornerRadius="6" Padding="8"
+                        Tag="mpGyro" MouseLeftButtonUp="OpenGyroMenu" MouseRightButtonUp="OpenGyroMenu"
+                        ToolTip="UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Header -->
+                        <Grid Grid.Row="0" Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Image Grid.Column="0" Source="/WiinUPro;component/Images/Controllers/Wiimote/motionplus.png"
+                                   Width="38" Height="34" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Motion Plus" Foreground="#FFEBF1F1" FontSize="12" FontWeight="Bold"/>
+                                <TextBlock x:Name="txtGyroStatus" Text="Motion Plus unavailable" Foreground="#FFBEC3C7" FontSize="10.5" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Dedicated Action Buttons Row -->
+                        <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,8">
+                            <Button x:Name="btnInitializeGyro" Content="Initialize" Height="24" Margin="0,0,4,0"
+                                    Style="{StaticResource BasicButton}" Click="InitializeGyro_Click" ToolTip="Initialize or re-initialize Motion Plus hardware"/>
+                            <Button x:Name="btnRezeroGyro" Content="Re-zero" Height="24" Margin="2,0" IsEnabled="False"
+                                    Style="{StaticResource BasicButton}" Click="RezeroGyro_Click" ToolTip="Sample stationary gyro center to stop drift"/>
+                            <Button x:Name="btnRecenterGyro" Content="Recenter" Height="24" Margin="2,0" IsEnabled="False"
+                                    Style="{StaticResource BasicButton}" Click="RecenterGyro_Click" ToolTip="Reset orientation to neutral"/>
+                            <Button x:Name="btnCalibrateGyro" Content="Calibrate" Height="24" Margin="4,0,0,0"
+                                    Style="{StaticResource BasicButton}" Click="CalibrateGyro_Click" ToolTip="Open Gyro Calibration"/>
+                        </UniformGrid>
+
+                        <!-- Speed & Angle Gauges (Non-overlapping) -->
+                        <Grid Grid.Row="2" Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="46"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="52"/>
+                                <RowDefinition Height="52"/>
+                                <RowDefinition Height="52"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="SPEED" Foreground="#FFBEC3C7" FontSize="9.5" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="ANGLE" Foreground="#FFBEC3C7" FontSize="9.5" FontWeight="Bold" HorizontalAlignment="Center"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="PITCH" Foreground="{StaticResource OrangeBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                            <Viewbox Grid.Row="1" Grid.Column="1" Stretch="Uniform" Height="46">
+                                <local:ArcGauge x:Name="gaugeGyroPitch" LabelText="Rate" Mode="FilledArc" AccentColor="#FF8844"/>
+                            </Viewbox>
+                            <Viewbox Grid.Row="1" Grid.Column="2" Stretch="Uniform" Height="52">
+                                <local:CompassGauge x:Name="compassGyroPitch" LabelText="0°"/>
+                            </Viewbox>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="YAW" Foreground="{StaticResource BlueBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                            <Viewbox Grid.Row="2" Grid.Column="1" Stretch="Uniform" Height="46">
+                                <local:ArcGauge x:Name="gaugeGyroYaw" LabelText="Rate" Mode="FilledArc" AccentColor="#4488FF"/>
+                            </Viewbox>
+                            <Viewbox Grid.Row="2" Grid.Column="2" Stretch="Uniform" Height="52">
+                                <local:CompassGauge x:Name="compassGyroYaw" LabelText="0°"/>
+                            </Viewbox>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="ROLL" Foreground="{StaticResource GreenBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                            <Viewbox Grid.Row="3" Grid.Column="1" Stretch="Uniform" Height="46">
+                                <local:ArcGauge x:Name="gaugeGyroRoll" LabelText="Rate" Mode="FilledArc" AccentColor="#44CC88"/>
+                            </Viewbox>
+                            <Viewbox Grid.Row="3" Grid.Column="2" Stretch="Uniform" Height="52">
+                                <local:CompassGauge x:Name="compassGyroRoll" LabelText="0°"/>
+                            </Viewbox>
+                        </Grid>
+
+                        <!-- Large Live 3D Preview -->
+                        <Border Grid.Row="3" Background="#22000000" BorderBrush="#4434495A" BorderThickness="1" CornerRadius="4" Padding="2">
+                            <local:OrientationPreview x:Name="orientationPreview"
+                                                      ShowLabels="False"
+                                                      Availability="Unavailable"
+                                                      StatusText="Motion Plus unavailable"/>
+                        </Border>
+                    </Grid>
+                </Border>
             </Canvas>
         </Viewbox>
         <!-- Nunchuck -->

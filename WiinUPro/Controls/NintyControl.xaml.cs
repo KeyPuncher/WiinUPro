@@ -243,8 +243,10 @@ namespace WiinUPro
                     ((WiiControl)_controller).OnJoystickCalibrated -= _nintroller_JoystickCalibrated;
                     ((WiiControl)_controller).OnTriggerCalibrated -= _nintroller_TriggerCalibrated;
                     ((WiiControl)_controller).OnGyroCalibrated -= _nintroller_GyroCalibrated;
-                    ((WiiControl)_controller).OnGyroReset -= _nintroller.ResetMotionPlusOrientation;
+                    ((WiiControl)_controller).OnGyroPreviewCalibrated -= _nintroller_GyroPreviewCalibrated;
+                    ((WiiControl)_controller).OnGyroReset -= HandleGyroReset;
                     ((WiiControl)_controller).OnGyroInitialize -= _nintroller.InitializeMotionPlus;
+                    ((WiiControl)_controller).OnGyroRezero -= _nintroller.RezeroMotionPlus;
                 }
 
                 if (_controller is GameCubeControl)
@@ -292,8 +294,18 @@ namespace WiinUPro
 
         public void ResetMotionPlusOrientation()
         {
+            ResetMotionPlusOrientation(null);
+        }
+
+        public void ResetMotionPlusOrientation(GyroResetMode? mode)
+        {
             if (_nintroller != null)
-                _nintroller.ResetMotionPlusOrientation();
+                _nintroller.ResetMotionPlusOrientation(mode);
+        }
+
+        private void HandleGyroReset(GyroResetMode? mode)
+        {
+            ResetMotionPlusOrientation(mode);
         }
 
         private void LoadCalibrations(DevicePrefs prefs)
@@ -416,8 +428,10 @@ namespace WiinUPro
                     ((WiiControl)_controller).OnTriggerCalibrated += _nintroller_TriggerCalibrated;
                     ((WiiControl)_controller).OnIRCalibrated += _nintroller_IRCalibrated;
                     ((WiiControl)_controller).OnGyroCalibrated += _nintroller_GyroCalibrated;
-                    ((WiiControl)_controller).OnGyroReset += _nintroller.ResetMotionPlusOrientation;
+                    ((WiiControl)_controller).OnGyroPreviewCalibrated += _nintroller_GyroPreviewCalibrated;
+                    ((WiiControl)_controller).OnGyroReset += HandleGyroReset;
                     ((WiiControl)_controller).OnGyroInitialize += _nintroller.InitializeMotionPlus;
+                    ((WiiControl)_controller).OnGyroRezero += _nintroller.RezeroMotionPlus;
                     break;
 
                 case ControllerType.Other:
@@ -663,6 +677,11 @@ namespace WiinUPro
         {
             _nintroller.SetCalibration(calibration);
             AppPrefs.Instance.PromptToSaveCalibration(_info.DevicePath, App.CAL_WII_GYRO, file);
+        }
+
+        private void _nintroller_GyroPreviewCalibrated(GyroCalibration calibration)
+        {
+            _nintroller.SetCalibration(calibration);
         }
 
         private void GameCubeSelectedPortChanged(int obj)

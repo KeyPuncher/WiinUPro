@@ -53,6 +53,7 @@ namespace NintrollerLib
         private int              _streamSize = Constants.REPORT_LENGTH;
         private bool             _reading    = false;        // true if actively reading
         private readonly object  _readingObj = new object(); // for locking/blocking
+        private readonly object  _stateSync  = new object(); // guards state struct updates/resets
         private readonly ManualResetEvent _readCompleted = new ManualResetEvent(true);
         
         // help with parsing Reports
@@ -1059,6 +1060,9 @@ namespace NintrollerLib
                                         if (_calibrations.MotionPlusCalibration.CalibrationEmpty)
                                         {
                                             _state.SetCalibration(Calibrations.CalibrationPreset.Default);
+                                            motionPlus = (WiimotePlus)_state;
+                                            motionPlus.gyroscope.BeginRestCalibration(45);
+                                            _state = motionPlus;
                                         }
                                         else
                                         {
@@ -1081,7 +1085,12 @@ namespace NintrollerLib
                                         motionPlusNunchuk.SetPassthroughMode(true);
                                         _state = motionPlusNunchuk;
                                         if (_calibrations.MotionPlusCalibration.CalibrationEmpty)
+                                        {
                                             _state.SetCalibration(Calibrations.CalibrationPreset.Default);
+                                            motionPlusNunchuk = (WiimotePlus)_state;
+                                            motionPlusNunchuk.gyroscope.BeginRestCalibration(45);
+                                            _state = motionPlusNunchuk;
+                                        }
                                         else
                                             _state.SetCalibration(_calibrations.MotionPlusCalibration);
                                         applyReport = _irMode == IRCamMode.Off
@@ -1095,7 +1104,12 @@ namespace NintrollerLib
                                         motionPlusClassic.SetPassthroughMode(true);
                                         _state = motionPlusClassic;
                                         if (_calibrations.MotionPlusCalibration.CalibrationEmpty)
+                                        {
                                             _state.SetCalibration(Calibrations.CalibrationPreset.Default);
+                                            motionPlusClassic = (WiimotePlus)_state;
+                                            motionPlusClassic.gyroscope.BeginRestCalibration(45);
+                                            _state = motionPlusClassic;
+                                        }
                                         else
                                             _state.SetCalibration(_calibrations.MotionPlusCalibration);
                                         applyReport = _irMode == IRCamMode.Off
@@ -1530,8 +1544,12 @@ namespace NintrollerLib
                 case InputReport.ExtOnly:
                     if (_state != null)
                     {
-                        _state.Update(report);
-                        var arg = new NintrollerStateEventArgs(_currentType, _state, BatteryLevel);
+                        NintrollerStateEventArgs arg;
+                        lock (_stateSync)
+                        {
+                            _state.Update(report);
+                            arg = new NintrollerStateEventArgs(_currentType, _state, BatteryLevel);
+                        }
 
                         try
                         {
@@ -1559,10 +1577,14 @@ namespace NintrollerLib
 
         private void ParseOtherReport(byte[] report)
         {
-            _state.Update(report);
-            var arg = new NintrollerStateEventArgs(_currentType, _state, BatteryLevel);
+            NintrollerStateEventArgs arg;
+            lock (_stateSync)
+            {
+                _state.Update(report);
+                arg = new NintrollerStateEventArgs(_currentType, _state, BatteryLevel);
+            }
             StateUpdate?.Invoke(null, arg);
-         }
+        }
 
         #endregion
 
@@ -1788,8 +1810,26 @@ namespace NintrollerLib
                 case ControllerType.InactiveMotionPlusCC:
                     StartMotionPlus(_currentType);
                     break;
+                case ControllerType.MotionPlus:
+                case ControllerType.MotionPlusNunchuk:
+                case ControllerType.MotionPlusCC:
+                    ResetMotionPlusForInitialization(_currentType);
+                    break;
                 default:
                     return;
+            }
+        }
+
+        public void RezeroMotionPlus()
+        {
+            lock (_stateSync)
+            {
+                if (_state is WiimotePlus)
+                {
+                    WiimotePlus motionPlus = (WiimotePlus)_state;
+                    motionPlus.BeginRestCalibration(45);
+                    _state = motionPlus;
+                }
             }
         }
 
@@ -1928,23 +1968,37 @@ namespace NintrollerLib
 
         public void SetCalibration(GyroCalibration gyroCalibration)
         {
-            _calibrations.MotionPlusCalibration.SetCalibration(gyroCalibration);
-
-            if (_state is WiimotePlus)
+            lock (_stateSync)
             {
-                WiimotePlus motionPlus = (WiimotePlus)_state;
-                motionPlus.SetCalibration(gyroCalibration);
-                _state = motionPlus;
+                _calibrations.MotionPlusCalibration.SetCalibration(gyroCalibration);
+
+                if (_state is WiimotePlus)
+                {
+                    WiimotePlus motionPlus = (WiimotePlus)_state;
+                    motionPlus.SetCalibration(gyroCalibration);
+                    _state = motionPlus;
+                }
             }
         }
 
         public void ResetMotionPlusOrientation()
         {
-            if (_state is WiimotePlus)
+            ResetMotionPlusOrientation(null);
+        }
+
+        public void ResetMotionPlusOrientation(GyroResetMode? mode)
+        {
+            lock (_stateSync)
             {
-                WiimotePlus motionPlus = (WiimotePlus)_state;
-                motionPlus.ResetOrientationReference();
-                _state = motionPlus;
+                if (_state is WiimotePlus)
+                {
+                    WiimotePlus motionPlus = (WiimotePlus)_state;
+                    if (mode.HasValue)
+                        motionPlus.ResetOrientationReference(mode.Value);
+                    else
+                        motionPlus.ResetOrientationReference();
+                    _state = motionPlus;
+                }
             }
         }
         /// <summary>

@@ -36,12 +36,16 @@ namespace NintrollerLib
         public bool GravityStationary;
         public bool GravityCorrectionErrorValid;
         private bool hasReference;
+        private bool hasManualReset;
         private bool orientationInitialized;
         private Quaternion orientation;
         private Quaternion referenceOrientation;
         private Vector3 referenceGravityWorld;
 
         public int centerX, centerY, centerZ;
+        private double zeroBiasX, zeroBiasY, zeroBiasZ;
+        private int syncedCenterX, syncedCenterY, syncedCenterZ;
+        private bool hasZeroBias;
         private GyroCalibration calibration;
         public double SpeedAngleX, SpeedAngleY, SpeedAngleZ;
 
@@ -49,12 +53,21 @@ namespace NintrollerLib
         public bool extensionConnected;
         private int restCalibrationRemaining;
         private int restCalibrationSampleCount;
+        private int restCalibrationCollected;
+        private int restCalibrationAttempts;
+        private int restMinRawX, restMaxRawX;
+        private int restMinRawY, restMaxRawY;
+        private int restMinRawZ, restMaxRawZ;
+        private Vector3 restPreviousGravity;
+        private bool hasRestPreviousGravity;
         private long restSumX, restSumY, restSumZ;
         private double restGravityX, restGravityY, restGravityZ;
         private double restGravityMagnitude;
         private Vector3 previousMeasuredGravity;
         private bool hasPreviousMeasuredGravity;
         private int gravityStableSampleCount;
+        private int prevRawX, prevRawY, prevRawZ;
+        private bool hasPrevRaw;
         private ushort fastZeroY, fastZeroZ, fastZeroX;
         private ushort fastScaleY, fastScaleZ, fastScaleX;
         private byte fastDegreesDiv6;
@@ -90,6 +103,13 @@ namespace NintrollerLib
         private const double MAX_MOVING_GRAVITY_CORRECTION_ERROR = 45d * Math.PI / 180d;
         private const double MAX_MOVING_GRAVITY_CORRECTION_SPEED = 120d;
         private const double MOVING_GRAVITY_CORRECTION_SCALE = 0.15d;
+        private const int REST_MAX_RAW_SPREAD = 60;
+        private const double REST_MAX_GRAVITY_STEP = 0.08d;
+        private const int MIN_FACTORY_CALIBRATION_SPAN = 1000;
+        private const double ADAPTIVE_BIAS_MAX_SPEED = 6d;
+        private const int ADAPTIVE_BIAS_MAX_RAW_STEP = 12;
+        private const double ADAPTIVE_BIAS_MAX_OFFSET = 120d;
+        private const double ADAPTIVE_BIAS_ALPHA = 0.04d;
 
         const double UNIT_PER_DEGREE = 8192 / 595d;
         const double HIGH_SPEED_MULT = 2000 / 440d;
@@ -112,22 +132,54 @@ namespace NintrollerLib
 
             extensionConnected = (input[offset + 4] & 0x01) == 0;
 
-            SpeedAngleX = PITCH_SIGN * NormalizeSpeed(rawX, centerX, slowX, 0);
-            SpeedAngleY = NormalizeSpeed(rawY, centerY, slowY, 1);
-            SpeedAngleZ = ROLL_SIGN * NormalizeSpeed(rawZ, centerZ, slowZ, 2);
+            SyncZeroBiasWithCenter();
+            double deadband = Math.Max(0, EffectiveCalibration.speedDeadzone);
+            SpeedAngleX = ApplySpeedDeadband(PITCH_SIGN * NormalizeSpeed(rawX, zeroBiasX, slowX, 0), deadband);
+            SpeedAngleY = ApplySpeedDeadband(NormalizeSpeed(rawY, zeroBiasY, slowY, 1), deadband);
+            SpeedAngleZ = ApplySpeedDeadband(ROLL_SIGN * NormalizeSpeed(rawZ, zeroBiasZ, slowZ, 2), deadband);
             RefreshNormalizedSpeedValues();
         }
 
-        private double NormalizeSpeed(int raw, int center, bool slowMode, int axis)
+        private void SyncZeroBiasWithCenter()
         {
-            if (hasFactoryCalibration)
+            if (!hasZeroBias)
             {
-                ushort zero = slowMode ? GetSlowZero(axis) : GetFastZero(axis);
-                ushort scale = slowMode ? GetSlowScale(axis) : GetFastScale(axis);
-                byte degreesDiv6 = slowMode ? slowDegreesDiv6 : fastDegreesDiv6;
-                if (scale > zero && degreesDiv6 > 0)
-                    return (raw - center) * (degreesDiv6 * 6d) / (scale - zero);
+                zeroBiasX = centerX;
+                zeroBiasY = centerY;
+                zeroBiasZ = centerZ;
+                syncedCenterX = centerX;
+                syncedCenterY = centerY;
+                syncedCenterZ = centerZ;
+                hasZeroBias = true;
+                return;
             }
+
+            if (centerX != syncedCenterX)
+            {
+                zeroBiasX = centerX;
+                syncedCenterX = centerX;
+            }
+            if (centerY != syncedCenterY)
+            {
+                zeroBiasY = centerY;
+                syncedCenterY = centerY;
+            }
+            if (centerZ != syncedCenterZ)
+            {
+                zeroBiasZ = centerZ;
+                syncedCenterZ = centerZ;
+            }
+        }
+
+        private static double ApplySpeedDeadband(double speed, double deadband)
+        {
+            return (deadband > 0 && Math.Abs(speed) <= deadband) ? 0d : speed;
+        }
+
+        private double NormalizeSpeed(int raw, double center, bool slowMode, int axis)
+        {
+            if (hasFactoryCalibration && TryGetFactoryDegreesPerUnit(axis, slowMode, out double degPerUnit))
+                return (raw - center) * degPerUnit;
 
             double speed = (raw - center) / UNIT_PER_DEGREE;
 
@@ -137,6 +189,54 @@ namespace NintrollerLib
             }
 
             return speed;
+        }
+
+        private static bool TryComputeFactoryDegreesPerUnit(ushort zero, ushort scale, byte degreesDiv6, out double degPerUnit)
+        {
+            degPerUnit = 0;
+            if (degreesDiv6 <= 0 || zero == 0 || scale == 0 || zero >= 16383 || scale >= 16383)
+                return false;
+
+            int span = Math.Abs((int)scale - (int)zero);
+            if (span < MIN_FACTORY_CALIBRATION_SPAN)
+                return false;
+
+            degPerUnit = (degreesDiv6 * 6d) / span;
+            return true;
+        }
+
+        private bool TryGetFactoryDegreesPerUnit(int axis, bool slowMode, out double degPerUnit)
+        {
+            byte degreesDiv6 = slowMode ? slowDegreesDiv6 : fastDegreesDiv6;
+            ushort zero = slowMode ? GetSlowZero(axis) : GetFastZero(axis);
+            ushort scale = slowMode ? GetSlowScale(axis) : GetFastScale(axis);
+            if (TryComputeFactoryDegreesPerUnit(zero, scale, degreesDiv6, out degPerUnit))
+                return true;
+
+            // If one axis in the EEPROM lacks a valid scale entry, average the valid sibling axes
+            // in the same sensitivity mode so that axis does not fall back to an inflated scale.
+            double sum = 0;
+            int count = 0;
+            for (int sibling = 0; sibling < 3; sibling++)
+            {
+                if (sibling == axis) continue;
+                ushort sZero = slowMode ? GetSlowZero(sibling) : GetFastZero(sibling);
+                ushort sScale = slowMode ? GetSlowScale(sibling) : GetFastScale(sibling);
+                if (TryComputeFactoryDegreesPerUnit(sZero, sScale, degreesDiv6, out double siblingRate))
+                {
+                    sum += siblingRate;
+                    count++;
+                }
+            }
+
+            if (count > 0)
+            {
+                degPerUnit = sum / count;
+                return true;
+            }
+
+            degPerUnit = 0;
+            return false;
         }
 
         public void UpdateOrientation(double dt, Accelerometer acc)
@@ -225,6 +325,9 @@ namespace NintrollerLib
                 GravityCorrectionEligible = GravityStationary || movingCorrectionEligible;
                 previousMeasuredGravity = measuredGravity;
                 hasPreviousMeasuredGravity = true;
+
+                UpdateStationaryZeroBias(angularSpeed);
+
                 if (GravityCorrectionEligible && GravityErrorAngle > 1e-6)
                 {
                     Vector3 correctionAxis = Vector3.Cross(measuredGravity, predictedGravity);
@@ -250,6 +353,30 @@ namespace NintrollerLib
             }
 
             UpdateOrientationOutputs();
+        }
+
+        private void UpdateStationaryZeroBias(double angularSpeed)
+        {
+            bool rawStable = hasPrevRaw &&
+                Math.Abs(rawX - prevRawX) <= ADAPTIVE_BIAS_MAX_RAW_STEP &&
+                Math.Abs(rawY - prevRawY) <= ADAPTIVE_BIAS_MAX_RAW_STEP &&
+                Math.Abs(rawZ - prevRawZ) <= ADAPTIVE_BIAS_MAX_RAW_STEP;
+            prevRawX = rawX;
+            prevRawY = rawY;
+            prevRawZ = rawZ;
+            hasPrevRaw = true;
+
+            if (!GravityStationary || !rawStable || !hasZeroBias || angularSpeed >= ADAPTIVE_BIAS_MAX_SPEED)
+                return;
+
+            if (Math.Abs(rawX - zeroBiasX) <= ADAPTIVE_BIAS_MAX_OFFSET &&
+                Math.Abs(rawY - zeroBiasY) <= ADAPTIVE_BIAS_MAX_OFFSET &&
+                Math.Abs(rawZ - zeroBiasZ) <= ADAPTIVE_BIAS_MAX_OFFSET)
+            {
+                zeroBiasX += (rawX - zeroBiasX) * ADAPTIVE_BIAS_ALPHA;
+                zeroBiasY += (rawY - zeroBiasY) * ADAPTIVE_BIAS_ALPHA;
+                zeroBiasZ += (rawZ - zeroBiasZ) * ADAPTIVE_BIAS_ALPHA;
+            }
         }
 
         public void RefreshNormalizedValues()
@@ -279,13 +406,38 @@ namespace NintrollerLib
         private void RefreshNormalizedPointerValues()
         {
             GyroCalibration values = EffectiveCalibration;
+            GetPointerAngles(out double yawDeg, out double pitchDeg);
+
+            if (GyroCalibration.HasValidPointerBounds(values))
+            {
+                PointerX = GyroCalibration.NormalizePointerCoordinate(
+                    yawDeg, values.pointerMinX, values.pointerMaxX, values.pointerDeadzone);
+                PointerY = GyroCalibration.NormalizePointerCoordinate(
+                    pitchDeg, values.pointerMinY, values.pointerMaxY, values.pointerDeadzone);
+                return;
+            }
+
             PointerX = NormalizePointerAngle(
-                Math.Atan2(PointingX, PointingZ) * (180d / Math.PI),
+                yawDeg,
                 values.angleRangeY, values.angleDeadzoneY);
             PointerY = NormalizePointerAngle(
-                Math.Atan2(PointingY, Math.Sqrt(PointingX * PointingX + PointingZ * PointingZ)) *
-                    (180d / Math.PI),
+                pitchDeg,
                 values.angleRangeX, values.angleDeadzoneX);
+        }
+
+        public void GetPointerAngles(out double yawDeg, out double pitchDeg)
+        {
+            yawDeg = Math.Atan2(PointingX, PointingZ) * (180d / Math.PI);
+            pitchDeg = Math.Atan2(PointingY, Math.Sqrt(PointingX * PointingX + PointingZ * PointingZ)) *
+                (180d / Math.PI);
+        }
+
+        public void GetWorldPitchAndRoll(out double worldPitch, out double worldRoll)
+        {
+            EnsureOrientationInitialized();
+            Quaternion yawOnly = ExtractYawOnlyReference(orientation);
+            Quaternion tilt = Quaternion.Inverse(yawOnly) * orientation;
+            tilt.ToEulerDegrees(out worldPitch, out _, out worldRoll);
         }
 
         private static double NormalizePointerAngle(double angle, double range, double deadzone)
@@ -320,7 +472,10 @@ namespace NintrollerLib
         public void SetCalibration(GyroCalibration calibration)
         {
             this.calibration = calibration;
-            RefreshNormalizedValues();
+            if (hasReference)
+                UpdateOrientationOutputs();
+            else
+                RefreshNormalizedValues();
         }
 
         public void SetFactoryGyroscopeCalibration(
@@ -382,12 +537,17 @@ namespace NintrollerLib
 
         public void ResetOrientationReference()
         {
+            ResetOrientationReference(EffectiveCalibration.resetMode);
+        }
+
+        public void ResetOrientationReference(GyroResetMode mode)
+        {
             EnsureOrientationInitialized();
-            referenceOrientation = ExtractYawOnlyReference(orientation);
             referenceGravityWorld = new Vector3(0, 1, 0);
             ReferenceGravityX = referenceGravityWorld.X;
             ReferenceGravityY = referenceGravityWorld.Y;
             ReferenceGravityZ = referenceGravityWorld.Z;
+            ApplyResetReference(mode);
             hasReference = true;
             if (GravityReferenceMagnitude <= 0)
                 GravityReferenceMagnitude = 1d;
@@ -395,6 +555,11 @@ namespace NintrollerLib
         }
 
         public void ResetOrientationReference(Accelerometer acc)
+        {
+            ResetOrientationReference(acc, EffectiveCalibration.resetMode);
+        }
+
+        public void ResetOrientationReference(Accelerometer acc, GyroResetMode mode)
         {
             EnsureOrientationInitialized();
             Vector3 measuredGravity = GetMeasuredGravity(acc);
@@ -407,12 +572,9 @@ namespace NintrollerLib
             if (!hasReference && measuredGravity.Length > 0)
             {
                 orientation = Quaternion.FromToRotation(measuredGravity, worldUp);
-                referenceOrientation = Quaternion.Identity;
             }
-            else
-            {
-                referenceOrientation = ExtractYawOnlyReference(orientation);
-            }
+
+            ApplyResetReference(mode);
 
             if (GravityReferenceMagnitude <= 0)
             {
@@ -424,11 +586,51 @@ namespace NintrollerLib
             UpdateOrientationOutputs();
         }
 
+        private void ApplyResetReference(GyroResetMode mode)
+        {
+            hasManualReset = true;
+            if (mode == GyroResetMode.AllAxes)
+            {
+                referenceOrientation = orientation;
+                return;
+            }
+
+            Quaternion yawOnly = ExtractYawOnlyReference(orientation);
+            Quaternion tilt = Quaternion.Inverse(yawOnly) * orientation;
+            Vector3 tiltForward = tilt.Rotate(new Vector3(0, 0, 1));
+            double pitchRad = Math.Atan2(
+                tiltForward.Y,
+                Math.Sqrt(tiltForward.X * tiltForward.X + tiltForward.Z * tiltForward.Z));
+            referenceOrientation = Quaternion.Normalize(
+                yawOnly * Quaternion.FromAngularVelocity(new Vector3(-1, 0, 0), pitchRad));
+        }
+
+        private Quaternion GetEffectiveRelativeOrientation()
+        {
+            if (!hasReference)
+                return orientation;
+
+            Quaternion effectiveRef = referenceOrientation;
+            if (!hasManualReset)
+            {
+                GyroCalibration values = EffectiveCalibration;
+                double pitchOffset = CircularDelta(values.angleCenterX, 0);
+                double rollOffset = CircularDelta(values.angleCenterZ, 0);
+                if (Math.Abs(pitchOffset) > 1e-4 || Math.Abs(rollOffset) > 1e-4)
+                {
+                    const double degToRad = Math.PI / 180d;
+                    Quaternion pitchTrim = Quaternion.FromAngularVelocity(new Vector3(-1, 0, 0), pitchOffset * degToRad);
+                    Quaternion rollTrim = Quaternion.FromAngularVelocity(new Vector3(0, 0, -1), rollOffset * degToRad);
+                    effectiveRef = Quaternion.Normalize(effectiveRef * pitchTrim * rollTrim);
+                }
+            }
+
+            return Quaternion.Inverse(effectiveRef) * orientation;
+        }
+
         private void UpdateOrientationOutputs()
         {
-            Quaternion relativeOrientation = hasReference
-                ? Quaternion.Inverse(referenceOrientation) * orientation
-                : orientation;
+            Quaternion relativeOrientation = GetEffectiveRelativeOrientation();
             relativeOrientation.ToEulerDegrees(
                 out double pitch,
                 out double yaw,
@@ -474,6 +676,8 @@ namespace NintrollerLib
         {
             restCalibrationSampleCount = Math.Max(1, sampleCount);
             restCalibrationRemaining = restCalibrationSampleCount;
+            restCalibrationCollected = 0;
+            restCalibrationAttempts = 0;
             restSumX = 0;
             restSumY = 0;
             restSumZ = 0;
@@ -481,6 +685,9 @@ namespace NintrollerLib
             restGravityY = 0;
             restGravityZ = 0;
             restGravityMagnitude = 0;
+            hasRestPreviousGravity = false;
+            hasZeroBias = false;
+            hasPrevRaw = false;
             PitchAngle = 0;
             YawAngle = 0;
             RollAngle = 0;
@@ -509,22 +716,90 @@ namespace NintrollerLib
             if (restCalibrationRemaining <= 0)
                 return false;
 
+            restCalibrationAttempts++;
+            Vector3 measuredGravity = GetMeasuredGravity(acc);
+
+            if (restCalibrationCollected == 0)
+            {
+                restMinRawX = restMaxRawX = rawX;
+                restMinRawY = restMaxRawY = rawY;
+                restMinRawZ = restMaxRawZ = rawZ;
+                restPreviousGravity = measuredGravity;
+                hasRestPreviousGravity = measuredGravity.Length > 0;
+            }
+            else
+            {
+                int nextMinX = Math.Min(restMinRawX, rawX);
+                int nextMaxX = Math.Max(restMaxRawX, rawX);
+                int nextMinY = Math.Min(restMinRawY, rawY);
+                int nextMaxY = Math.Max(restMaxRawY, rawY);
+                int nextMinZ = Math.Min(restMinRawZ, rawZ);
+                int nextMaxZ = Math.Max(restMaxRawZ, rawZ);
+                bool spreadExceeded =
+                    (nextMaxX - nextMinX) > REST_MAX_RAW_SPREAD ||
+                    (nextMaxY - nextMinY) > REST_MAX_RAW_SPREAD ||
+                    (nextMaxZ - nextMinZ) > REST_MAX_RAW_SPREAD;
+                bool gravityJumped = hasRestPreviousGravity && measuredGravity.Length > 0 &&
+                    (measuredGravity - restPreviousGravity).Length > REST_MAX_GRAVITY_STEP;
+
+                int maxAttempts = Math.Max(180, restCalibrationSampleCount * 6);
+                if ((spreadExceeded || gravityJumped) && restCalibrationAttempts < maxAttempts)
+                {
+                    // Restart stillness window so hand bumps right after Initialize do not lock bad centers.
+                    restCalibrationCollected = 1;
+                    restCalibrationRemaining = Math.Max(0, restCalibrationSampleCount - 1);
+                    restMinRawX = restMaxRawX = rawX;
+                    restMinRawY = restMaxRawY = rawY;
+                    restMinRawZ = restMaxRawZ = rawZ;
+                    restSumX = rawX;
+                    restSumY = rawY;
+                    restSumZ = rawZ;
+                    restGravityX = measuredGravity.X;
+                    restGravityY = measuredGravity.Y;
+                    restGravityZ = measuredGravity.Z;
+                    restGravityMagnitude = GetGravityMagnitude(acc);
+                    restPreviousGravity = measuredGravity;
+                    hasRestPreviousGravity = measuredGravity.Length > 0;
+                    if (restCalibrationRemaining > 0)
+                        return false;
+                    goto finalizeRest;
+                }
+
+                restMinRawX = nextMinX; restMaxRawX = nextMaxX;
+                restMinRawY = nextMinY; restMaxRawY = nextMaxY;
+                restMinRawZ = nextMinZ; restMaxRawZ = nextMaxZ;
+                if (measuredGravity.Length > 0)
+                {
+                    restPreviousGravity = measuredGravity;
+                    hasRestPreviousGravity = true;
+                }
+            }
+
             restSumX += rawX;
             restSumY += rawY;
             restSumZ += rawZ;
-            Vector3 measuredGravity = GetMeasuredGravity(acc);
             restGravityX += measuredGravity.X;
             restGravityY += measuredGravity.Y;
             restGravityZ += measuredGravity.Z;
             restGravityMagnitude += GetGravityMagnitude(acc);
-            restCalibrationRemaining--;
+            restCalibrationCollected++;
+            restCalibrationRemaining = Math.Max(0, restCalibrationSampleCount - restCalibrationCollected);
 
             if (restCalibrationRemaining > 0)
                 return false;
 
-            centerX = (int)Math.Round(restSumX / (double)restCalibrationSampleCount);
-            centerY = (int)Math.Round(restSumY / (double)restCalibrationSampleCount);
-            centerZ = (int)Math.Round(restSumZ / (double)restCalibrationSampleCount);
+        finalizeRest:
+            int count = Math.Max(1, restCalibrationCollected);
+            zeroBiasX = restSumX / (double)count;
+            zeroBiasY = restSumY / (double)count;
+            zeroBiasZ = restSumZ / (double)count;
+            centerX = (int)Math.Round(zeroBiasX);
+            centerY = (int)Math.Round(zeroBiasY);
+            centerZ = (int)Math.Round(zeroBiasZ);
+            syncedCenterX = centerX;
+            syncedCenterY = centerY;
+            syncedCenterZ = centerZ;
+            hasZeroBias = true;
             SpeedAngleX = 0;
             SpeedAngleY = 0;
             SpeedAngleZ = 0;
@@ -535,9 +810,9 @@ namespace NintrollerLib
             PointingY = 0;
             PointingZ = 1;
             Vector3 neutralGravity = Vector3.Normalize(new Vector3(
-                restGravityX / restCalibrationSampleCount,
-                restGravityY / restCalibrationSampleCount,
-                restGravityZ / restCalibrationSampleCount));
+                restGravityX / count,
+                restGravityY / count,
+                restGravityZ / count));
             ClearOrientationReference();
             Vector3 worldUp = new Vector3(0, 1, 0);
             referenceGravityWorld = worldUp;
@@ -545,7 +820,7 @@ namespace NintrollerLib
             ReferenceGravityY = worldUp.Y;
             ReferenceGravityZ = worldUp.Z;
 
-            double avgMagnitude = restGravityMagnitude / restCalibrationSampleCount;
+            double avgMagnitude = restGravityMagnitude / count;
             GravityReferenceMagnitude = (avgMagnitude > 0.7d && avgMagnitude < 1.3d) ? avgMagnitude : 1d;
 
             orientation = neutralGravity.Length > 0
@@ -562,6 +837,7 @@ namespace NintrollerLib
         public void ClearOrientationReference()
         {
             hasReference = false;
+            hasManualReset = false;
             MeasuredGravityX = 0;
             MeasuredGravityY = 0;
             MeasuredGravityZ = 0;
@@ -628,7 +904,7 @@ namespace NintrollerLib
             get
             {
                 if (!hasReference) return 0;
-                Quaternion relative = Quaternion.Inverse(referenceOrientation) * orientation;
+                Quaternion relative = GetEffectiveRelativeOrientation();
                 relative.ToEulerDegrees(out double pitch, out double yaw, out double roll);
                 return pitch;
             }
@@ -639,7 +915,7 @@ namespace NintrollerLib
             get
             {
                 if (!hasReference) return 0;
-                Quaternion relative = Quaternion.Inverse(referenceOrientation) * orientation;
+                Quaternion relative = GetEffectiveRelativeOrientation();
                 relative.ToEulerDegrees(out double pitch, out double yaw, out double roll);
                 return yaw;
             }
@@ -650,7 +926,7 @@ namespace NintrollerLib
             get
             {
                 if (!hasReference) return 0;
-                Quaternion relative = Quaternion.Inverse(referenceOrientation) * orientation;
+                Quaternion relative = GetEffectiveRelativeOrientation();
                 relative.ToEulerDegrees(out double pitch, out double yaw, out double roll);
                 return roll;
             }

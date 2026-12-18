@@ -20,8 +20,10 @@ namespace WiinUPro
         public event Delegates.TriggerDel OnTriggerCalibrated;
         public event Windows.IRCalibrationWindow.IRCalibrationDel OnIRCalibrated;
         public event Action<GyroCalibration, string> OnGyroCalibrated;
-        public event Action OnGyroReset;
+        public event Action<GyroCalibration> OnGyroPreviewCalibrated;
+        public event Action<GyroResetMode?> OnGyroReset;
         public event Action OnGyroInitialize;
+        public event Action OnGyroRezero;
 
         protected string _calibrationTarget;
         protected Windows.JoyCalibrationWindow _openJoyWindow;
@@ -61,6 +63,9 @@ namespace WiinUPro
                     ? "Motion Plus requires initialization"
                     : "Motion Plus unavailable";
                 btnInitializeGyro.Visibility = Visibility.Visible;
+                btnInitializeGyro.Content = "Initialize";
+                btnRezeroGyro.IsEnabled = false;
+                btnRecenterGyro.IsEnabled = false;
 
                 UpdateWiimoteVisual((Wiimote)state);
                 if (_motionPlusInitializationPending)
@@ -81,7 +86,7 @@ namespace WiinUPro
 
                 // Feed live gyro to the calibration window if it's open
                 if (_openGyroWindow != null)
-                    _openGyroWindow.Update(mp.gyroscope, mp.MotionPlusConnected);
+                    _openGyroWindow.Update(mp.gyroscope, mp.MotionPlusConnected, mp.wiimote.buttons.A);
 
                 // Values are already normalized -1..+1 via GyroCalibration
                 gaugeGyroPitch.Value = mp.gyroscope.SpeedX;
@@ -90,20 +95,20 @@ namespace WiinUPro
                 compassGyroPitch.Angle = mp.gyroscope.PitchAngle;
                 compassGyroYaw.Angle = mp.gyroscope.YawAngle;
                 compassGyroRoll.Angle = mp.gyroscope.RollAngle;
-                compassGyroPitch.LabelText = string.Format("Pitch {0:0}°", mp.gyroscope.PitchAngle);
-                compassGyroYaw.LabelText = string.Format("Yaw {0:0}°", mp.gyroscope.YawAngle);
-                compassGyroRoll.LabelText = string.Format("Roll {0:0}°", mp.gyroscope.RollAngle);
-                string reportMode = mp.gyroscope.slowX && mp.gyroscope.slowY && mp.gyroscope.slowZ
-                    ? "normal"
-                    : (!mp.gyroscope.slowX && !mp.gyroscope.slowY && !mp.gyroscope.slowZ ? "fast" : "mixed");
+                compassGyroPitch.LabelText = string.Format("{0:0}°", FormatSignedDegrees(mp.gyroscope.PitchAngle));
+                compassGyroYaw.LabelText = string.Format("{0:0}°", FormatSignedDegrees(mp.gyroscope.YawAngle));
+                compassGyroRoll.LabelText = string.Format("{0:0}°", FormatSignedDegrees(mp.gyroscope.RollAngle));
                 txtGyroStatus.Text = mp.MotionPlusConnected
-                    ? string.Format("Motion Plus active ({0}{1})", reportMode, mp.PassthroughEnabled ? ", passthrough" : "")
+                    ? (mp.gyroscope.RestCalibrationPending
+                        ? "Calibrating rest zero (hold still)..."
+                        : (mp.PassthroughEnabled ? "Active (Passthrough)" : "Active"))
                     : (mp.MotionPlusInitializationRequired
-                        ? "Motion Plus requires initialization"
-                        : "Motion Plus unavailable");
-                btnInitializeGyro.Visibility = mp.MotionPlusConnected
-                    ? Visibility.Collapsed
-                    : Visibility.Visible;
+                        ? "Initialization required"
+                        : "Unavailable");
+                btnInitializeGyro.Visibility = Visibility.Visible;
+                btnInitializeGyro.Content = mp.MotionPlusConnected ? "Re-init" : "Initialize";
+                btnRezeroGyro.IsEnabled = mp.MotionPlusConnected;
+                btnRecenterGyro.IsEnabled = mp.MotionPlusConnected;
                 orientationPreview.Pitch = mp.gyroscope.Pitch;
                 orientationPreview.Yaw = mp.gyroscope.Yaw;
                 orientationPreview.Roll = mp.gyroscope.Roll;
@@ -121,11 +126,12 @@ namespace WiinUPro
                 orientationPreview.ForwardZ = mp.gyroscope.PointingZ;
                 orientationPreview.UseOrientationBasis = mp.MotionPlusConnected;
                 orientationPreview.UseAbsoluteAngles = mp.MotionPlusConnected;
+                orientationPreview.ReferenceActive = mp.MotionPlusConnected && mp.gyroscope.HasOrientationReference;
                 orientationPreview.Availability = mp.MotionPlusConnected
                     ? OrientationAvailability.Active
                     : OrientationAvailability.Unavailable;
                 orientationPreview.StatusText = mp.MotionPlusConnected
-                    ? string.Format("{0} report mode{1}", reportMode, mp.PassthroughEnabled ? ", passthrough" : "")
+                    ? string.Empty
                     : (mp.MotionPlusInitializationRequired
                         ? "Initialize Motion Plus"
                         : "Motion Plus unavailable");
@@ -289,11 +295,38 @@ namespace WiinUPro
             }
         }
 
+        private static double FormatSignedDegrees(double angle)
+        {
+            angle %= 360d;
+            if (angle > 180d) angle -= 360d;
+            if (angle < -180d) angle += 360d;
+            return angle;
+        }
+
         private void InitializeGyro_Click(object sender, RoutedEventArgs e)
         {
-            btnInitializeGyro.Visibility = Visibility.Collapsed;
+            e.Handled = true;
             txtGyroStatus.Text = "Initializing Motion Plus...";
             OnGyroInitialize?.Invoke();
+        }
+
+        private void RezeroGyro_Click(object sender, RoutedEventArgs e)
+        {
+            e.Handled = true;
+            txtGyroStatus.Text = "Calibrating rest zero (hold still)...";
+            OnGyroRezero?.Invoke();
+        }
+
+        private void RecenterGyro_Click(object sender, RoutedEventArgs e)
+        {
+            e.Handled = true;
+            OnGyroReset?.Invoke(null);
+        }
+
+        private void CalibrateGyro_Click(object sender, RoutedEventArgs e)
+        {
+            e.Handled = true;
+            CalibrateInput(App.CAL_WII_GYRO);
         }
 
         public void ShowMotionPlusInitialization()
@@ -302,6 +335,9 @@ namespace WiinUPro
             viewGyroRow.Visibility = Visibility.Visible;
             txtGyroStatus.Text = "Motion Plus requires initialization";
             btnInitializeGyro.Visibility = Visibility.Visible;
+            btnInitializeGyro.Content = "Initialize";
+            btnRezeroGyro.IsEnabled = false;
+            btnRecenterGyro.IsEnabled = false;
             orientationPreview.Availability = OrientationAvailability.Unavailable;
             orientationPreview.StatusText = "Initialize Motion Plus";
         }
@@ -1039,6 +1075,8 @@ namespace WiinUPro
                 currentCal = mp.gyroCalibration;
 
             Windows.GyroCalibrationWindow gyroCal = new Windows.GyroCalibrationWindow(currentCal);
+            gyroCal.LiveResetRequested += mode => OnGyroReset?.Invoke(mode);
+            gyroCal.LiveCalibrationPreviewChanged += cal => OnGyroPreviewCalibrated?.Invoke(cal);
             _openGyroWindow = gyroCal;
 
 #if DEBUG
@@ -1050,8 +1088,12 @@ namespace WiinUPro
                     {
                         OnGyroCalibrated?.Invoke(gyroCal.Calibration, gyroCal.FileName);
                     }
+                    else
+                    {
+                        OnGyroPreviewCalibrated?.Invoke(currentCal);
+                    }
                     if (gyroCal.ResetRequested)
-                        OnGyroReset?.Invoke();
+                        OnGyroReset?.Invoke(gyroCal.RequestedResetMode);
 
                     _openGyroWindow = null;
                 };
@@ -1066,8 +1108,12 @@ namespace WiinUPro
             {
                 OnGyroCalibrated?.Invoke(gyroCal.Calibration, gyroCal.FileName);
             }
+            else
+            {
+                OnGyroPreviewCalibrated?.Invoke(currentCal);
+            }
             if (gyroCal.ResetRequested)
-                OnGyroReset?.Invoke();
+                OnGyroReset?.Invoke(gyroCal.RequestedResetMode);
 
             _openGyroWindow = null;
         }

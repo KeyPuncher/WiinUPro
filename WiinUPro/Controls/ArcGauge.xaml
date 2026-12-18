@@ -6,12 +6,19 @@
         <!-- Static track arc -->
         <Path x:Name="trackPath"
               Data="M 10,55 A 40,40 0 0 1 90,55"
-              Stroke="#A0000000" StrokeThickness="10"
+              Stroke="#66000000" StrokeThickness="10"
               StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
 
         <!-- Filled arc -->
         <Path x:Name="activePath"
               Stroke="White" StrokeThickness="10"
+              StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+              Visibility="Collapsed"/>
+
+        <!-- Center hairline for zero rate (avoids dot flickering at 0) -->
+        <Line x:Name="zeroLine"
+              X1="50" Y1="6" X2="50" Y2="18"
+              Stroke="White" StrokeThickness="2" Opacity="0.8"
               StrokeStartLineCap="Round" StrokeEndLineCap="Round"
               Visibility="Collapsed"/>
 
@@ -24,9 +31,9 @@
         <!-- Label -->
         <TextBlock x:Name="labelBlock"
                    Text="X"
-                   Canvas.Left="24" Canvas.Top="26"
-                   Width="50" TextAlignment="Center"
-                   FontSize="24" Foreground="#CC333333" Height="29"/>
+                   Canvas.Left="20" Canvas.Top="31"
+                   Width="60" TextAlignment="Center"
+                   FontSize="15" FontWeight="SemiBold" Foreground="#FFEBF1F1" Height="22"/>
 
     </Canvas>
 </UserControl>

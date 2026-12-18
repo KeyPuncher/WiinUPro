@@ -74,6 +74,7 @@ namespace WiinUPro
             if (Mode == GaugeMode.Needle)
             {
                 activePath.Visibility = Visibility.Collapsed;
+                zeroLine.Visibility = Visibility.Collapsed;
                 tickLine.Visibility = Visibility.Visible;
 
                 // Tangent to the circle at angleRad in screen coords
@@ -89,12 +90,14 @@ namespace WiinUPro
             {
                 tickLine.Visibility = Visibility.Collapsed;
 
-                if (Math.Abs(v) < 0.01)
+                if (Math.Abs(v) < 0.015)
                 {
                     activePath.Visibility = Visibility.Collapsed;
+                    zeroLine.Visibility = Visibility.Visible;
                 }
                 else
                 {
+                    zeroLine.Visibility = Visibility.Collapsed;
                     activePath.Visibility = Visibility.Visible;
 
                     Point topPt = new Point(CENTER_X, CENTER_Y - RADIUS);
@@ -111,6 +114,7 @@ namespace WiinUPro
         {
             var brush = new SolidColorBrush(AccentColor);
             activePath.Stroke = brush;
+            zeroLine.Stroke = brush;
             tickLine.Stroke = brush;
         }
 

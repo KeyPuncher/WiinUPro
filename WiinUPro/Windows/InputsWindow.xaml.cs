@@ -94,6 +94,8 @@ namespace WiinUPro
             {
                 ShiftAssignment shifty = collection.Assignments[0] as ShiftAssignment;
                 checkResetMotionPlus.IsChecked = shifty.ResetMotionPlus;
+                comboResetMotionPlusMode.SelectedIndex = (int)shifty.ResetMode;
+                comboResetMotionPlusMode.IsEnabled = shifty.ResetMotionPlus;
                 radioToggle.IsChecked = shifty.Toggles;
 
                 if (shifty.Toggles)
@@ -823,6 +825,7 @@ namespace WiinUPro
             {
                 var shifty = new ShiftAssignment(_control);
                 shifty.ResetMotionPlus = checkResetMotionPlus.IsChecked ?? false;
+                shifty.ResetMode = (MotionPlusResetMode)Math.Max(0, comboResetMotionPlusMode.SelectedIndex);
                 shifty.Toggles = radioToggle.IsChecked ?? false;
 
                 if (shifty.Toggles)
@@ -1246,6 +1249,12 @@ namespace WiinUPro
         private void Element_Loaded(object sender, RoutedEventArgs e)
         {
             Globalization.ApplyTranslations(sender as UIElement);
+        }
+
+        private void CheckResetMotionPlus_Changed(object sender, RoutedEventArgs e)
+        {
+            if (comboResetMotionPlusMode != null)
+                comboResetMotionPlusMode.IsEnabled = checkResetMotionPlus.IsChecked ?? false;
         }
     }
 }

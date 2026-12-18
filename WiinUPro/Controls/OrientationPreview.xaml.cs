@@ -18,10 +18,11 @@ namespace WiinUPro
     public partial class OrientationPreview : UserControl
     {
         private const double CenterX = 110;
-        private const double CenterY = 116;
+        private const double CenterY = 108;
         private const double BodyWidth = 42;
         private const double BodyHeight = 14;
         private const double BodyLength = 118;
+        private const double PerspectiveDistance = 380;
 
         public static readonly DependencyProperty PitchProperty =
             DependencyProperty.Register("Pitch", typeof(double), typeof(OrientationPreview),
@@ -343,7 +344,12 @@ namespace WiinUPro
 
             Canvas.SetLeft(referenceMarker, CenterX - 4);
             Canvas.SetTop(referenceMarker, CenterY - 4);
-            referenceMarker.Visibility = ReferenceActive ? Visibility.Visible : Visibility.Collapsed;
+            Visibility refVis = (ReferenceActive && Availability == OrientationAvailability.Active)
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+            referenceMarker.Visibility = refVis;
+            refCrossH.Visibility = refVis;
+            refCrossV.Visibility = refVis;
             pitchLabel.Text = ShowLabels
                 ? string.Format("Pitch {0:0.00} ({1:0}°)", pitch, UseAbsoluteAngles ? NormalizeAngleForLabel(PitchAngle) : pitchAngle)
                 : string.Empty;
@@ -380,14 +386,19 @@ namespace WiinUPro
                 ? Availability.ToString()
                 : StatusText;
             statusText.Foreground = active ? Brushes.White : Brushes.Orange;
-            bodySide.Opacity = active ? 1 : 0.35;
-            bodyTop.Opacity = active ? 1 : 0.35;
-            bodyFront.Opacity = active ? 1 : 0.35;
-            dPadShape.Opacity = active ? 1 : 0.35;
-            aButtonShape.Opacity = active ? 1 : 0.35;
-            bButtonShape.Opacity = active ? 1 : 0.35;
-            forwardLine.Opacity = active ? 1 : 0.2;
-            forwardHead.Opacity = active ? 1 : 0.2;
+
+            Visibility geomVis = active ? Visibility.Visible : Visibility.Collapsed;
+            bodySide.Visibility = geomVis;
+            bodyTop.Visibility = geomVis;
+            bodyBottom.Visibility = geomVis;
+            bodyRight.Visibility = geomVis;
+            bodyBack.Visibility = geomVis;
+            bodyFront.Visibility = geomVis;
+            dPadShape.Visibility = geomVis;
+            aButtonShape.Visibility = geomVis;
+            bButtonShape.Visibility = geomVis;
+            forwardLine.Visibility = geomVis;
+            forwardHead.Visibility = geomVis;
         }
 
         private void UpdateTopControls(double pitch, double yaw, double roll)
@@ -516,9 +527,11 @@ namespace WiinUPro
 
         private static Point Project(Point3D point)
         {
+            double clampedZ = Math.Max(-150d, Math.Min(150d, point.Z));
+            double scale = PerspectiveDistance / (PerspectiveDistance - clampedZ * 0.45d);
             return new Point(
-                CenterX + point.X,
-                CenterY + point.Y);
+                CenterX + point.X * scale,
+                CenterY + point.Y * scale);
         }
 
         private static Point3D Rotate(Point3D point, double pitch, double yaw, double roll)

@@ -246,7 +246,12 @@ namespace NintrollerLib
 
         public void ResetOrientationReference()
         {
-            gyroscope.ResetOrientationReference(wiimote.accelerometer);
+            gyroscope.ResetOrientationReference(wiimote.accelerometer, gyroCalibration.resetMode);
+        }
+
+        public void ResetOrientationReference(GyroResetMode mode)
+        {
+            gyroscope.ResetOrientationReference(wiimote.accelerometer, mode);
         }
 
         public void BeginRestCalibration(int sampleCount)

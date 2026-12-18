@@ -4,28 +4,31 @@
              MinWidth="140" MinHeight="120">
     <Grid Background="Transparent">
         <Viewbox Stretch="Uniform">
-            <Canvas x:Name="orientationCanvas" Width="220" Height="170">
-            <Polygon x:Name="bodySide" Fill="#CCFFFFFF" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
-            <Polygon x:Name="bodyTop" Fill="#E6FFFFFF" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
-            <Polygon x:Name="bodyBottom" Fill="#B3FFFFFF" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
-            <Polygon x:Name="bodyRight" Fill="#D9FFFFFF" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
-            <Polygon x:Name="bodyBack" Fill="#BFFFFFFF" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
-            <Polygon x:Name="bodyFront" Fill="Black" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
-            <Polygon x:Name="dPadShape" Fill="{StaticResource BackgroundMain}" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
-            <Polygon x:Name="aButtonShape" Fill="Transparent" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
-            <Polygon x:Name="bButtonShape" Fill="Transparent" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
-            <Line x:Name="forwardLine" Stroke="{StaticResource OrangeBrush}" StrokeThickness="4"/>
-            <Polygon x:Name="forwardHead" Fill="{StaticResource OrangeBrush}"/>
-            <Ellipse x:Name="referenceMarker" Width="8" Height="8" Fill="{StaticResource GreenBrush}"/>
-            <TextBlock x:Name="pitchLabel" Foreground="{StaticResource TextHeader}" FontSize="10" Canvas.Left="4" Canvas.Top="4"/>
-            <TextBlock x:Name="yawLabel" Foreground="{StaticResource TextHeader}" FontSize="10" Canvas.Left="4" Canvas.Top="20"/>
-            <TextBlock x:Name="rollLabel" Foreground="{StaticResource TextHeader}" FontSize="10" Canvas.Left="4" Canvas.Top="36"/>
-            <Border x:Name="statusBorder" Background="{StaticResource BackgroundMain}" BorderBrush="{StaticResource Outline}"
-                    BorderThickness="1" Padding="6,4" Canvas.Left="20" Canvas.Top="64" Width="180">
-                <TextBlock x:Name="statusText" Foreground="{StaticResource TextBody}" TextAlignment="Center"
-                           TextWrapping="Wrap"/>
-            </Border>
-        </Canvas>
+            <Canvas x:Name="orientationCanvas" Width="220" Height="210">
+                <!-- Neutral center crosshair -->
+                <Line x:Name="refCrossH" X1="96" Y1="108" X2="124" Y2="108" Stroke="#442FCC71" StrokeThickness="1"/>
+                <Line x:Name="refCrossV" X1="110" Y1="94" X2="110" Y2="122" Stroke="#442FCC71" StrokeThickness="1"/>
+                <Polygon x:Name="bodySide" Fill="#CC95A5A5" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
+                <Polygon x:Name="bodyTop" Fill="#F0EBF1F1" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
+                <Polygon x:Name="bodyBottom" Fill="#C067767D" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
+                <Polygon x:Name="bodyRight" Fill="#D9B0BAC0" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
+                <Polygon x:Name="bodyBack" Fill="#CC7F8D8E" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
+                <Polygon x:Name="bodyFront" Fill="#FF1B242B" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
+                <Polygon x:Name="dPadShape" Fill="#FF34495A" Stroke="#FF22374C" StrokeThickness="1"/>
+                <Polygon x:Name="aButtonShape" Fill="#443497DB" Stroke="#FF34495A" StrokeThickness="1"/>
+                <Polygon x:Name="bButtonShape" Fill="#5534495A" Stroke="#FF22374C" StrokeThickness="1"/>
+                <Line x:Name="forwardLine" Stroke="{StaticResource OrangeBrush}" StrokeThickness="3.5" StrokeStartLineCap="Round"/>
+                <Polygon x:Name="forwardHead" Fill="{StaticResource OrangeBrush}"/>
+                <Ellipse x:Name="referenceMarker" Width="8" Height="8" Fill="{StaticResource GreenBrush}" Opacity="0.8"/>
+                <TextBlock x:Name="pitchLabel" Foreground="#FFE67F23" FontSize="9.5" FontWeight="SemiBold" Canvas.Left="6" Canvas.Top="4"/>
+                <TextBlock x:Name="yawLabel" Foreground="#FF3497DB" FontSize="9.5" FontWeight="SemiBold" Canvas.Left="6" Canvas.Top="18"/>
+                <TextBlock x:Name="rollLabel" Foreground="#FF2FCC71" FontSize="9.5" FontWeight="SemiBold" Canvas.Left="6" Canvas.Top="32"/>
+                <Border x:Name="statusBorder" Panel.ZIndex="100" Background="#DD1A2026" BorderBrush="{StaticResource Outline}"
+                        BorderThickness="1" CornerRadius="4" Padding="8,5" Canvas.Left="20" Canvas.Top="86" Width="180">
+                    <TextBlock x:Name="statusText" Foreground="#FFEBF1F1" FontSize="11" TextAlignment="Center"
+                               TextWrapping="Wrap"/>
+                </Border>
+            </Canvas>
         </Viewbox>
     </Grid>
 </UserControl>

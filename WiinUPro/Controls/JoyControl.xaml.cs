@@ -456,6 +456,11 @@ namespace WiinUPro
             return;
         }
 
+        public void ResetMotionPlusOrientation(NintrollerLib.GyroResetMode? mode)
+        {
+            return;
+        }
+
         private void PollData()
         {
             while (_readCancel != null && !_readCancel.Token.IsCancellationRequested)

@@ -16,6 +16,7 @@ namespace WiinUPro
         /// </summary>
         public bool Toggles { get; set; }
         public bool ResetMotionPlus { get; set; }
+        public MotionPlusResetMode ResetMode { get; set; }
 
         /// <summary>
         /// The shift states to be toggle between
@@ -55,7 +56,7 @@ namespace WiinUPro
                 if (ResetMotionPlus)
                 {
                     if (isDown)
-                        _control.ResetMotionPlusOrientation();
+                        _control.ResetMotionPlusOrientation(ToGyroResetMode(ResetMode));
                     return;
                 }
 
@@ -108,6 +109,7 @@ namespace WiinUPro
             bool result = true;
             result &= Toggles == obj.Toggles;
             result &= ResetMotionPlus == obj.ResetMotionPlus;
+            result &= ResetMode == obj.ResetMode;
             if (Toggles)
             {
                 result &= ToggleStates == obj.ToggleStates;
@@ -139,7 +141,7 @@ namespace WiinUPro
                 return false;
             }
 
-            if (ResetMotionPlus != other.ResetMotionPlus)
+            if (ResetMotionPlus != other.ResetMotionPlus || ResetMode != other.ResetMode)
             {
                 return false;
             }
@@ -158,7 +160,7 @@ namespace WiinUPro
         {
             int hash = (int)TargetState + 1;
             if (ResetMotionPlus)
-                hash = (hash * 17) + 1;
+                hash = (hash * 17) + (int)ResetMode + 1;
 
             if (Toggles && ToggleStates != null)
             {
@@ -177,7 +179,14 @@ namespace WiinUPro
             string result = "";
 
             if (ResetMotionPlus)
-                return "Reset Motion Plus";
+            {
+                switch (ResetMode)
+                {
+                    case MotionPlusResetMode.AimYawAndPitch: return "Reset Motion Plus (Aim)";
+                    case MotionPlusResetMode.AllAxes: return "Reset Motion Plus (All Axes)";
+                    default: return "Reset Motion Plus";
+                }
+            }
             if (Toggles)
             {
                 foreach (var state in ToggleStates)
@@ -208,6 +217,22 @@ namespace WiinUPro
                 return $"Shift.{TargetState}";
             }
         }
+        private static NintrollerLib.GyroResetMode? ToGyroResetMode(MotionPlusResetMode mode)
+        {
+            switch (mode)
+            {
+                case MotionPlusResetMode.AimYawAndPitch: return NintrollerLib.GyroResetMode.AimYawAndPitch;
+                case MotionPlusResetMode.AllAxes: return NintrollerLib.GyroResetMode.AllAxes;
+                default: return null;
+            }
+        }
+    }
+
+    public enum MotionPlusResetMode
+    {
+        CalibrationDefault = 0,
+        AimYawAndPitch = 1,
+        AllAxes = 2
     }
 
     public enum ShiftState

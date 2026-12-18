@@ -474,7 +474,12 @@
                     </GroupBox>
                     <RadioButton x:Name="radioHold" Content="Hold" HorizontalAlignment="Left" Margin="49,38,0,0" VerticalAlignment="Top" GroupName="ShiftType" IsChecked="True" Click="ChangeShiftType" Style="{StaticResource RadioButtonStyle}" Uid="Input_Shift_Hold"/>
                     <RadioButton x:Name="radioToggle" Content="Toggle" HorizontalAlignment="Left" Margin="311,38,0,0" VerticalAlignment="Top" GroupName="ShiftType" Click="ChangeShiftType" Style="{StaticResource RadioButtonStyle}" Uid="Input_Shift_Toggle"/>
-                    <CheckBox x:Name="checkResetMotionPlus" Content="Reset Motion Plus Orientation" HorizontalAlignment="Left" Margin="49,270,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}"/>
+                    <CheckBox x:Name="checkResetMotionPlus" Content="Reset Motion Plus Orientation" HorizontalAlignment="Left" Margin="49,264,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Checked="CheckResetMotionPlus_Changed" Unchecked="CheckResetMotionPlus_Changed"/>
+                    <ComboBox x:Name="comboResetMotionPlusMode" HorizontalAlignment="Left" Margin="260,261,0,0" VerticalAlignment="Top" Width="210" SelectedIndex="0" IsEnabled="False">
+                        <ComboBoxItem Content="Use Calibration Default"/>
+                        <ComboBoxItem Content="Aim Recenter (Yaw + Pitch)"/>
+                        <ComboBoxItem Content="Full 3-Axis Snap (Pitch + Yaw + Roll)"/>
+                    </ComboBox>
                 </Grid>
             </TabItem>
         </TabControl>
