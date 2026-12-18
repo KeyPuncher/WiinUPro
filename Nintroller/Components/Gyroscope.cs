@@ -89,6 +89,7 @@ namespace NintrollerLib
             public double X;
             public double Y;
             public double PathLen;
+            public double Speed;
         }
         private double gesturePulseRemaining;
         private double gestureCooldownRemaining;
@@ -98,7 +99,7 @@ namespace NintrollerLib
         private bool prevClutchHeld;
         private int prevClutchMask;
         private bool clutchFired;
-        private double clutchPosX, clutchPosY, clutchPathLen, clutchPauseSec;
+        private double clutchPosX, clutchPosY, clutchPathLen, clutchPeakSpeed, clutchPauseSec;
         private List<GyroGesturePoint> clutchPoints;
         private ushort fastZeroY, fastZeroZ, fastZeroX;
         private ushort fastScaleY, fastScaleZ, fastScaleX;
@@ -510,6 +511,7 @@ namespace NintrollerLib
                 clutchPosX = 0;
                 clutchPosY = 0;
                 clutchPathLen = 0;
+                clutchPeakSpeed = 0;
                 clutchPauseSec = 0;
                 clutchFired = false;
                 clutchPoints.Add(new GyroGesturePoint(0, 0));
@@ -525,6 +527,8 @@ namespace NintrollerLib
                     clutchPosX += dx;
                     clutchPosY += dy;
                     clutchPathLen += step;
+                    if (speed2D > clutchPeakSpeed)
+                        clutchPeakSpeed = speed2D;
                     clutchPoints.Add(new GyroGesturePoint(clutchPosX, clutchPosY));
                     clutchPauseSec = 0;
                     if (clutchFired && clutchPathLen >= 8.0)
@@ -534,6 +538,7 @@ namespace NintrollerLib
                         clutchPosX = 0;
                         clutchPosY = 0;
                         clutchPathLen = 0;
+                        clutchPeakSpeed = speed2D;
                         clutchFired = false;
                         clutchPoints.Add(new GyroGesturePoint(0, 0));
                     }
@@ -550,6 +555,7 @@ namespace NintrollerLib
                             clutchPosX = 0;
                             clutchPosY = 0;
                             clutchPathLen = 0;
+                            clutchPeakSpeed = 0;
                         }
                     }
                 }
@@ -597,7 +603,8 @@ namespace NintrollerLib
                     Time = gestureClock,
                     X = continuousPosX,
                     Y = continuousPosY,
-                    PathLen = continuousPathLen
+                    PathLen = continuousPathLen,
+                    Speed = speed2D
                 });
             }
 
@@ -611,7 +618,6 @@ namespace NintrollerLib
             double[] durations = { 0.45, 0.75, 1.15, 1.65, 2.2 };
             int bestSlot = 0;
             double bestScore = 0;
-            double minContinuousPath = GyroGestureTemplate.MinStrokePathDegrees * 2.0;
 
             for (int w = 0; w < durations.Length; w++)
             {
@@ -629,13 +635,18 @@ namespace NintrollerLib
                 if (startIdx < 0 || continuousSamples.Count - startIdx < 6)
                     continue;
 
-                double spanLen = continuousSamples[continuousSamples.Count - 1].PathLen - continuousSamples[startIdx].PathLen;
-                if (spanLen < minContinuousPath)
-                    continue;
-
                 var rawWindow = new List<GyroGesturePoint>(continuousSamples.Count - startIdx);
+                double windowPeakSpeed = 0;
                 for (int i = startIdx; i < continuousSamples.Count; i++)
+                {
                     rawWindow.Add(new GyroGesturePoint(continuousSamples[i].X, continuousSamples[i].Y));
+                    if (continuousSamples[i].Speed > windowPeakSpeed)
+                        windowPeakSpeed = continuousSamples[i].Speed;
+                }
+
+                double windowSpan = GyroGestureTemplate.ComputeAngularSpan(rawWindow);
+                if (windowSpan < GyroGestureTemplate.MinStrokePathDegrees)
+                    continue;
 
                 List<GyroGesturePoint> norm = GyroGestureTemplate.NormalizeStroke(rawWindow);
                 if (norm.Count != GyroGestureTemplate.ResamplePointCount)
@@ -648,7 +659,9 @@ namespace NintrollerLib
                         tpl.Points == null || tpl.Points.Count != GyroGestureTemplate.ResamplePointCount)
                         continue;
 
-                    if (tpl.MinPathDegrees > 0 && spanLen < tpl.MinPathDegrees)
+                    if (tpl.MinPathDegrees > 0 && windowSpan < tpl.MinPathDegrees)
+                        continue;
+                    if (tpl.MinSpeedDegPerSec > 0 && windowPeakSpeed < tpl.MinSpeedDegPerSec)
                         continue;
 
                     double req = Math.Max(0.45, Math.Min(0.98, tpl.Threshold));
@@ -674,6 +687,7 @@ namespace NintrollerLib
             if (norm.Count != GyroGestureTemplate.ResamplePointCount)
                 return false;
 
+            double clutchSpan = GyroGestureTemplate.ComputeAngularSpan(clutchPoints);
             int slotLimit = Math.Min(GyroCalibration.GestureSlotCount, templates.Count);
             int bestSlot = 0;
             double bestScore = 0;
@@ -687,7 +701,9 @@ namespace NintrollerLib
                     tpl.Points.Count != GyroGestureTemplate.ResamplePointCount)
                     continue;
 
-                if (tpl.MinPathDegrees > 0 && clutchPathLen < tpl.MinPathDegrees)
+                if (tpl.MinPathDegrees > 0 && clutchSpan < tpl.MinPathDegrees)
+                    continue;
+                if (tpl.MinSpeedDegPerSec > 0 && clutchPeakSpeed < tpl.MinSpeedDegPerSec)
                     continue;
 
                 double req = Math.Max(0.45, Math.Min(0.98, tpl.Threshold));

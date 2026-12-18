@@ -528,18 +528,44 @@
                                 <TextBlock Grid.Column="1" x:Name="lblGestureThreshold" Text="0.78" Foreground="#FFEBF1F1" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
 
-                            <DockPanel Margin="0,0,0,2">
-                                <TextBlock x:Name="lblGestureRecordedSize" DockPanel.Dock="Right" Text="Recorded: --" Foreground="#FFBEC3C7" FontSize="11"/>
-                                <TextBlock Text="Minimum Swing Size (°)" Foreground="#FFEBF1F1" FontWeight="SemiBold"/>
-                            </DockPanel>
                             <Grid Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="55"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Slider x:Name="sliderGestureMinSize" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="240" Value="0"
-                                        TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="SliderGestureMinSize_ValueChanged"/>
-                                <TextBlock Grid.Column="1" x:Name="lblGestureMinSize" Text="Any" Foreground="#FFEBF1F1" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="0">
+                                    <DockPanel Margin="0,0,0,2">
+                                        <TextBlock x:Name="lblGestureRecordedSize" DockPanel.Dock="Right" Text="Recorded: --" Foreground="#FFBEC3C7" FontSize="10.5"/>
+                                        <TextBlock Text="Min Swing Span (°)" Foreground="#FFEBF1F1" FontWeight="SemiBold" FontSize="11"/>
+                                    </DockPanel>
+                                    <DockPanel>
+                                        <TextBlock x:Name="lblGestureMinSize" DockPanel.Dock="Right" Width="42" Text="Any" Foreground="#FFEBF1F1" FontSize="11" TextAlignment="Right" VerticalAlignment="Center"/>
+                                        <Slider x:Name="sliderGestureMinSize" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="200" Value="0"
+                                                TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="SliderGestureMinSize_ValueChanged"/>
+                                    </DockPanel>
+                                    <Grid x:Name="gridSpanMeter" Height="8" Margin="0,4,0,2" Background="#FF181C20" ClipToBounds="True" SizeChanged="GestureMeter_SizeChanged">
+                                        <Border x:Name="barSpanLive" HorizontalAlignment="Left" Width="0" Background="#FF38BDF8"/>
+                                        <Border x:Name="tickSpanThreshold" HorizontalAlignment="Left" Width="2" Background="#FFFFFFFF" Visibility="Collapsed"/>
+                                    </Grid>
+                                    <TextBlock x:Name="lblLiveSpanMeter" Text="Live: 0°" Foreground="#FFBEC3C7" FontSize="10"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <DockPanel Margin="0,0,0,2">
+                                        <TextBlock x:Name="lblGestureRecordedSpeed" DockPanel.Dock="Right" Text="Peak: --" Foreground="#FFBEC3C7" FontSize="10.5"/>
+                                        <TextBlock Text="Min Swing Speed (°/s)" Foreground="#FFEBF1F1" FontWeight="SemiBold" FontSize="11"/>
+                                    </DockPanel>
+                                    <DockPanel>
+                                        <TextBlock x:Name="lblGestureMinSpeed" DockPanel.Dock="Right" Width="50" Text="Any" Foreground="#FFEBF1F1" FontSize="11" TextAlignment="Right" VerticalAlignment="Center"/>
+                                        <Slider x:Name="sliderGestureMinSpeed" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="500" Value="0"
+                                                TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="SliderGestureMinSpeed_ValueChanged"/>
+                                    </DockPanel>
+                                    <Grid x:Name="gridSpeedMeter" Height="8" Margin="0,4,0,2" Background="#FF181C20" ClipToBounds="True" SizeChanged="GestureMeter_SizeChanged">
+                                        <Border x:Name="barSpeedLive" HorizontalAlignment="Left" Width="0" Background="#FF38BDF8"/>
+                                        <Border x:Name="tickSpeedThreshold" HorizontalAlignment="Left" Width="2" Background="#FFFFFFFF" Visibility="Collapsed"/>
+                                    </Grid>
+                                    <TextBlock x:Name="lblLiveSpeedMeter" Text="Live: 0°/s" Foreground="#FFBEC3C7" FontSize="10"/>
+                                </StackPanel>
                             </Grid>
 
                             <Grid Margin="0,0,0,8">
@@ -594,7 +620,13 @@
 
                         <!-- Looping 3D Wiimote + 2D Path Visualizer -->
                         <StackPanel Grid.Column="1" VerticalAlignment="Top">
-                            <TextBlock Text="Pattern Preview" Foreground="#FFEBF1F1" FontWeight="Bold" Margin="0,0,0,6" TextAlignment="Center"/>
+                            <TextBlock Text="Pattern Preview" Foreground="#FFEBF1F1" FontWeight="Bold" Margin="0,0,0,4" TextAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,6">
+                                <RadioButton x:Name="radioPreviewRecorded" Content="Recorded" IsChecked="True" Margin="0,0,12,0"
+                                             Foreground="#FFEBF1F1" FontSize="11" Checked="PreviewMode_Changed"/>
+                                <RadioButton x:Name="radioPreviewMinRequired" Content="Min Required"
+                                             Foreground="#FFEBF1F1" FontSize="11" Checked="PreviewMode_Changed"/>
+                            </StackPanel>
                             <Border Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" CornerRadius="4" Padding="4" Margin="0,0,0,6">
                                 <Grid Width="220" Height="200" ClipToBounds="True">
                                     <Canvas x:Name="gesturePreviewCanvas" Width="220" Height="200" ClipToBounds="True">
@@ -611,6 +643,7 @@
                                                               Availability="Unavailable" StatusText="No pattern saved" IsHitTestVisible="False"/>
                                 </Grid>
                             </Border>
+                            <TextBlock x:Name="lblPreviewModeHint" Text="" Foreground="#FF38BDF8" FontSize="10.5" TextAlignment="Center" Margin="0,0,0,4"/>
                             <TextBlock x:Name="lblGestureRecordState" Text="Select a slot and hold your record button to teach." Foreground="#FFBEC3C7"
                                        FontSize="11" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,4"/>
                             <TextBlock x:Name="lblLastGesture" Text="Last Match: None" Foreground="#FFEBF1F1" FontSize="11" FontWeight="SemiBold"

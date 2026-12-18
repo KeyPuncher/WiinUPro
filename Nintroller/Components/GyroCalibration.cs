@@ -76,8 +76,10 @@ namespace NintrollerLib
         public bool Continuous { get; set; }
         public double Threshold { get; set; }
         public double MinPathDegrees { get; set; }
+        public double MinSpeedDegPerSec { get; set; }
         public double RecordedPathDegrees { get; set; }
         public double RecordedExtentDegrees { get; set; }
+        public double RecordedPeakSpeedDegPerSec { get; set; }
         public List<GyroGesturePoint> Points { get; set; }
 
         public GyroGestureTemplate()
@@ -87,8 +89,10 @@ namespace NintrollerLib
             Continuous = false;
             Threshold = 0.78;
             MinPathDegrees = 0;
+            MinSpeedDegPerSec = 0;
             RecordedPathDegrees = 0;
             RecordedExtentDegrees = 0;
+            RecordedPeakSpeedDegPerSec = 0;
             Points = new List<GyroGesturePoint>();
         }
 
@@ -101,8 +105,10 @@ namespace NintrollerLib
                 Continuous = Continuous,
                 Threshold = Threshold > 0 ? Threshold : 0.78,
                 MinPathDegrees = Math.Max(0, MinPathDegrees),
+                MinSpeedDegPerSec = Math.Max(0, MinSpeedDegPerSec),
                 RecordedPathDegrees = Math.Max(0, RecordedPathDegrees),
                 RecordedExtentDegrees = Math.Max(0, RecordedExtentDegrees),
+                RecordedPeakSpeedDegPerSec = Math.Max(0, RecordedPeakSpeedDegPerSec),
                 Points = new List<GyroGesturePoint>(Points != null ? Points.Count : 0)
             };
             if (Points != null)
@@ -128,7 +134,7 @@ namespace NintrollerLib
             return total;
         }
 
-        public static double ComputeHalfExtent(IList<GyroGesturePoint> raw)
+        public static double ComputeAngularSpan(IList<GyroGesturePoint> raw)
         {
             if (raw == null || raw.Count < 2)
                 return 0;
@@ -142,7 +148,12 @@ namespace NintrollerLib
                 if (raw[i].Y < minY) minY = raw[i].Y;
                 if (raw[i].Y > maxY) maxY = raw[i].Y;
             }
-            return Math.Max(maxX - minX, maxY - minY) * 0.5;
+            return Math.Max(maxX - minX, maxY - minY);
+        }
+
+        public static double ComputeHalfExtent(IList<GyroGesturePoint> raw)
+        {
+            return ComputeAngularSpan(raw) * 0.5;
         }
 
         public static List<GyroGesturePoint> NormalizeStroke(IList<GyroGesturePoint> raw, int targetCount = ResamplePointCount)

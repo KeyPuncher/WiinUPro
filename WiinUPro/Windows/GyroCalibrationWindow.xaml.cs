@@ -46,11 +46,26 @@ namespace WiinUPro.Windows
         private long _lastGestureSampleTicks;
         private double _recX;
         private double _recY;
+        private double _recPeakSpeed;
         private readonly List<GyroGesturePoint> _recordingRaw = new List<GyroGesturePoint>();
+        private struct LiveMeterSample
+        {
+            public double Time;
+            public double X;
+            public double Y;
+            public double Speed;
+        }
         private DispatcherTimer _gesturePlaybackTimer;
         private long _playbackStartTicks;
+        private double _playbackPlayDuration = 1.2;
         private List<Point> _playbackCanvasPts = new List<Point>();
         private List<Point> _playbackNormAngles = new List<Point>();
+        private long _lastMeterTicks;
+        private double _meterX;
+        private double _meterY;
+        private readonly List<LiveMeterSample> _liveMeterSamples = new List<LiveMeterSample>(90);
+        private double _latestMeterSpan;
+        private double _latestMeterSpeed;
 
         private GuidedCaptureStage _guidedStage;
         private bool _previousCaptureButtonDown;
@@ -106,6 +121,7 @@ namespace WiinUPro.Windows
             }
 
             UpdateGestureRecording(gyro, available, buttons);
+            UpdateLiveGestureMeters(gyro, available);
 
             lblStatus.Text = available
                 ? "Motion Plus active"
@@ -811,12 +827,18 @@ namespace WiinUPro.Windows
                 double thr = tpl.Threshold > 0 ? tpl.Threshold : 0.78;
                 sliderGestureThreshold.Value = Math.Max(0.55, Math.Min(0.95, thr));
                 lblGestureThreshold.Text = $"{sliderGestureThreshold.Value:F2}";
-                sliderGestureMinSize.Value = Math.Max(0, Math.Min(240, tpl.MinPathDegrees));
+                sliderGestureMinSize.Value = Math.Max(0, Math.Min(200, tpl.MinPathDegrees));
                 lblGestureMinSize.Text = sliderGestureMinSize.Value <= 0 ? "Any" : $"{sliderGestureMinSize.Value:F0}°";
                 lblGestureRecordedSize.Text = tpl.RecordedPathDegrees > 0
                     ? $"Recorded: {tpl.RecordedPathDegrees:F0}°"
                     : "Recorded: --";
+                sliderGestureMinSpeed.Value = Math.Max(0, Math.Min(500, tpl.MinSpeedDegPerSec));
+                lblGestureMinSpeed.Text = sliderGestureMinSpeed.Value <= 0 ? "Any" : $"{sliderGestureMinSpeed.Value:F0}°/s";
+                lblGestureRecordedSpeed.Text = tpl.RecordedPeakSpeedDegPerSec > 0
+                    ? $"Peak: {tpl.RecordedPeakSpeedDegPerSec:F0}°/s"
+                    : "Peak: --";
                 DrawGesturePreview(tpl.Points, null);
+                UpdateGestureMeterVisuals();
             }
             finally
             {
@@ -836,6 +858,7 @@ namespace WiinUPro.Windows
             tpl.Continuous = chkGestureContinuous.IsChecked ?? false;
             tpl.Threshold = sliderGestureThreshold.Value;
             tpl.MinPathDegrees = sliderGestureMinSize.Value;
+            tpl.MinSpeedDegPerSec = sliderGestureMinSpeed.Value;
         }
 
         private void ComboGestureSlot_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -877,9 +900,43 @@ namespace WiinUPro.Windows
         {
             if (!IsInitialized) return;
             lblGestureMinSize.Text = e.NewValue <= 0 ? "Any" : $"{e.NewValue:F0}°";
+            UpdateGestureMeterVisuals();
             if (_isLoadingUI) return;
             SaveSelectedGestureSlotFromUI();
+            if (radioPreviewMinRequired?.IsChecked == true)
+            {
+                var tpl = _calibration.GetGestureSlot(_selectedGestureSlot);
+                DrawGesturePreview(tpl?.Points, null);
+            }
             NotifyPreviewChanged();
+        }
+
+        private void SliderGestureMinSpeed_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (!IsInitialized) return;
+            lblGestureMinSpeed.Text = e.NewValue <= 0 ? "Any" : $"{e.NewValue:F0}°/s";
+            UpdateGestureMeterVisuals();
+            if (_isLoadingUI) return;
+            SaveSelectedGestureSlotFromUI();
+            if (radioPreviewMinRequired?.IsChecked == true)
+            {
+                var tpl = _calibration.GetGestureSlot(_selectedGestureSlot);
+                DrawGesturePreview(tpl?.Points, null);
+            }
+            NotifyPreviewChanged();
+        }
+
+        private void PreviewMode_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_isLoadingUI || !IsInitialized) return;
+            var tpl = _calibration.GetGestureSlot(_selectedGestureSlot);
+            DrawGesturePreview(tpl?.Points, null);
+        }
+
+        private void GestureMeter_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (!IsInitialized) return;
+            UpdateGestureMeterVisuals();
         }
 
         private void SliderGesturePulse_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -955,6 +1012,8 @@ namespace WiinUPro.Windows
             {
                 _recX += vx * dt;
                 _recY += vy * dt;
+                if (speed > _recPeakSpeed)
+                    _recPeakSpeed = speed;
                 _recordingRaw.Add(new GyroGesturePoint(_recX, _recY));
                 var tpl = _calibration.GetGestureSlot(_selectedGestureSlot);
                 DrawGesturePreview(tpl?.Points, _recordingRaw);
@@ -967,6 +1026,7 @@ namespace WiinUPro.Windows
             _recordingRaw.Clear();
             _recX = 0;
             _recY = 0;
+            _recPeakSpeed = 0;
             _recordingRaw.Add(new GyroGesturePoint(0, 0));
             _lastGestureSampleTicks = Stopwatch.GetTimestamp();
             _clutchRecording = viaClutch;
@@ -1002,18 +1062,21 @@ namespace WiinUPro.Windows
             var tpl = _calibration.GetGestureSlot(_selectedGestureSlot);
             if (tpl != null)
             {
+                double span = GyroGestureTemplate.ComputeAngularSpan(_recordingRaw);
                 tpl.Points = normalized;
-                tpl.RecordedPathDegrees = len;
-                tpl.RecordedExtentDegrees = GyroGestureTemplate.ComputeHalfExtent(_recordingRaw);
+                tpl.RecordedPathDegrees = span;
+                tpl.RecordedExtentDegrees = span * 0.5;
+                tpl.RecordedPeakSpeedDegPerSec = _recPeakSpeed;
                 tpl.Enabled = true;
                 _isLoadingUI = true;
                 chkGestureEnabled.IsChecked = true;
-                lblGestureRecordedSize.Text = $"Recorded: {len:F0}°";
+                lblGestureRecordedSize.Text = $"Recorded: {span:F0}°";
+                lblGestureRecordedSpeed.Text = $"Peak: {_recPeakSpeed:F0}°/s";
                 _isLoadingUI = false;
                 RefreshGestureSlotDropdown();
                 DrawGesturePreview(tpl.Points, null);
                 NotifyPreviewChanged();
-                lblGestureRecordState.Text = $"Saved to Slot {_selectedGestureSlot + 1} ({tpl.Name}, {len:F0}°).";
+                lblGestureRecordState.Text = $"Saved to Slot {_selectedGestureSlot + 1} ({tpl.Name}, {span:F0}° span, {_recPeakSpeed:F0}°/s peak).";
                 lblGestureRecordState.Foreground = Brushes.LightGreen;
             }
         }
@@ -1041,10 +1104,12 @@ namespace WiinUPro.Windows
             tpl.Points.Clear();
             tpl.RecordedPathDegrees = 0;
             tpl.RecordedExtentDegrees = 0;
+            tpl.RecordedPeakSpeedDegPerSec = 0;
             tpl.Enabled = false;
             _isLoadingUI = true;
             chkGestureEnabled.IsChecked = false;
             lblGestureRecordedSize.Text = "Recorded: --";
+            lblGestureRecordedSpeed.Text = "Peak: --";
             _isLoadingUI = false;
             RefreshGestureSlotDropdown();
             DrawGesturePreview(null, null);
@@ -1120,12 +1185,145 @@ namespace WiinUPro.Windows
             _isSuppressingAssignments = _isGestureRecording || (onGesturesTab && muteTab);
         }
 
+        private static readonly Brush MeterAnyBrush = CreateFrozenBrush(0x38, 0xBD, 0xF8);
+        private static readonly Brush MeterPassBrush = CreateFrozenBrush(0x22, 0xC5, 0x5E);
+        private static readonly Brush MeterBelowBrush = CreateFrozenBrush(0xF5, 0x9E, 0x0B);
+
+        private void UpdateLiveGestureMeters(Gyroscope gyro, bool available)
+        {
+            bool onGesturesTab = tabCalibrationModes != null && tabCalibrationModes.SelectedItem == tabGestures;
+            if (!onGesturesTab)
+                return;
+
+            long nowTicks = Stopwatch.GetTimestamp();
+            double nowSec = nowTicks / (double)Stopwatch.Frequency;
+            double dt = _lastMeterTicks > 0 ? (nowTicks - _lastMeterTicks) / (double)Stopwatch.Frequency : 0.016;
+            _lastMeterTicks = nowTicks;
+            if (dt <= 0 || dt > 0.25) dt = 0.016;
+
+            if (!available)
+            {
+                _liveMeterSamples.Clear();
+                _latestMeterSpan = 0;
+                _latestMeterSpeed = 0;
+                UpdateGestureMeterVisuals();
+                return;
+            }
+
+            double vx = gyro.WorldYawRightSpeed;
+            double vy = gyro.WorldPitchUpSpeed;
+            double speed = Math.Sqrt(vx * vx + vy * vy);
+            if (speed >= Math.Max(_calibration.speedDeadzone, 10.0))
+            {
+                _meterX += vx * dt;
+                _meterY += vy * dt;
+            }
+
+            _liveMeterSamples.Add(new LiveMeterSample
+            {
+                Time = nowSec,
+                X = _meterX,
+                Y = _meterY,
+                Speed = speed
+            });
+
+            double cutoff = nowSec - 1.0;
+            while (_liveMeterSamples.Count > 0 && _liveMeterSamples[0].Time < cutoff)
+                _liveMeterSamples.RemoveAt(0);
+
+            if (_liveMeterSamples.Count >= 2)
+            {
+                double minX = _liveMeterSamples[0].X, maxX = _liveMeterSamples[0].X;
+                double minY = _liveMeterSamples[0].Y, maxY = _liveMeterSamples[0].Y;
+                double peak = _liveMeterSamples[0].Speed;
+                for (int i = 1; i < _liveMeterSamples.Count; i++)
+                {
+                    var s = _liveMeterSamples[i];
+                    if (s.X < minX) minX = s.X;
+                    if (s.X > maxX) maxX = s.X;
+                    if (s.Y < minY) minY = s.Y;
+                    if (s.Y > maxY) maxY = s.Y;
+                    if (s.Speed > peak) peak = s.Speed;
+                }
+                _latestMeterSpan = Math.Max(maxX - minX, maxY - minY);
+                _latestMeterSpeed = peak;
+            }
+            else
+            {
+                _latestMeterSpan = 0;
+                _latestMeterSpeed = speed;
+            }
+
+            UpdateGestureMeterVisuals();
+        }
+
+        private void UpdateGestureMeterVisuals()
+        {
+            if (gridSpanMeter == null || gridSpeedMeter == null)
+                return;
+
+            double spanW = gridSpanMeter.ActualWidth;
+            double speedW = gridSpeedMeter.ActualWidth;
+            double minSpan = sliderGestureMinSize.Value;
+            double minSpeed = sliderGestureMinSpeed.Value;
+
+            if (spanW > 0)
+            {
+                double ratio = Math.Max(0, Math.Min(1.0, _latestMeterSpan / 200.0));
+                barSpanLive.Width = ratio * spanW;
+                barSpanLive.Background = minSpan <= 0
+                    ? MeterAnyBrush
+                    : (_latestMeterSpan >= minSpan ? MeterPassBrush : MeterBelowBrush);
+
+                if (minSpan > 0)
+                {
+                    double tickPos = Math.Max(0, Math.Min(spanW - 2, (minSpan / 200.0) * spanW - 1));
+                    tickSpanThreshold.Margin = new Thickness(tickPos, 0, 0, 0);
+                    tickSpanThreshold.Visibility = Visibility.Visible;
+                }
+                else
+                {
+                    tickSpanThreshold.Visibility = Visibility.Collapsed;
+                }
+            }
+            lblLiveSpanMeter.Text = minSpan > 0
+                ? $"Live: {_latestMeterSpan:F0}° / {minSpan:F0}°"
+                : $"Live: {_latestMeterSpan:F0}°";
+
+            if (speedW > 0)
+            {
+                double ratio = Math.Max(0, Math.Min(1.0, _latestMeterSpeed / 500.0));
+                barSpeedLive.Width = ratio * speedW;
+                barSpeedLive.Background = minSpeed <= 0
+                    ? MeterAnyBrush
+                    : (_latestMeterSpeed >= minSpeed ? MeterPassBrush : MeterBelowBrush);
+
+                if (minSpeed > 0)
+                {
+                    double tickPos = Math.Max(0, Math.Min(speedW - 2, (minSpeed / 500.0) * speedW - 1));
+                    tickSpeedThreshold.Margin = new Thickness(tickPos, 0, 0, 0);
+                    tickSpeedThreshold.Visibility = Visibility.Visible;
+                }
+                else
+                {
+                    tickSpeedThreshold.Visibility = Visibility.Collapsed;
+                }
+            }
+            lblLiveSpeedMeter.Text = minSpeed > 0
+                ? $"Live: {_latestMeterSpeed:F0}°/s / {minSpeed:F0}°/s"
+                : $"Live: {_latestMeterSpeed:F0}°/s";
+        }
+
         private void RebuildPlaybackTrack(IList<GyroGesturePoint> savedTemplate, PointCollection canvasPts)
         {
             _playbackCanvasPts.Clear();
             _playbackNormAngles.Clear();
             if (savedTemplate == null || savedTemplate.Count < 2 || canvasPts == null || canvasPts.Count != savedTemplate.Count)
+            {
+                if (lblPreviewModeHint != null)
+                    lblPreviewModeHint.Text = string.Empty;
                 return;
+            }
 
             double minX = savedTemplate[0].X, maxX = savedTemplate[0].X;
             double minY = savedTemplate[0].Y, maxY = savedTemplate[0].Y;
@@ -1141,9 +1339,40 @@ namespace WiinUPro.Windows
             double cy = (minY + maxY) * 0.5;
 
             var tpl = _calibration.GetGestureSlot(_selectedGestureSlot);
-            double extentDeg = (tpl != null && tpl.RecordedExtentDegrees > 0)
-                ? Math.Max(12.0, Math.Min(85.0, tpl.RecordedExtentDegrees))
-                : 35.0;
+            bool previewMin = radioPreviewMinRequired != null && (radioPreviewMinRequired.IsChecked ?? false);
+            double extentDeg;
+
+            if (previewMin)
+            {
+                double minSpan = sliderGestureMinSize != null ? sliderGestureMinSize.Value : 0;
+                double minSpeed = sliderGestureMinSpeed != null ? sliderGestureMinSpeed.Value : 0;
+                double sweepDeg = minSpan > 0 ? minSpan : 24.0;
+                extentDeg = Math.Max(6.0, Math.Min(85.0, sweepDeg * 0.5));
+                _playbackPlayDuration = minSpeed > 0
+                    ? Math.Max(0.25, Math.Min(2.4, (sweepDeg * 1.2) / (minSpeed * 0.6)))
+                    : 1.5;
+                if (lblPreviewModeHint != null)
+                {
+                    string spanStr = minSpan > 0 ? $"{minSpan:F0}° span" : "Any span";
+                    string spdStr = minSpeed > 0 ? $"{minSpeed:F0}°/s" : "Any speed";
+                    lblPreviewModeHint.Text = $"Min Required: {spanStr} @ {spdStr}";
+                }
+            }
+            else
+            {
+                double recSpan = (tpl != null && tpl.RecordedPathDegrees > 0) ? tpl.RecordedPathDegrees : 70.0;
+                double recPeak = (tpl != null && tpl.RecordedPeakSpeedDegPerSec > 0) ? tpl.RecordedPeakSpeedDegPerSec : 180.0;
+                extentDeg = (tpl != null && tpl.RecordedExtentDegrees > 0)
+                    ? Math.Max(10.0, Math.Min(85.0, tpl.RecordedExtentDegrees))
+                    : 35.0;
+                _playbackPlayDuration = Math.Max(0.35, Math.Min(2.2, (recSpan * 1.2) / (recPeak * 0.6)));
+                if (lblPreviewModeHint != null)
+                {
+                    lblPreviewModeHint.Text = (tpl != null && tpl.RecordedPathDegrees > 0)
+                        ? $"Recorded: {recSpan:F0}° span @ {recPeak:F0}°/s"
+                        : "Recorded shape";
+                }
+            }
 
             for (int i = 0; i < savedTemplate.Count; i++)
             {
@@ -1197,9 +1426,9 @@ namespace WiinUPro.Windows
                 _playbackStartTicks = Stopwatch.GetTimestamp();
 
             const double startPause = 0.45;
-            const double playDuration = 1.45;
+            double playDuration = Math.Max(0.25, _playbackPlayDuration);
             const double endPause = 0.55;
-            const double totalCycle = startPause + playDuration + endPause;
+            double totalCycle = startPause + playDuration + endPause;
 
             double elapsed = ((Stopwatch.GetTimestamp() - _playbackStartTicks) / (double)Stopwatch.Frequency) % totalCycle;
             double u;
