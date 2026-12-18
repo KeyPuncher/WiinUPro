@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace NintrollerLib
 {
@@ -40,6 +41,12 @@ namespace NintrollerLib
         public GyroPosture ActiveFlickPosture { get; private set; }
         public GyroFlickDirection LastTriggeredFlick { get; private set; }
         public GyroPosture LastTriggeredFlickPosture { get; private set; }
+        public int ActiveGestureIndex { get; private set; }
+        public int LastTriggeredGestureIndex { get; private set; }
+        public double LastGestureScore { get; private set; }
+        public int GestureClutchMask { get; set; }
+        public double WorldYawRightSpeed { get; private set; }
+        public double WorldPitchUpSpeed { get; private set; }
         private bool hasReference;
         private bool hasManualReset;
         private bool orientationInitialized;
@@ -76,6 +83,23 @@ namespace NintrollerLib
         private double flickPulseRemaining;
         private double flickCooldownRemaining;
         private bool flickNeedsRearm;
+        private struct GestureSample
+        {
+            public double Time;
+            public double X;
+            public double Y;
+            public double PathLen;
+        }
+        private double gesturePulseRemaining;
+        private double gestureCooldownRemaining;
+        private double gestureClock;
+        private double continuousPosX, continuousPosY, continuousPathLen;
+        private List<GestureSample> continuousSamples;
+        private bool prevClutchHeld;
+        private int prevClutchMask;
+        private bool clutchFired;
+        private double clutchPosX, clutchPosY, clutchPathLen, clutchPauseSec;
+        private List<GyroGesturePoint> clutchPoints;
         private ushort fastZeroY, fastZeroZ, fastZeroX;
         private ushort fastScaleY, fastScaleZ, fastScaleX;
         private byte fastDegreesDiv6;
@@ -103,6 +127,10 @@ namespace NintrollerLib
                     values.flickPulseMs = GyroCalibration.Default.flickPulseMs;
                 if (values.flickCooldownMs <= 0)
                     values.flickCooldownMs = GyroCalibration.Default.flickCooldownMs;
+                if (values.gesturePulseMs <= 0)
+                    values.gesturePulseMs = GyroCalibration.Default.gesturePulseMs;
+                if (values.gestureCooldownMs <= 0)
+                    values.gestureCooldownMs = GyroCalibration.Default.gestureCooldownMs;
                 return values;
             }
         }
@@ -121,9 +149,9 @@ namespace NintrollerLib
         private const double REST_MAX_GRAVITY_STEP = 0.08d;
         private const int MIN_FACTORY_CALIBRATION_SPAN = 1000;
         private const double ADAPTIVE_BIAS_MAX_SPEED = 6d;
-        private const int ADAPTIVE_BIAS_MAX_RAW_STEP = 12;
-        private const double ADAPTIVE_BIAS_MAX_OFFSET = 120d;
-        private const double ADAPTIVE_BIAS_ALPHA = 0.04d;
+        private const int ADAPTIVE_BIAS_MAX_RAW_STEP = 24;
+        private const double ADAPTIVE_BIAS_MAX_OFFSET = 250d;
+        private const double ADAPTIVE_BIAS_ALPHA = 0.06d;
 
         const double UNIT_PER_DEGREE = 8192 / 595d;
         const double HIGH_SPEED_MULT = 2000 / 440d;
@@ -367,10 +395,27 @@ namespace NintrollerLib
             }
 
             UpdateOrientationOutputs();
-            UpdateFlickDetector(dt);
+            Quaternion rel = GetEffectiveRelativeOrientation();
+            Vector3 worldOmega = rel.Rotate(new Vector3(SpeedAngleX, SpeedAngleY, SpeedAngleZ));
+            Vector3 forward = rel.Rotate(new Vector3(0, 0, 1));
+            Vector3 horizForward = new Vector3(forward.X, 0, forward.Z);
+            if (horizForward.Length < 1e-4)
+                horizForward = new Vector3(0, 0, 1);
+            else
+                horizForward = Vector3.Normalize(horizForward);
+            Vector3 horizRight = Vector3.Normalize(Vector3.Cross(new Vector3(0, 1, 0), horizForward));
+
+            double yawRightSpeed = worldOmega.Y;
+            double pitchUpSpeed = -Vector3.Dot(worldOmega, horizRight);
+            double rollTwistCwSpeed = -Vector3.Dot(worldOmega, forward);
+            WorldYawRightSpeed = yawRightSpeed;
+            WorldPitchUpSpeed = pitchUpSpeed;
+
+            UpdateFlickDetector(dt, yawRightSpeed, pitchUpSpeed, rollTwistCwSpeed);
+            UpdateGestureDetector(dt, yawRightSpeed, pitchUpSpeed);
         }
 
-        private void UpdateFlickDetector(double dt)
+        private void UpdateFlickDetector(double dt, double yawRightSpeed, double pitchUpSpeed, double rollTwistCwSpeed)
         {
             if (flickPulseRemaining > 0)
             {
@@ -386,11 +431,6 @@ namespace NintrollerLib
             double threshold = Math.Max(20d, values.flickThreshold);
             double rearmThreshold = threshold * 0.4d;
 
-            Quaternion rel = GetEffectiveRelativeOrientation();
-            Vector3 worldOmega = rel.Rotate(new Vector3(SpeedAngleX, SpeedAngleY, SpeedAngleZ));
-            double yawRightSpeed = worldOmega.Y;
-            double pitchUpSpeed = -worldOmega.X;
-            double rollTwistCwSpeed = -worldOmega.Z;
             double speed2D = Math.Sqrt(yawRightSpeed * yawRightSpeed + pitchUpSpeed * pitchUpSpeed);
             double absRoll = Math.Abs(rollTwistCwSpeed);
 
@@ -426,6 +466,254 @@ namespace NintrollerLib
                 flickCooldownRemaining = Math.Max(0.04d, values.flickCooldownMs / 1000d);
                 flickNeedsRearm = true;
             }
+        }
+
+        private void EnsureGestureBuffers()
+        {
+            if (continuousSamples == null)
+                continuousSamples = new List<GestureSample>(160);
+            if (clutchPoints == null)
+                clutchPoints = new List<GyroGesturePoint>(160);
+        }
+
+        private void UpdateGestureDetector(double dt, double yawRightSpeed, double pitchUpSpeed)
+        {
+            EnsureGestureBuffers();
+
+            if (gesturePulseRemaining > 0)
+            {
+                gesturePulseRemaining = Math.Max(0, gesturePulseRemaining - dt);
+                if (gesturePulseRemaining <= 0)
+                    ActiveGestureIndex = 0;
+            }
+
+            if (gestureCooldownRemaining > 0)
+                gestureCooldownRemaining = Math.Max(0, gestureCooldownRemaining - dt);
+
+            GyroCalibration values = EffectiveCalibration;
+            var templates = values.gestureTemplates;
+            if (templates == null || templates.Count == 0)
+            {
+                prevClutchHeld = GestureClutchMask != 0;
+                prevClutchMask = GestureClutchMask;
+                return;
+            }
+
+            gestureClock += dt;
+            double speed2D = Math.Sqrt(yawRightSpeed * yawRightSpeed + pitchUpSpeed * pitchUpSpeed);
+            double moveFloor = Math.Max(values.speedDeadzone, 10.0);
+
+            bool anyClutchHeld = GestureClutchMask != 0;
+            if (!prevClutchHeld && anyClutchHeld)
+            {
+                clutchPoints.Clear();
+                clutchPosX = 0;
+                clutchPosY = 0;
+                clutchPathLen = 0;
+                clutchPauseSec = 0;
+                clutchFired = false;
+                clutchPoints.Add(new GyroGesturePoint(0, 0));
+            }
+
+            if (anyClutchHeld)
+            {
+                if (speed2D >= moveFloor)
+                {
+                    double dx = yawRightSpeed * dt;
+                    double dy = pitchUpSpeed * dt;
+                    double step = Math.Sqrt(dx * dx + dy * dy);
+                    clutchPosX += dx;
+                    clutchPosY += dy;
+                    clutchPathLen += step;
+                    clutchPoints.Add(new GyroGesturePoint(clutchPosX, clutchPosY));
+                    clutchPauseSec = 0;
+                    if (clutchFired && clutchPathLen >= 8.0)
+                    {
+                        // Start a fresh stroke once motion resumes after a previous clutch match.
+                        clutchPoints.Clear();
+                        clutchPosX = 0;
+                        clutchPosY = 0;
+                        clutchPathLen = 0;
+                        clutchFired = false;
+                        clutchPoints.Add(new GyroGesturePoint(0, 0));
+                    }
+                }
+                else if (!clutchFired && clutchPathLen >= GyroGestureTemplate.MinStrokePathDegrees)
+                {
+                    clutchPauseSec += dt;
+                    if (clutchPauseSec >= 0.09 && gestureCooldownRemaining <= 0)
+                    {
+                        if (TryTriggerClutchMatch(templates, GestureClutchMask, values))
+                        {
+                            clutchFired = true;
+                            clutchPoints.Clear();
+                            clutchPosX = 0;
+                            clutchPosY = 0;
+                            clutchPathLen = 0;
+                        }
+                    }
+                }
+            }
+            else if (prevClutchHeld && !clutchFired &&
+                     clutchPathLen >= GyroGestureTemplate.MinStrokePathDegrees &&
+                     gestureCooldownRemaining <= 0)
+            {
+                TryTriggerClutchMatch(templates, prevClutchMask, values);
+                clutchPoints.Clear();
+            }
+
+            prevClutchHeld = anyClutchHeld;
+            prevClutchMask = GestureClutchMask;
+
+            // Continuous sliding-window matching for templates flagged Continuous == true.
+            bool hasContinuous = false;
+            int slotLimit = Math.Min(GyroCalibration.GestureSlotCount, templates.Count);
+            for (int i = 0; i < slotLimit; i++)
+            {
+                GyroGestureTemplate tpl = templates[i];
+                if (tpl != null && tpl.Enabled && tpl.Continuous &&
+                    tpl.Points != null && tpl.Points.Count == GyroGestureTemplate.ResamplePointCount)
+                {
+                    hasContinuous = true;
+                    break;
+                }
+            }
+
+            if (!hasContinuous)
+            {
+                continuousSamples.Clear();
+                return;
+            }
+
+            if (speed2D >= moveFloor)
+            {
+                double dx = yawRightSpeed * dt;
+                double dy = pitchUpSpeed * dt;
+                continuousPosX += dx;
+                continuousPosY += dy;
+                continuousPathLen += Math.Sqrt(dx * dx + dy * dy);
+                continuousSamples.Add(new GestureSample
+                {
+                    Time = gestureClock,
+                    X = continuousPosX,
+                    Y = continuousPosY,
+                    PathLen = continuousPathLen
+                });
+            }
+
+            double cutoff = gestureClock - 2.4;
+            while (continuousSamples.Count > 0 && continuousSamples[0].Time < cutoff)
+                continuousSamples.RemoveAt(0);
+
+            if (gestureCooldownRemaining > 0 || continuousSamples.Count < 8)
+                return;
+
+            double[] durations = { 0.45, 0.75, 1.15, 1.65, 2.2 };
+            int bestSlot = 0;
+            double bestScore = 0;
+            double minContinuousPath = GyroGestureTemplate.MinStrokePathDegrees * 2.0;
+
+            for (int w = 0; w < durations.Length; w++)
+            {
+                double startTime = gestureClock - durations[w];
+                int startIdx = -1;
+                for (int i = 0; i < continuousSamples.Count; i++)
+                {
+                    if (continuousSamples[i].Time >= startTime)
+                    {
+                        startIdx = i;
+                        break;
+                    }
+                }
+
+                if (startIdx < 0 || continuousSamples.Count - startIdx < 6)
+                    continue;
+
+                double spanLen = continuousSamples[continuousSamples.Count - 1].PathLen - continuousSamples[startIdx].PathLen;
+                if (spanLen < minContinuousPath)
+                    continue;
+
+                var rawWindow = new List<GyroGesturePoint>(continuousSamples.Count - startIdx);
+                for (int i = startIdx; i < continuousSamples.Count; i++)
+                    rawWindow.Add(new GyroGesturePoint(continuousSamples[i].X, continuousSamples[i].Y));
+
+                List<GyroGesturePoint> norm = GyroGestureTemplate.NormalizeStroke(rawWindow);
+                if (norm.Count != GyroGestureTemplate.ResamplePointCount)
+                    continue;
+
+                for (int i = 0; i < slotLimit; i++)
+                {
+                    GyroGestureTemplate tpl = templates[i];
+                    if (tpl == null || !tpl.Enabled || !tpl.Continuous ||
+                        tpl.Points == null || tpl.Points.Count != GyroGestureTemplate.ResamplePointCount)
+                        continue;
+
+                    if (tpl.MinPathDegrees > 0 && spanLen < tpl.MinPathDegrees)
+                        continue;
+
+                    double req = Math.Max(0.45, Math.Min(0.98, tpl.Threshold));
+                    double score = GyroGestureTemplate.ScoreSimilarity(norm, tpl.Points);
+                    if (score >= req && score > bestScore)
+                    {
+                        bestScore = score;
+                        bestSlot = i + 1;
+                    }
+                }
+            }
+
+            if (bestSlot > 0)
+            {
+                TriggerGesture(bestSlot, bestScore, values);
+                continuousSamples.Clear();
+            }
+        }
+
+        private bool TryTriggerClutchMatch(List<GyroGestureTemplate> templates, int mask, GyroCalibration values)
+        {
+            List<GyroGesturePoint> norm = GyroGestureTemplate.NormalizeStroke(clutchPoints);
+            if (norm.Count != GyroGestureTemplate.ResamplePointCount)
+                return false;
+
+            int slotLimit = Math.Min(GyroCalibration.GestureSlotCount, templates.Count);
+            int bestSlot = 0;
+            double bestScore = 0;
+            for (int i = 0; i < slotLimit; i++)
+            {
+                if ((mask & (1 << i)) == 0)
+                    continue;
+
+                GyroGestureTemplate tpl = templates[i];
+                if (tpl == null || !tpl.Enabled || tpl.Points == null ||
+                    tpl.Points.Count != GyroGestureTemplate.ResamplePointCount)
+                    continue;
+
+                if (tpl.MinPathDegrees > 0 && clutchPathLen < tpl.MinPathDegrees)
+                    continue;
+
+                double req = Math.Max(0.45, Math.Min(0.98, tpl.Threshold));
+                double score = GyroGestureTemplate.ScoreSimilarity(norm, tpl.Points);
+                if (score >= req && score > bestScore)
+                {
+                    bestScore = score;
+                    bestSlot = i + 1;
+                }
+            }
+
+            if (bestSlot > 0)
+            {
+                TriggerGesture(bestSlot, bestScore, values);
+                return true;
+            }
+            return false;
+        }
+
+        private void TriggerGesture(int slotIndex, double score, GyroCalibration values)
+        {
+            ActiveGestureIndex = slotIndex;
+            LastTriggeredGestureIndex = slotIndex;
+            LastGestureScore = score;
+            gesturePulseRemaining = Math.Max(0.02, values.gesturePulseMs / 1000.0);
+            gestureCooldownRemaining = Math.Max(0.05, values.gestureCooldownMs / 1000.0);
         }
 
         private static GyroFlickDirection ClassifyFlickDirection(double angleDeg, bool eightWay)
@@ -999,6 +1287,16 @@ namespace NintrollerLib
             flickPulseRemaining = 0;
             flickCooldownRemaining = 0;
             flickNeedsRearm = false;
+            ActiveGestureIndex = 0;
+            gesturePulseRemaining = 0;
+            gestureCooldownRemaining = 0;
+            prevClutchHeld = false;
+            prevClutchMask = 0;
+            clutchFired = false;
+            WorldYawRightSpeed = 0;
+            WorldPitchUpSpeed = 0;
+            if (continuousSamples != null) continuousSamples.Clear();
+            if (clutchPoints != null) clutchPoints.Clear();
             RefreshNormalizedAngleValues();
         }
 

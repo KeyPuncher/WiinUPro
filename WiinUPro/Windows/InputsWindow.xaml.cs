@@ -70,7 +70,31 @@ namespace WiinUPro
         public InputsWindow(IDeviceControl control) : this()
         {
             _control = control;
+            PopulateGestureClutchLabels();
             tabControl.SelectedIndex = lastSelectedTab;
+        }
+
+        private CheckBox[] GetClutchSlotCheckboxes()
+        {
+            return new[]
+            {
+                checkClutchG1, checkClutchG2, checkClutchG3, checkClutchG4,
+                checkClutchG5, checkClutchG6, checkClutchG7, checkClutchG8
+            };
+        }
+
+        private void PopulateGestureClutchLabels()
+        {
+            var boxes = GetClutchSlotCheckboxes();
+            string[] names = _control?.GetMotionPlusGestureNames();
+            for (int i = 0; i < boxes.Length; i++)
+            {
+                if (boxes[i] == null) continue;
+                string label = (names != null && i < names.Length && !string.IsNullOrWhiteSpace(names[i]))
+                    ? names[i]
+                    : "Gesture " + (i + 1);
+                boxes[i].Content = (i + 1) + ": " + label;
+            }
         }
 
         public InputsWindow(IDeviceControl control, AssignmentCollection collection) : this(control)
@@ -96,6 +120,16 @@ namespace WiinUPro
                 checkResetMotionPlus.IsChecked = shifty.ResetMotionPlus;
                 comboResetMotionPlusMode.SelectedIndex = (int)shifty.ResetMode;
                 comboResetMotionPlusMode.IsEnabled = shifty.ResetMotionPlus;
+                checkGestureClutch.IsChecked = shifty.GestureClutch;
+                radioClutchAll.IsChecked = shifty.GestureClutchAll || shifty.GestureClutchMask == 0;
+                radioClutchSubset.IsChecked = shifty.GestureClutch && !shifty.GestureClutchAll && shifty.GestureClutchMask != 0;
+                var clutchBoxes = GetClutchSlotCheckboxes();
+                for (int i = 0; i < clutchBoxes.Length; i++)
+                {
+                    if (clutchBoxes[i] != null)
+                        clutchBoxes[i].IsChecked = (shifty.GestureClutchMask & (1 << i)) != 0;
+                }
+                UpdateGestureClutchUIState();
                 radioToggle.IsChecked = shifty.Toggles;
 
                 if (shifty.Toggles)
@@ -826,6 +860,18 @@ namespace WiinUPro
                 var shifty = new ShiftAssignment(_control);
                 shifty.ResetMotionPlus = checkResetMotionPlus.IsChecked ?? false;
                 shifty.ResetMode = (MotionPlusResetMode)Math.Max(0, comboResetMotionPlusMode.SelectedIndex);
+                shifty.GestureClutch = checkGestureClutch.IsChecked ?? false;
+                shifty.GestureClutchAll = radioClutchAll.IsChecked ?? true;
+                int clutchMask = 0;
+                var clutchBoxes = GetClutchSlotCheckboxes();
+                for (int i = 0; i < clutchBoxes.Length; i++)
+                {
+                    if (clutchBoxes[i] != null && (clutchBoxes[i].IsChecked ?? false))
+                        clutchMask |= (1 << i);
+                }
+                if (shifty.GestureClutch && !shifty.GestureClutchAll && clutchMask == 0)
+                    clutchMask = 1;
+                shifty.GestureClutchMask = clutchMask;
                 shifty.Toggles = radioToggle.IsChecked ?? false;
 
                 if (shifty.Toggles)
@@ -1255,6 +1301,22 @@ namespace WiinUPro
         {
             if (comboResetMotionPlusMode != null)
                 comboResetMotionPlusMode.IsEnabled = checkResetMotionPlus.IsChecked ?? false;
+        }
+
+        private void CheckGestureClutch_Changed(object sender, RoutedEventArgs e)
+        {
+            UpdateGestureClutchUIState();
+        }
+
+        private void UpdateGestureClutchUIState()
+        {
+            if (checkGestureClutch == null || radioClutchAll == null || radioClutchSubset == null || gridClutchSlots == null)
+                return;
+
+            bool enabled = checkGestureClutch.IsChecked ?? false;
+            radioClutchAll.IsEnabled = enabled;
+            radioClutchSubset.IsEnabled = enabled;
+            gridClutchSlots.IsEnabled = enabled && (radioClutchSubset.IsChecked ?? false);
         }
     }
 }

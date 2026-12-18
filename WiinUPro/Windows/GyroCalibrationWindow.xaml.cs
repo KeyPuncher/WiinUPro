@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Threading;
 using NintrollerLib;
 
 namespace WiinUPro.Windows
@@ -26,12 +29,28 @@ namespace WiinUPro.Windows
         public GyroResetMode? RequestedResetMode { get; private set; }
         public GyroCalibration Calibration => _calibration;
         public string FileName { get; private set; }
+        public bool IsGestureRecording => _isGestureRecording;
+        public bool IsSuppressingAssignments => _isSuppressingAssignments;
 
         private GyroCalibration _calibration;
         private Gyroscope _liveGyro;
         private bool _hasLiveGyro;
         private bool _isLoadingUI;
         private bool _syncingDeadzones;
+        private int _selectedGestureSlot;
+        private bool _manualRecording;
+        private bool _clutchRecording;
+        private volatile bool _isGestureRecording;
+        private volatile bool _isSuppressingAssignments;
+        private bool _prevRecordButtonDown;
+        private long _lastGestureSampleTicks;
+        private double _recX;
+        private double _recY;
+        private readonly List<GyroGesturePoint> _recordingRaw = new List<GyroGesturePoint>();
+        private DispatcherTimer _gesturePlaybackTimer;
+        private long _playbackStartTicks;
+        private List<Point> _playbackCanvasPts = new List<Point>();
+        private List<Point> _playbackNormAngles = new List<Point>();
 
         private GuidedCaptureStage _guidedStage;
         private bool _previousCaptureButtonDown;
@@ -48,21 +67,37 @@ namespace WiinUPro.Windows
             FileName = filename;
 
             InitializeComponent();
+            _gesturePlaybackTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(40) };
+            _gesturePlaybackTimer.Tick += GesturePlaybackTimer_Tick;
+            Closed += (s, args) =>
+            {
+                _gesturePlaybackTimer.Stop();
+                _isGestureRecording = false;
+                _isSuppressingAssignments = false;
+            };
             LoadToUI(_calibration);
+            UpdateSuppressingAssignmentsFlag();
         }
 
         /// <summary>Called each frame to update the live readout and capture triggers.</summary>
         public void Update(Gyroscope gyro, bool available)
         {
-            Update(gyro, available, false);
+            Update(gyro, available, new CoreButtons());
         }
 
         /// <summary>Called each frame with optional Wiimote A button state for guided corner capture.</summary>
         public void Update(Gyroscope gyro, bool available, bool captureButtonDown)
         {
+            Update(gyro, available, new CoreButtons { A = captureButtonDown });
+        }
+
+        /// <summary>Called each frame with full Wiimote core buttons for pointer capture and push-to-record gestures.</summary>
+        public void Update(Gyroscope gyro, bool available, CoreButtons buttons)
+        {
             _liveGyro = gyro;
             _hasLiveGyro = available;
 
+            bool captureButtonDown = buttons.A;
             bool captureRisingEdge = captureButtonDown && !_previousCaptureButtonDown;
             _previousCaptureButtonDown = captureButtonDown;
             if (available && captureRisingEdge && _guidedStage != GuidedCaptureStage.None)
@@ -70,11 +105,14 @@ namespace WiinUPro.Windows
                 HandleGuidedCaptureTrigger();
             }
 
+            UpdateGestureRecording(gyro, available, buttons);
+
             lblStatus.Text = available
                 ? "Motion Plus active"
                 : "Motion Plus unavailable";
             lblStatus.Foreground = available ? Brushes.LightGreen : Brushes.Orange;
 
+            orientationPreview.BeginUpdate();
             orientationPreview.Pitch = available ? gyro.Pitch : 0;
             orientationPreview.Yaw = available ? gyro.Yaw : 0;
             orientationPreview.Roll = available ? gyro.Roll : 0;
@@ -97,6 +135,7 @@ namespace WiinUPro.Windows
                 : OrientationAvailability.Unavailable;
             orientationPreview.ReferenceActive = available && gyro.HasOrientationReference;
             orientationPreview.StatusText = available ? string.Empty : "Motion Plus unavailable";
+            orientationPreview.EndUpdate();
 
             string referenceStatus = available && gyro.HasOrientationReference
                 ? (gyro.GravityCorrectionActive ? "Tracking active (gravity drift correction on)" : "Tracking active")
@@ -164,12 +203,24 @@ namespace WiinUPro.Windows
             UpdateHotspotVisualizers(gyro, available);
         }
 
+        private static readonly Brush HotspotInactiveBg = CreateFrozenBrush(0x18, 0x1C, 0x20);
+        private static readonly Brush HotspotPostureActiveBg = CreateFrozenBrush(0x1D, 0x4E, 0x89);
+        private static readonly Brush HotspotFlickActiveBg = CreateFrozenBrush(0xC9, 0x64, 0x18);
+        private static readonly Brush HotspotDiagonalDisabledBg = CreateFrozenBrush(0x12, 0x14, 0x17);
+
+        private static Brush CreateFrozenBrush(byte r, byte g, byte b)
+        {
+            var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
+            brush.Freeze();
+            return brush;
+        }
+
         private void UpdateHotspotVisualizers(Gyroscope gyro, bool available)
         {
-            Brush inactiveBg = new SolidColorBrush(Color.FromRgb(0x18, 0x1C, 0x20));
-            Brush postureActiveBg = new SolidColorBrush(Color.FromRgb(0x1D, 0x4E, 0x89));
-            Brush flickActiveBg = new SolidColorBrush(Color.FromRgb(0xC9, 0x64, 0x18));
-            Brush diagonalDisabledBg = new SolidColorBrush(Color.FromRgb(0x12, 0x14, 0x17));
+            Brush inactiveBg = HotspotInactiveBg;
+            Brush postureActiveBg = HotspotPostureActiveBg;
+            Brush flickActiveBg = HotspotFlickActiveBg;
+            Brush diagonalDisabledBg = HotspotDiagonalDisabledBg;
 
             GyroPosture posture = available ? gyro.CurrentPosture : GyroPosture.Upright;
             postureUprightBadge.Background = available && posture == GyroPosture.Upright ? postureActiveBg : inactiveBg;
@@ -199,10 +250,24 @@ namespace WiinUPro.Windows
             lblLastFlick.Text = available && gyro.LastTriggeredFlick != GyroFlickDirection.None
                 ? $"Last Flick: {gyro.LastTriggeredFlickPosture} + {gyro.LastTriggeredFlick}"
                 : "Last Flick: None";
+
+            if (available && gyro.LastTriggeredGestureIndex > 0)
+            {
+                var tpl = _calibration.GetGestureSlot(gyro.LastTriggeredGestureIndex - 1);
+                string gName = (tpl != null && !string.IsNullOrWhiteSpace(tpl.Name))
+                    ? tpl.Name
+                    : $"Gesture {gyro.LastTriggeredGestureIndex}";
+                lblLastGesture.Text = $"Last Match: #{gyro.LastTriggeredGestureIndex} ({gName}) [{gyro.LastGestureScore:F2}]";
+            }
+            else if (!available)
+            {
+                lblLastGesture.Text = "Last Match: Motion Plus unavailable";
+            }
         }
 
         private static GyroCalibration SanitizeCalibration(GyroCalibration cal)
         {
+            cal = cal.Clone();
             if (cal.speedMaxX <= 0) cal.speedMaxX = GyroCalibration.Default.speedMaxX;
             if (cal.speedMaxY <= 0) cal.speedMaxY = GyroCalibration.Default.speedMaxY;
             if (cal.speedMaxZ <= 0) cal.speedMaxZ = GyroCalibration.Default.speedMaxZ;
@@ -293,6 +358,14 @@ namespace WiinUPro.Windows
                 lblFlickCooldown.Text = $"{sliderFlickCooldown.Value:F0} ms";
                 chkFlickEightWay.IsChecked = cal.flickEightWay;
 
+                sliderGesturePulse.Value = Math.Max(40, Math.Min(300, cal.gesturePulseMs));
+                lblGesturePulse.Text = $"{sliderGesturePulse.Value:F0} ms";
+                sliderGestureCooldown.Value = Math.Max(120, Math.Min(800, cal.gestureCooldownMs));
+                lblGestureCooldown.Text = $"{sliderGestureCooldown.Value:F0} ms";
+                SelectRecordButtonTag(cal.gestureRecordButton);
+                RefreshGestureSlotDropdown();
+                LoadSelectedGestureSlotToUI();
+
                 UpdateNeutralPoseLabel();
             }
             finally
@@ -327,6 +400,12 @@ namespace WiinUPro.Windows
             _calibration.flickPulseMs = sliderFlickPulse.Value;
             _calibration.flickCooldownMs = sliderFlickCooldown.Value;
             _calibration.flickEightWay = chkFlickEightWay.IsChecked ?? false;
+
+            _calibration.gesturePulseMs = sliderGesturePulse.Value;
+            _calibration.gestureCooldownMs = sliderGestureCooldown.Value;
+            if (comboRecordButton.SelectedItem is ComboBoxItem recItem)
+                _calibration.gestureRecordButton = recItem.Tag as string ?? "";
+            SaveSelectedGestureSlotFromUI();
         }
 
         private void NotifyPreviewChanged()
@@ -673,6 +752,521 @@ namespace WiinUPro.Windows
         private void ChkFlickEightWay_Changed(object sender, RoutedEventArgs e)
         {
             NotifyPreviewChanged();
+        }
+
+        private void SelectRecordButtonTag(string tag)
+        {
+            string target = tag ?? "";
+            for (int i = 0; i < comboRecordButton.Items.Count; i++)
+            {
+                if (comboRecordButton.Items[i] is ComboBoxItem item &&
+                    string.Equals(item.Tag as string ?? "", target, StringComparison.Ordinal))
+                {
+                    comboRecordButton.SelectedIndex = i;
+                    return;
+                }
+            }
+            comboRecordButton.SelectedIndex = 0;
+        }
+
+        private void RefreshGestureSlotDropdown()
+        {
+            bool prevLoading = _isLoadingUI;
+            _isLoadingUI = true;
+            try
+            {
+                int keepIdx = Math.Max(0, Math.Min(GyroCalibration.GestureSlotCount - 1, _selectedGestureSlot));
+                comboGestureSlot.Items.Clear();
+                for (int i = 0; i < GyroCalibration.GestureSlotCount; i++)
+                {
+                    var tpl = _calibration.GetGestureSlot(i);
+                    string name = (tpl != null && !string.IsNullOrWhiteSpace(tpl.Name)) ? tpl.Name : $"Gesture {i + 1}";
+                    bool hasShape = tpl != null && tpl.Points != null && tpl.Points.Count == GyroGestureTemplate.ResamplePointCount;
+                    string status = (tpl != null && tpl.Enabled && hasShape)
+                        ? (tpl.Continuous ? "ON/Cont" : "ON/Clutch")
+                        : (hasShape ? "OFF" : "Empty");
+                    comboGestureSlot.Items.Add($"{i + 1}: {name} [{status}]");
+                }
+                comboGestureSlot.SelectedIndex = keepIdx;
+                _selectedGestureSlot = keepIdx;
+            }
+            finally
+            {
+                _isLoadingUI = prevLoading;
+            }
+        }
+
+        private void LoadSelectedGestureSlotToUI()
+        {
+            bool prevLoading = _isLoadingUI;
+            _isLoadingUI = true;
+            try
+            {
+                var tpl = _calibration.GetGestureSlot(_selectedGestureSlot);
+                if (tpl == null) return;
+
+                txtGestureName.Text = string.IsNullOrWhiteSpace(tpl.Name) ? $"Gesture {_selectedGestureSlot + 1}" : tpl.Name;
+                chkGestureEnabled.IsChecked = tpl.Enabled;
+                chkGestureContinuous.IsChecked = tpl.Continuous;
+                double thr = tpl.Threshold > 0 ? tpl.Threshold : 0.78;
+                sliderGestureThreshold.Value = Math.Max(0.55, Math.Min(0.95, thr));
+                lblGestureThreshold.Text = $"{sliderGestureThreshold.Value:F2}";
+                sliderGestureMinSize.Value = Math.Max(0, Math.Min(240, tpl.MinPathDegrees));
+                lblGestureMinSize.Text = sliderGestureMinSize.Value <= 0 ? "Any" : $"{sliderGestureMinSize.Value:F0}°";
+                lblGestureRecordedSize.Text = tpl.RecordedPathDegrees > 0
+                    ? $"Recorded: {tpl.RecordedPathDegrees:F0}°"
+                    : "Recorded: --";
+                DrawGesturePreview(tpl.Points, null);
+            }
+            finally
+            {
+                _isLoadingUI = prevLoading;
+            }
+        }
+
+        private void SaveSelectedGestureSlotFromUI()
+        {
+            var tpl = _calibration.GetGestureSlot(_selectedGestureSlot);
+            if (tpl == null) return;
+
+            tpl.Name = string.IsNullOrWhiteSpace(txtGestureName.Text)
+                ? $"Gesture {_selectedGestureSlot + 1}"
+                : txtGestureName.Text.Trim();
+            tpl.Enabled = chkGestureEnabled.IsChecked ?? false;
+            tpl.Continuous = chkGestureContinuous.IsChecked ?? false;
+            tpl.Threshold = sliderGestureThreshold.Value;
+            tpl.MinPathDegrees = sliderGestureMinSize.Value;
+        }
+
+        private void ComboGestureSlot_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_isLoadingUI || !IsInitialized || comboGestureSlot.SelectedIndex < 0)
+                return;
+
+            SaveSelectedGestureSlotFromUI();
+            _selectedGestureSlot = comboGestureSlot.SelectedIndex;
+            LoadSelectedGestureSlotToUI();
+        }
+
+        private void TxtGestureName_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_isLoadingUI || !IsInitialized) return;
+            SaveSelectedGestureSlotFromUI();
+            RefreshGestureSlotDropdown();
+            NotifyPreviewChanged();
+        }
+
+        private void ChkGestureSlot_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_isLoadingUI || !IsInitialized) return;
+            SaveSelectedGestureSlotFromUI();
+            RefreshGestureSlotDropdown();
+            NotifyPreviewChanged();
+        }
+
+        private void SliderGestureThreshold_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (!IsInitialized) return;
+            lblGestureThreshold.Text = $"{e.NewValue:F2}";
+            if (_isLoadingUI) return;
+            SaveSelectedGestureSlotFromUI();
+            NotifyPreviewChanged();
+        }
+
+        private void SliderGestureMinSize_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (!IsInitialized) return;
+            lblGestureMinSize.Text = e.NewValue <= 0 ? "Any" : $"{e.NewValue:F0}°";
+            if (_isLoadingUI) return;
+            SaveSelectedGestureSlotFromUI();
+            NotifyPreviewChanged();
+        }
+
+        private void SliderGesturePulse_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (!IsInitialized) return;
+            lblGesturePulse.Text = $"{e.NewValue:F0} ms";
+            NotifyPreviewChanged();
+        }
+
+        private void SliderGestureCooldown_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (!IsInitialized) return;
+            lblGestureCooldown.Text = $"{e.NewValue:F0} ms";
+            NotifyPreviewChanged();
+        }
+
+        private void ComboRecordButton_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_isLoadingUI || !IsInitialized) return;
+            _prevRecordButtonDown = false;
+            NotifyPreviewChanged();
+        }
+
+        private static bool IsRecordButtonPressed(CoreButtons buttons, string tag)
+        {
+            switch (tag)
+            {
+                case "wB": return buttons.B;
+                case "wA": return buttons.A;
+                case "wONE": return buttons.One;
+                case "wTWO": return buttons.Two;
+                case "wPLUS": return buttons.Plus;
+                case "wMINUS": return buttons.Minus;
+                case "wHOME": return buttons.Home;
+                default: return false;
+            }
+        }
+
+        private void UpdateGestureRecording(Gyroscope gyro, bool available, CoreButtons buttons)
+        {
+            bool onGesturesTab = tabCalibrationModes != null && tabCalibrationModes.SelectedItem == tabGestures;
+            string recTag = (comboRecordButton?.SelectedItem as ComboBoxItem)?.Tag as string ?? "";
+            bool recBtnDown = available && onGesturesTab && !string.IsNullOrEmpty(recTag) && IsRecordButtonPressed(buttons, recTag);
+
+            if (recBtnDown && !_prevRecordButtonDown && !_manualRecording)
+            {
+                BeginGestureRecording(viaClutch: true);
+            }
+            else if (!recBtnDown && _prevRecordButtonDown && _clutchRecording)
+            {
+                FinishGestureRecording();
+            }
+            _prevRecordButtonDown = recBtnDown;
+
+            if (!_isGestureRecording)
+                return;
+
+            long now = Stopwatch.GetTimestamp();
+            double dt = _lastGestureSampleTicks > 0
+                ? (now - _lastGestureSampleTicks) / (double)Stopwatch.Frequency
+                : 0.01;
+            _lastGestureSampleTicks = now;
+            if (dt <= 0 || dt > 0.25)
+                dt = 0.01;
+
+            if (!available)
+                return;
+
+            double vx = gyro.WorldYawRightSpeed;
+            double vy = gyro.WorldPitchUpSpeed;
+            double speed = Math.Sqrt(vx * vx + vy * vy);
+            if (speed >= Math.Max(_calibration.speedDeadzone, 8.0))
+            {
+                _recX += vx * dt;
+                _recY += vy * dt;
+                _recordingRaw.Add(new GyroGesturePoint(_recX, _recY));
+                var tpl = _calibration.GetGestureSlot(_selectedGestureSlot);
+                DrawGesturePreview(tpl?.Points, _recordingRaw);
+                lblGestureRecordState.Text = $"Recording... ({_recordingRaw.Count} samples) — release to save.";
+            }
+        }
+
+        private void BeginGestureRecording(bool viaClutch)
+        {
+            _recordingRaw.Clear();
+            _recX = 0;
+            _recY = 0;
+            _recordingRaw.Add(new GyroGesturePoint(0, 0));
+            _lastGestureSampleTicks = Stopwatch.GetTimestamp();
+            _clutchRecording = viaClutch;
+            _manualRecording = !viaClutch;
+            _isGestureRecording = true;
+            UpdateSuppressingAssignmentsFlag();
+            btnRecordGesture.Content = "Stop & Save";
+            lblGestureRecordState.Text = "Recording... draw your gesture shape now.";
+            lblGestureRecordState.Foreground = Brushes.Gold;
+            var tpl = _calibration.GetGestureSlot(_selectedGestureSlot);
+            DrawGesturePreview(tpl?.Points, _recordingRaw);
+        }
+
+        private void FinishGestureRecording()
+        {
+            _clutchRecording = false;
+            _manualRecording = false;
+            _isGestureRecording = false;
+            UpdateSuppressingAssignmentsFlag();
+            btnRecordGesture.Content = "Start Recording";
+
+            double len = GyroGestureTemplate.ComputePathLength(_recordingRaw);
+            List<GyroGesturePoint> normalized = GyroGestureTemplate.NormalizeStroke(_recordingRaw);
+            if (len < GyroGestureTemplate.MinStrokePathDegrees || normalized.Count != GyroGestureTemplate.ResamplePointCount)
+            {
+                lblGestureRecordState.Text = "Motion too small — hold button and sweep a clearer shape.";
+                lblGestureRecordState.Foreground = Brushes.Orange;
+                var existing = _calibration.GetGestureSlot(_selectedGestureSlot);
+                DrawGesturePreview(existing?.Points, null);
+                return;
+            }
+
+            var tpl = _calibration.GetGestureSlot(_selectedGestureSlot);
+            if (tpl != null)
+            {
+                tpl.Points = normalized;
+                tpl.RecordedPathDegrees = len;
+                tpl.RecordedExtentDegrees = GyroGestureTemplate.ComputeHalfExtent(_recordingRaw);
+                tpl.Enabled = true;
+                _isLoadingUI = true;
+                chkGestureEnabled.IsChecked = true;
+                lblGestureRecordedSize.Text = $"Recorded: {len:F0}°";
+                _isLoadingUI = false;
+                RefreshGestureSlotDropdown();
+                DrawGesturePreview(tpl.Points, null);
+                NotifyPreviewChanged();
+                lblGestureRecordState.Text = $"Saved to Slot {_selectedGestureSlot + 1} ({tpl.Name}, {len:F0}°).";
+                lblGestureRecordState.Foreground = Brushes.LightGreen;
+            }
+        }
+
+        private void BtnRecordGesture_Click(object sender, RoutedEventArgs e)
+        {
+            if (!_hasLiveGyro)
+            {
+                lblGestureRecordState.Text = "Connect Motion Plus before recording.";
+                lblGestureRecordState.Foreground = Brushes.Orange;
+                return;
+            }
+
+            if (_manualRecording || _clutchRecording)
+                FinishGestureRecording();
+            else
+                BeginGestureRecording(viaClutch: false);
+        }
+
+        private void BtnClearGesture_Click(object sender, RoutedEventArgs e)
+        {
+            var tpl = _calibration.GetGestureSlot(_selectedGestureSlot);
+            if (tpl == null) return;
+
+            tpl.Points.Clear();
+            tpl.RecordedPathDegrees = 0;
+            tpl.RecordedExtentDegrees = 0;
+            tpl.Enabled = false;
+            _isLoadingUI = true;
+            chkGestureEnabled.IsChecked = false;
+            lblGestureRecordedSize.Text = "Recorded: --";
+            _isLoadingUI = false;
+            RefreshGestureSlotDropdown();
+            DrawGesturePreview(null, null);
+            NotifyPreviewChanged();
+            lblGestureRecordState.Text = $"Cleared Slot {_selectedGestureSlot + 1}.";
+            lblGestureRecordState.Foreground = Brushes.LightGray;
+        }
+
+        private void DrawGesturePreview(IList<GyroGesturePoint> savedTemplate, IList<GyroGesturePoint> liveRaw)
+        {
+            if (gestureTemplatePolyline == null || gestureLivePolyline == null)
+                return;
+
+            var savedPts = ToCanvasPoints(savedTemplate, 220, 200, 22);
+            gestureTemplatePolyline.Points = savedPts;
+            RebuildPlaybackTrack(savedTemplate, savedPts);
+            if (savedPts.Count >= 2)
+            {
+                gestureStartMarker.Visibility = Visibility.Visible;
+                Canvas.SetLeft(gestureStartMarker, savedPts[0].X - 4.0);
+                Canvas.SetTop(gestureStartMarker, savedPts[0].Y - 4.0);
+                gestureEndMarker.Visibility = Visibility.Visible;
+                Canvas.SetLeft(gestureEndMarker, savedPts[savedPts.Count - 1].X - 4.0);
+                Canvas.SetTop(gestureEndMarker, savedPts[savedPts.Count - 1].Y - 4.0);
+            }
+            else
+            {
+                gestureStartMarker.Visibility = Visibility.Collapsed;
+                gestureEndMarker.Visibility = Visibility.Collapsed;
+            }
+
+            if (liveRaw != null && liveRaw.Count >= 2)
+            {
+                gestureLivePolyline.Points = ToCanvasPoints(liveRaw, 220, 200, 22);
+                gestureLivePolyline.Visibility = Visibility.Visible;
+                gesturePlaybackDot.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                gestureLivePolyline.Visibility = Visibility.Collapsed;
+                gestureLivePolyline.Points = new PointCollection();
+            }
+
+            UpdateGesturePlaybackVisual(resetLoop: liveRaw == null);
+        }
+
+        private void TabCalibrationModes_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!IsInitialized) return;
+            UpdateSuppressingAssignmentsFlag();
+            bool onGesturesTab = tabCalibrationModes != null && tabCalibrationModes.SelectedItem == tabGestures;
+            if (onGesturesTab)
+            {
+                _playbackStartTicks = Stopwatch.GetTimestamp();
+                _gesturePlaybackTimer?.Start();
+            }
+            else
+            {
+                _gesturePlaybackTimer?.Stop();
+            }
+        }
+
+        private void ChkMuteWhileTeaching_Changed(object sender, RoutedEventArgs e)
+        {
+            if (!IsInitialized) return;
+            UpdateSuppressingAssignmentsFlag();
+        }
+
+        private void UpdateSuppressingAssignmentsFlag()
+        {
+            bool onGesturesTab = tabCalibrationModes != null && tabCalibrationModes.SelectedItem == tabGestures;
+            bool muteTab = chkMuteWhileTeaching == null || (chkMuteWhileTeaching.IsChecked ?? true);
+            _isSuppressingAssignments = _isGestureRecording || (onGesturesTab && muteTab);
+        }
+
+        private void RebuildPlaybackTrack(IList<GyroGesturePoint> savedTemplate, PointCollection canvasPts)
+        {
+            _playbackCanvasPts.Clear();
+            _playbackNormAngles.Clear();
+            if (savedTemplate == null || savedTemplate.Count < 2 || canvasPts == null || canvasPts.Count != savedTemplate.Count)
+                return;
+
+            double minX = savedTemplate[0].X, maxX = savedTemplate[0].X;
+            double minY = savedTemplate[0].Y, maxY = savedTemplate[0].Y;
+            for (int i = 1; i < savedTemplate.Count; i++)
+            {
+                if (savedTemplate[i].X < minX) minX = savedTemplate[i].X;
+                if (savedTemplate[i].X > maxX) maxX = savedTemplate[i].X;
+                if (savedTemplate[i].Y < minY) minY = savedTemplate[i].Y;
+                if (savedTemplate[i].Y > maxY) maxY = savedTemplate[i].Y;
+            }
+            double halfSpan = Math.Max(1e-4, Math.Max(maxX - minX, maxY - minY) * 0.5);
+            double cx = (minX + maxX) * 0.5;
+            double cy = (minY + maxY) * 0.5;
+
+            var tpl = _calibration.GetGestureSlot(_selectedGestureSlot);
+            double extentDeg = (tpl != null && tpl.RecordedExtentDegrees > 0)
+                ? Math.Max(12.0, Math.Min(85.0, tpl.RecordedExtentDegrees))
+                : 35.0;
+
+            for (int i = 0; i < savedTemplate.Count; i++)
+            {
+                _playbackCanvasPts.Add(canvasPts[i]);
+                _playbackNormAngles.Add(new Point(
+                    ((savedTemplate[i].X - cx) / halfSpan) * extentDeg,
+                    ((savedTemplate[i].Y - cy) / halfSpan) * extentDeg));
+            }
+            _playbackStartTicks = Stopwatch.GetTimestamp();
+        }
+
+        private void GesturePlaybackTimer_Tick(object sender, EventArgs e)
+        {
+            UpdateGesturePlaybackVisual(resetLoop: false);
+        }
+
+        private void UpdateGesturePlaybackVisual(bool resetLoop)
+        {
+            if (gestureWiimotePreview == null || gesturePlaybackDot == null)
+                return;
+
+            if (_isGestureRecording)
+            {
+                gestureWiimotePreview.BeginUpdate();
+                gestureWiimotePreview.Availability = _hasLiveGyro ? OrientationAvailability.Active : OrientationAvailability.Unavailable;
+                gestureWiimotePreview.ReferenceActive = _hasLiveGyro;
+                gestureWiimotePreview.StatusText = _hasLiveGyro ? string.Empty : "Motion Plus unavailable";
+                gestureWiimotePreview.YawAngle = _hasLiveGyro ? _liveGyro.YawAngle : 0d;
+                gestureWiimotePreview.PitchAngle = _hasLiveGyro ? _liveGyro.PitchAngle : 0d;
+                gestureWiimotePreview.RollAngle = _hasLiveGyro ? _liveGyro.RollAngle : 0d;
+                gestureWiimotePreview.EndUpdate();
+                gesturePlaybackDot.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            if (_playbackNormAngles.Count < 2)
+            {
+                gestureWiimotePreview.BeginUpdate();
+                gestureWiimotePreview.Availability = OrientationAvailability.Unavailable;
+                gestureWiimotePreview.ReferenceActive = false;
+                gestureWiimotePreview.StatusText = "No pattern saved";
+                gestureWiimotePreview.PitchAngle = 0;
+                gestureWiimotePreview.YawAngle = 0;
+                gestureWiimotePreview.RollAngle = 0;
+                gestureWiimotePreview.EndUpdate();
+                gesturePlaybackDot.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            if (resetLoop || _playbackStartTicks <= 0)
+                _playbackStartTicks = Stopwatch.GetTimestamp();
+
+            const double startPause = 0.45;
+            const double playDuration = 1.45;
+            const double endPause = 0.55;
+            const double totalCycle = startPause + playDuration + endPause;
+
+            double elapsed = ((Stopwatch.GetTimestamp() - _playbackStartTicks) / (double)Stopwatch.Frequency) % totalCycle;
+            double u;
+            if (elapsed < startPause)
+                u = 0.0;
+            else if (elapsed < startPause + playDuration)
+                u = (elapsed - startPause) / playDuration;
+            else
+                u = 1.0;
+
+            double scaled = u * (_playbackNormAngles.Count - 1);
+            int idx0 = Math.Max(0, Math.Min(_playbackNormAngles.Count - 1, (int)Math.Floor(scaled)));
+            int idx1 = Math.Min(_playbackNormAngles.Count - 1, idx0 + 1);
+            double frac = scaled - idx0;
+
+            double yawDeg = _playbackNormAngles[idx0].X + (_playbackNormAngles[idx1].X - _playbackNormAngles[idx0].X) * frac;
+            double pitchDeg = _playbackNormAngles[idx0].Y + (_playbackNormAngles[idx1].Y - _playbackNormAngles[idx0].Y) * frac;
+            double dotX = _playbackCanvasPts[idx0].X + (_playbackCanvasPts[idx1].X - _playbackCanvasPts[idx0].X) * frac;
+            double dotY = _playbackCanvasPts[idx0].Y + (_playbackCanvasPts[idx1].Y - _playbackCanvasPts[idx0].Y) * frac;
+
+            gestureWiimotePreview.BeginUpdate();
+            gestureWiimotePreview.Availability = OrientationAvailability.Active;
+            gestureWiimotePreview.ReferenceActive = true;
+            gestureWiimotePreview.StatusText = string.Empty;
+            gestureWiimotePreview.YawAngle = yawDeg;
+            gestureWiimotePreview.PitchAngle = pitchDeg;
+            gestureWiimotePreview.RollAngle = 0d;
+            gestureWiimotePreview.EndUpdate();
+
+            gesturePlaybackDot.Visibility = Visibility.Visible;
+            Canvas.SetLeft(gesturePlaybackDot, dotX - 5.0);
+            Canvas.SetTop(gesturePlaybackDot, dotY - 5.0);
+        }
+
+        private static PointCollection ToCanvasPoints(IList<GyroGesturePoint> source, double width, double height, double pad)
+        {
+            var pts = new PointCollection();
+            if (source == null || source.Count < 2)
+                return pts;
+
+            double minX = source[0].X, maxX = source[0].X;
+            double minY = source[0].Y, maxY = source[0].Y;
+            for (int i = 1; i < source.Count; i++)
+            {
+                if (source[i].X < minX) minX = source[i].X;
+                if (source[i].X > maxX) maxX = source[i].X;
+                if (source[i].Y < minY) minY = source[i].Y;
+                if (source[i].Y > maxY) maxY = source[i].Y;
+            }
+
+            double spanX = maxX - minX;
+            double spanY = maxY - minY;
+            double span = Math.Max(1e-4, Math.Max(spanX, spanY));
+            double drawSpan = Math.Min(width, height) - pad * 2.0;
+            double scale = drawSpan / span;
+            double cx = (minX + maxX) * 0.5;
+            double cy = (minY + maxY) * 0.5;
+            double midX = width * 0.5;
+            double midY = height * 0.5;
+
+            for (int i = 0; i < source.Count; i++)
+            {
+                double x = midX + (source[i].X - cx) * scale;
+                double y = midY - (source[i].Y - cy) * scale;
+                pts.Add(new Point(x, y));
+            }
+            return pts;
         }
 
         private void SliderGravityCorrection_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)

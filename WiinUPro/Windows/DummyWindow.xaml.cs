@@ -494,7 +494,7 @@ namespace WiinUPro.Windows
                 }
             }
 
-            AssertMotionPlus(motionPlusInputCount == 60, "Unavailable Motion Plus state did not enumerate neutral inputs.");
+            AssertMotionPlus(motionPlusInputCount == 68, "Unavailable Motion Plus state did not enumerate neutral inputs.");
         }
 
 

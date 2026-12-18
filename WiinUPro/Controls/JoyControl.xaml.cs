@@ -461,6 +461,20 @@ namespace WiinUPro
             return;
         }
 
+        public void AddGestureClutchMask(int mask)
+        {
+            return;
+        }
+
+        public string[] GetMotionPlusGestureNames()
+        {
+            return new[]
+            {
+                "Gesture 1", "Gesture 2", "Gesture 3", "Gesture 4",
+                "Gesture 5", "Gesture 6", "Gesture 7", "Gesture 8"
+            };
+        }
+
         private void PollData()
         {
             while (_readCancel != null && !_readCancel.Token.IsCancellationRequested)

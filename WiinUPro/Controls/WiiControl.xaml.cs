@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 using NintrollerLib;
 using Shared;
 
@@ -33,11 +34,29 @@ namespace WiinUPro
         protected INintrollerState _lastState;
         private bool _motionPlusInitializationPending;
         private ContextMenu _gyroMenu;
+        private MenuItem _gyroGesturesMenu;
+        private DispatcherTimer _gyroToastTimer;
+
+        public bool IsSuppressingAssignments
+        {
+            get
+            {
+                var win = _openGyroWindow;
+                return win != null && win.IsSuppressingAssignments;
+            }
+        }
 
         private WiiControl()
         {
             InitializeComponent();
             InitializeGyroContextMenu();
+            _gyroToastTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1600) };
+            _gyroToastTimer.Tick += (s, args) =>
+            {
+                _gyroToastTimer.Stop();
+                if (borderGyroToast != null)
+                    borderGyroToast.Visibility = Visibility.Collapsed;
+            };
         }
 
         public WiiControl(string deviceID) : this()
@@ -88,7 +107,18 @@ namespace WiinUPro
 
                 // Feed live gyro to the calibration window if it's open
                 if (_openGyroWindow != null)
-                    _openGyroWindow.Update(mp.gyroscope, mp.MotionPlusConnected, mp.wiimote.buttons.A);
+                    _openGyroWindow.Update(mp.gyroscope, mp.MotionPlusConnected, mp.wiimote.buttons);
+
+                if (mp.MotionPlusConnected && mp.gyroscope.ActiveGestureIndex > 0)
+                {
+                    int idx = mp.gyroscope.ActiveGestureIndex;
+                    var tpl = mp.gyroCalibration.GetGestureSlot(idx - 1);
+                    string name = (tpl != null && !string.IsNullOrWhiteSpace(tpl.Name)) ? tpl.Name : $"Gesture {idx}";
+                    txtGyroToast.Text = $"Gesture Activated: #{idx} {name} ({mp.gyroscope.LastGestureScore * 100:F0}%)";
+                    borderGyroToast.Visibility = Visibility.Visible;
+                    _gyroToastTimer.Stop();
+                    _gyroToastTimer.Start();
+                }
 
                 // Values are already normalized -1..+1 via GyroCalibration
                 gaugeGyroPitch.Value = mp.gyroscope.SpeedX;
@@ -111,6 +141,7 @@ namespace WiinUPro
                 btnInitializeGyro.Content = mp.MotionPlusConnected ? "Re-init" : "Initialize";
                 btnRezeroGyro.IsEnabled = mp.MotionPlusConnected;
                 btnRecenterGyro.IsEnabled = mp.MotionPlusConnected;
+                orientationPreview.BeginUpdate();
                 orientationPreview.Pitch = mp.gyroscope.Pitch;
                 orientationPreview.Yaw = mp.gyroscope.Yaw;
                 orientationPreview.Roll = mp.gyroscope.Roll;
@@ -137,6 +168,7 @@ namespace WiinUPro
                     : (mp.MotionPlusInitializationRequired
                         ? "Initialize Motion Plus"
                         : "Motion Plus unavailable");
+                orientationPreview.EndUpdate();
             }
 
             else if (state is Nunchuk)
@@ -913,6 +945,10 @@ namespace WiinUPro
             postureMenu.Items.Add(CreateGyroDirectItem("Upside Down", INPUT_NAMES.MOTION_PLUS.POSTURE_UPSIDE_DOWN));
             _gyroMenu.Items.Add(postureMenu);
 
+            _gyroGesturesMenu = new MenuItem { Header = "Gestures" };
+            RefreshGyroGesturesMenu();
+            _gyroMenu.Items.Add(_gyroGesturesMenu);
+
             var quickMenu = new MenuItem { Header = Globalization.Translate("Context_Quick") };
             var quickMouse = new MenuItem { Header = Globalization.Translate("Context_Quick_Mouse") };
             foreach (var rate in new[] { "50", "100", "150", "200", "250", "300" })
@@ -957,12 +993,36 @@ namespace WiinUPro
             return item;
         }
 
+        private void RefreshGyroGesturesMenu()
+        {
+            if (_gyroGesturesMenu == null) return;
+            _gyroGesturesMenu.Items.Clear();
+
+            GyroCalibration cal = _lastState is WiimotePlus mp ? mp.gyroCalibration : GyroCalibration.Default;
+            string[] keys =
+            {
+                INPUT_NAMES.MOTION_PLUS.GESTURE_1, INPUT_NAMES.MOTION_PLUS.GESTURE_2,
+                INPUT_NAMES.MOTION_PLUS.GESTURE_3, INPUT_NAMES.MOTION_PLUS.GESTURE_4,
+                INPUT_NAMES.MOTION_PLUS.GESTURE_5, INPUT_NAMES.MOTION_PLUS.GESTURE_6,
+                INPUT_NAMES.MOTION_PLUS.GESTURE_7, INPUT_NAMES.MOTION_PLUS.GESTURE_8
+            };
+            for (int i = 0; i < keys.Length; i++)
+            {
+                var tpl = cal.GetGestureSlot(i);
+                string label = (tpl != null && !string.IsNullOrWhiteSpace(tpl.Name))
+                    ? tpl.Name
+                    : "Gesture " + (i + 1);
+                _gyroGesturesMenu.Items.Add(CreateGyroDirectItem($"{i + 1}: {label}", keys[i]));
+            }
+        }
+
         protected override void OpenGyroMenu(object sender, MouseButtonEventArgs e)
         {
             var item = sender as FrameworkElement;
 
             if (item != null)
             {
+                RefreshGyroGesturesMenu();
                 _menuOwnerTag = item.Tag as string;
                 _analogMenuInput = _inputPrefix + INPUT_NAMES.MOTION_PLUS.PREFIX;
                 _gyroMenu.PlacementTarget = item;

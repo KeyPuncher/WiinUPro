@@ -310,6 +310,16 @@ namespace NintrollerLib
             public const string UPSIDE_DOWN_FLICK_DOWN  = "mpUpsideDownFlickDown";
             public const string UPSIDE_DOWN_FLICK_LEFT  = "mpUpsideDownFlickLeft";
             public const string UPSIDE_DOWN_FLICK_RIGHT = "mpUpsideDownFlickRight";
+
+            // Custom teachable gesture slots (0 or 1 pulse)
+            public const string GESTURE_1 = "mpGesture1";
+            public const string GESTURE_2 = "mpGesture2";
+            public const string GESTURE_3 = "mpGesture3";
+            public const string GESTURE_4 = "mpGesture4";
+            public const string GESTURE_5 = "mpGesture5";
+            public const string GESTURE_6 = "mpGesture6";
+            public const string GESTURE_7 = "mpGesture7";
+            public const string GESTURE_8 = "mpGesture8";
         }
 
 

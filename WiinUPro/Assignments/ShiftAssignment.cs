@@ -17,6 +17,9 @@ namespace WiinUPro
         public bool Toggles { get; set; }
         public bool ResetMotionPlus { get; set; }
         public MotionPlusResetMode ResetMode { get; set; }
+        public bool GestureClutch { get; set; }
+        public bool GestureClutchAll { get; set; }
+        public int GestureClutchMask { get; set; }
 
         /// <summary>
         /// The shift states to be toggle between
@@ -49,6 +52,11 @@ namespace WiinUPro
         {
             bool isDown = value > Threshold;
 
+            if (GestureClutch && isDown)
+            {
+                _control.AddGestureClutchMask(GestureClutchAll ? 0xFF : GestureClutchMask);
+            }
+
             if (_isEnabled != isDown)
             {
                 _isEnabled = isDown;
@@ -57,6 +65,11 @@ namespace WiinUPro
                 {
                     if (isDown)
                         _control.ResetMotionPlusOrientation(ToGyroResetMode(ResetMode));
+                    return;
+                }
+
+                if (GestureClutch && !Toggles && TargetState == ShiftState.None)
+                {
                     return;
                 }
 
@@ -110,6 +123,9 @@ namespace WiinUPro
             result &= Toggles == obj.Toggles;
             result &= ResetMotionPlus == obj.ResetMotionPlus;
             result &= ResetMode == obj.ResetMode;
+            result &= GestureClutch == obj.GestureClutch;
+            result &= GestureClutchAll == obj.GestureClutchAll;
+            result &= GestureClutchMask == obj.GestureClutchMask;
             if (Toggles)
             {
                 result &= ToggleStates == obj.ToggleStates;
@@ -141,7 +157,9 @@ namespace WiinUPro
                 return false;
             }
 
-            if (ResetMotionPlus != other.ResetMotionPlus || ResetMode != other.ResetMode)
+            if (ResetMotionPlus != other.ResetMotionPlus || ResetMode != other.ResetMode ||
+                GestureClutch != other.GestureClutch || GestureClutchAll != other.GestureClutchAll ||
+                GestureClutchMask != other.GestureClutchMask)
             {
                 return false;
             }
@@ -161,6 +179,8 @@ namespace WiinUPro
             int hash = (int)TargetState + 1;
             if (ResetMotionPlus)
                 hash = (hash * 17) + (int)ResetMode + 1;
+            if (GestureClutch)
+                hash = (hash * 31) + (GestureClutchAll ? 0x100 : GestureClutchMask);
 
             if (Toggles && ToggleStates != null)
             {
@@ -186,6 +206,10 @@ namespace WiinUPro
                     case MotionPlusResetMode.AllAxes: return "Reset Motion Plus (All Axes)";
                     default: return "Reset Motion Plus";
                 }
+            }
+            if (GestureClutch && !Toggles && TargetState == ShiftState.None)
+            {
+                return GestureClutchAll ? "Gesture Clutch (All)" : "Gesture Clutch (Subset)";
             }
             if (Toggles)
             {

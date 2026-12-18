@@ -210,6 +210,14 @@ namespace NintrollerLib
             INPUT_NAMES.MOTION_PLUS.UPSIDE_DOWN_FLICK_DOWN,
             INPUT_NAMES.MOTION_PLUS.UPSIDE_DOWN_FLICK_LEFT,
             INPUT_NAMES.MOTION_PLUS.UPSIDE_DOWN_FLICK_RIGHT,
+            INPUT_NAMES.MOTION_PLUS.GESTURE_1,
+            INPUT_NAMES.MOTION_PLUS.GESTURE_2,
+            INPUT_NAMES.MOTION_PLUS.GESTURE_3,
+            INPUT_NAMES.MOTION_PLUS.GESTURE_4,
+            INPUT_NAMES.MOTION_PLUS.GESTURE_5,
+            INPUT_NAMES.MOTION_PLUS.GESTURE_6,
+            INPUT_NAMES.MOTION_PLUS.GESTURE_7,
+            INPUT_NAMES.MOTION_PLUS.GESTURE_8,
         };
 
         public float GetValue(string input)
@@ -302,6 +310,15 @@ namespace NintrollerLib
                 case INPUT_NAMES.MOTION_PLUS.UPSIDE_DOWN_FLICK_DOWN: return PostureFlick(GyroPosture.UpsideDown, GyroFlickDirection.Down);
                 case INPUT_NAMES.MOTION_PLUS.UPSIDE_DOWN_FLICK_LEFT: return PostureFlick(GyroPosture.UpsideDown, GyroFlickDirection.Left);
                 case INPUT_NAMES.MOTION_PLUS.UPSIDE_DOWN_FLICK_RIGHT: return PostureFlick(GyroPosture.UpsideDown, GyroFlickDirection.Right);
+
+                case INPUT_NAMES.MOTION_PLUS.GESTURE_1: return gyroscope.ActiveGestureIndex == 1 ? 1f : 0f;
+                case INPUT_NAMES.MOTION_PLUS.GESTURE_2: return gyroscope.ActiveGestureIndex == 2 ? 1f : 0f;
+                case INPUT_NAMES.MOTION_PLUS.GESTURE_3: return gyroscope.ActiveGestureIndex == 3 ? 1f : 0f;
+                case INPUT_NAMES.MOTION_PLUS.GESTURE_4: return gyroscope.ActiveGestureIndex == 4 ? 1f : 0f;
+                case INPUT_NAMES.MOTION_PLUS.GESTURE_5: return gyroscope.ActiveGestureIndex == 5 ? 1f : 0f;
+                case INPUT_NAMES.MOTION_PLUS.GESTURE_6: return gyroscope.ActiveGestureIndex == 6 ? 1f : 0f;
+                case INPUT_NAMES.MOTION_PLUS.GESTURE_7: return gyroscope.ActiveGestureIndex == 7 ? 1f : 0f;
+                case INPUT_NAMES.MOTION_PLUS.GESTURE_8: return gyroscope.ActiveGestureIndex == 8 ? 1f : 0f;
             }
 
             return 0f;
@@ -378,7 +395,7 @@ namespace NintrollerLib
                 wm.SetCalibration(other.wiimote);
                 wiimote = wm;
                 gyroscope.Calibrate(other.gyroscope);
-                gyroCalibration = other.gyroCalibration;
+                gyroCalibration = other.gyroCalibration.Clone();
                 gyroscope.SetCalibration(gyroCalibration);
                 MotionPlusConnected = other.MotionPlusConnected;
                 MotionPlusInitializationRequired = other.MotionPlusInitializationRequired;
@@ -427,8 +444,13 @@ namespace NintrollerLib
 
         public void SetCalibration(GyroCalibration calibration)
         {
-            gyroCalibration = calibration;
-            gyroscope.SetCalibration(calibration);
+            gyroCalibration = calibration.Clone();
+            gyroscope.SetCalibration(gyroCalibration);
+        }
+
+        public void SetGestureClutchMask(int mask)
+        {
+            gyroscope.GestureClutchMask = mask;
         }
 
         public string GetCalibrationString()

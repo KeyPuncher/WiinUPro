@@ -1,9 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
+using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Threading;
 using NintrollerLib;
 using Shared;
 using Shared.Windows;
@@ -33,6 +36,12 @@ namespace WiinUPro
         internal Dictionary<string, AssignmentCollection>[] _assignments;
 
         private bool[] _rumbleSubscriptions = new bool[4];
+        private int _frameGestureClutchMask;
+        private int _lastSentGestureClutchMask;
+        private bool _wasSuppressingAssignments;
+        private INintrollerState _pendingUiState;
+        private int _uiDispatchPending;
+        private long _lastUiDispatchTicks;
 
         // For Testing
         internal Shared.DummyDevice _dummy;
@@ -303,6 +312,28 @@ namespace WiinUPro
                 _nintroller.ResetMotionPlusOrientation(mode);
         }
 
+        public void AddGestureClutchMask(int mask)
+        {
+            _frameGestureClutchMask |= mask;
+        }
+
+        public string[] GetMotionPlusGestureNames()
+        {
+            var names = new string[GyroCalibration.GestureSlotCount];
+            GyroCalibration cal = _nintroller != null
+                ? _nintroller.StoredCalibrations.MotionPlusCalibration.gyroCalibration
+                : GyroCalibration.Default;
+
+            for (int i = 0; i < names.Length; i++)
+            {
+                var tpl = cal.GetGestureSlot(i);
+                names[i] = (tpl != null && !string.IsNullOrWhiteSpace(tpl.Name))
+                    ? tpl.Name
+                    : "Gesture " + (i + 1);
+            }
+            return names;
+        }
+
         private void HandleGyroReset(GyroResetMode? mode)
         {
             ResetMotionPlusOrientation(mode);
@@ -567,15 +598,41 @@ namespace WiinUPro
             // Use the input to apply assignments.
             // This should only be done if not modifying the assignments
             //_controller.ApplyInput(e.state);
-            if (_assignments != null)
+            bool suppressing = _controller is WiiControl wc && wc.IsSuppressingAssignments;
+            _frameGestureClutchMask = 0;
+
+            if (suppressing)
             {
-                foreach (var input in e.state.ToArray())
+                if (!_wasSuppressingAssignments && _assignments != null)
                 {
-                    //System.Diagnostics.Debug.WriteLine(string.Format("{0} :\t\t{1}", input.Key, input.Value));
-                    if (_assignments[ShiftIndex].ContainsKey(input.Key))
+                    foreach (var collection in _assignments[ShiftIndex].Values)
+                        collection.ApplyAll(0f);
+                }
+                _wasSuppressingAssignments = true;
+                if (_lastSentGestureClutchMask != 0)
+                {
+                    _lastSentGestureClutchMask = 0;
+                    _nintroller?.SetMotionPlusGestureClutchMask(0);
+                }
+            }
+            else
+            {
+                _wasSuppressingAssignments = false;
+                if (_assignments != null)
+                {
+                    foreach (var input in e.state.ToArray())
                     {
-                        _assignments[ShiftIndex][input.Key].ApplyAll(input.Value);
+                        //System.Diagnostics.Debug.WriteLine(string.Format("{0} :\t\t{1}", input.Key, input.Value));
+                        if (_assignments[ShiftIndex].ContainsKey(input.Key))
+                        {
+                            _assignments[ShiftIndex][input.Key].ApplyAll(input.Value);
+                        }
                     }
+                }
+                if (_frameGestureClutchMask != _lastSentGestureClutchMask)
+                {
+                    _lastSentGestureClutchMask = _frameGestureClutchMask;
+                    _nintroller?.SetMotionPlusGestureClutchMask(_frameGestureClutchMask);
                 }
             }
 
@@ -587,16 +644,32 @@ namespace WiinUPro
             // Send VJoy Changes
             VJoyDirector.Access.ApplyAll();
 
-            // Visaul should only be updated if tab is in view
+            // Visual should only be updated if tab is in view, throttled & coalesced so HID packets cannot flood the UI thread.
             if (!MainWindow.Instance.WindowHidden)
             {
-                Dispatcher.Invoke(new Action(() =>
+                Interlocked.Exchange(ref _pendingUiState, e.state);
+                long nowTicks = Stopwatch.GetTimestamp();
+                long minIntervalTicks = Stopwatch.Frequency / 60;
+                if (nowTicks - Interlocked.Read(ref _lastUiDispatchTicks) >= minIntervalTicks &&
+                    Interlocked.CompareExchange(ref _uiDispatchPending, 1, 0) == 0)
                 {
-                    if (_controller != null && MainWindow.CurrentTab == this)
+                    Interlocked.Exchange(ref _lastUiDispatchTicks, nowTicks);
+                    Dispatcher.BeginInvoke(DispatcherPriority.DataBind, new Action(() =>
                     {
-                        _controller.UpdateVisual(e.state);
-                    }
-                }));
+                        try
+                        {
+                            var latest = Interlocked.Exchange(ref _pendingUiState, null);
+                            if (latest != null && _controller != null && MainWindow.CurrentTab == this)
+                            {
+                                _controller.UpdateVisual(latest);
+                            }
+                        }
+                        finally
+                        {
+                            Interlocked.Exchange(ref _uiDispatchPending, 0);
+                        }
+                    }));
+                }
             }
         }
 

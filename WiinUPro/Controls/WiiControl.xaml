@@ -119,12 +119,20 @@
                             </Viewbox>
                         </Grid>
 
-                        <!-- Large Live 3D Preview -->
+                        <!-- Large Live 3D Preview + Activation Toast -->
                         <Border Grid.Row="3" Background="#22000000" BorderBrush="#4434495A" BorderThickness="1" CornerRadius="4" Padding="2">
-                            <local:OrientationPreview x:Name="orientationPreview"
-                                                      ShowLabels="False"
-                                                      Availability="Unavailable"
-                                                      StatusText="Motion Plus unavailable"/>
+                            <Grid>
+                                <local:OrientationPreview x:Name="orientationPreview"
+                                                          ShowLabels="False"
+                                                          Availability="Unavailable"
+                                                          StatusText="Motion Plus unavailable"/>
+                                <Border x:Name="borderGyroToast" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="6"
+                                        Background="#E6143D2B" BorderBrush="#FF22C55E" BorderThickness="1" CornerRadius="10" Padding="10,4"
+                                        Visibility="Collapsed" IsHitTestVisible="False">
+                                    <TextBlock x:Name="txtGyroToast" Text="Gesture Activated" Foreground="#FFECFDF5"
+                                               FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                </Border>
+                            </Grid>
                         </Border>
                     </Grid>
                 </Border>

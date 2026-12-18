@@ -1061,6 +1061,8 @@ namespace NintrollerLib
                                         {
                                             _state.SetCalibration(Calibrations.CalibrationPreset.Default);
                                             motionPlus = (WiimotePlus)_state;
+                                            if (_calibrations.MotionPlusCalibration.gyroCalibration.speedMaxX > 0)
+                                                motionPlus.SetCalibration(_calibrations.MotionPlusCalibration.gyroCalibration);
                                             motionPlus.gyroscope.BeginRestCalibration(45);
                                             _state = motionPlus;
                                         }
@@ -1088,6 +1090,8 @@ namespace NintrollerLib
                                         {
                                             _state.SetCalibration(Calibrations.CalibrationPreset.Default);
                                             motionPlusNunchuk = (WiimotePlus)_state;
+                                            if (_calibrations.MotionPlusCalibration.gyroCalibration.speedMaxX > 0)
+                                                motionPlusNunchuk.SetCalibration(_calibrations.MotionPlusCalibration.gyroCalibration);
                                             motionPlusNunchuk.gyroscope.BeginRestCalibration(45);
                                             _state = motionPlusNunchuk;
                                         }
@@ -1107,6 +1111,8 @@ namespace NintrollerLib
                                         {
                                             _state.SetCalibration(Calibrations.CalibrationPreset.Default);
                                             motionPlusClassic = (WiimotePlus)_state;
+                                            if (_calibrations.MotionPlusCalibration.gyroCalibration.speedMaxX > 0)
+                                                motionPlusClassic.SetCalibration(_calibrations.MotionPlusCalibration.gyroCalibration);
                                             motionPlusClassic.gyroscope.BeginRestCalibration(45);
                                             _state = motionPlusClassic;
                                         }
@@ -1770,6 +1776,9 @@ namespace NintrollerLib
                 _state.SetCalibration(_calibrations.MotionPlusCalibration);
 
             motionPlus = (WiimotePlus)_state;
+            if (_calibrations.MotionPlusCalibration.CalibrationEmpty &&
+                _calibrations.MotionPlusCalibration.gyroCalibration.speedMaxX > 0)
+                motionPlus.SetCalibration(_calibrations.MotionPlusCalibration.gyroCalibration);
             motionPlus.gyroscope.BeginRestCalibration(60);
             _state = motionPlus;
 
@@ -1997,6 +2006,19 @@ namespace NintrollerLib
                         motionPlus.ResetOrientationReference(mode.Value);
                     else
                         motionPlus.ResetOrientationReference();
+                    _state = motionPlus;
+                }
+            }
+        }
+
+        public void SetMotionPlusGestureClutchMask(int mask)
+        {
+            lock (_stateSync)
+            {
+                if (_state is WiimotePlus)
+                {
+                    WiimotePlus motionPlus = (WiimotePlus)_state;
+                    motionPlus.SetGestureClutchMask(mask);
                     _state = motionPlus;
                 }
             }

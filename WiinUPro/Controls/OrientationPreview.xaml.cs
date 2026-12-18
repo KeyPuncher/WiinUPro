@@ -206,6 +206,18 @@ namespace WiinUPro
         private Point3D _topControlCenter;
         private readonly double[] _faceDepths = new double[6];
         private readonly Polygon[] _faces = new Polygon[6];
+        private bool _suppressVisualUpdate;
+
+        public void BeginUpdate()
+        {
+            _suppressVisualUpdate = true;
+        }
+
+        public void EndUpdate()
+        {
+            _suppressVisualUpdate = false;
+            UpdateVisual();
+        }
 
         public OrientationPreview()
         {
@@ -564,12 +576,15 @@ namespace WiinUPro
             OrientationPreview preview = (OrientationPreview)d;
             if (e.Property == UseAbsoluteAnglesProperty && !(bool)e.NewValue)
                 preview._visualAnglesInitialized = false;
-            preview.UpdateVisual();
+            if (!preview._suppressVisualUpdate)
+                preview.UpdateVisual();
         }
 
         private static void OnStateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            ((OrientationPreview)d).UpdateVisual();
+            OrientationPreview preview = (OrientationPreview)d;
+            if (!preview._suppressVisualUpdate)
+                preview.UpdateVisual();
         }
 
         private struct Point3D

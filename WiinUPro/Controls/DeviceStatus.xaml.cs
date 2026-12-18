@@ -415,5 +415,7 @@ namespace WiinUPro
         void AddRumble(bool state);
         void ResetMotionPlusOrientation();
         void ResetMotionPlusOrientation(NintrollerLib.GyroResetMode? mode);
+        void AddGestureClutchMask(int mask);
+        string[] GetMotionPlusGestureNames();
     }
 }
