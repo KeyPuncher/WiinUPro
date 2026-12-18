@@ -19,6 +19,35 @@ namespace NintrollerLib
     }
 
     /// <summary>
+    /// Discrete held roll stance of the controller relative to gravity.
+    /// </summary>
+    public enum GyroPosture
+    {
+        Upright = 0,
+        LeftSide = 1,
+        RightSide = 2,
+        UpsideDown = 3
+    }
+
+    /// <summary>
+    /// Discrete world-space directional flick or roll twist impulse.
+    /// </summary>
+    public enum GyroFlickDirection
+    {
+        None = 0,
+        Up = 1,
+        UpRight = 2,
+        Right = 3,
+        DownRight = 4,
+        Down = 5,
+        DownLeft = 6,
+        Left = 7,
+        UpLeft = 8,
+        RollLeft = 9,
+        RollRight = 10
+    }
+
+    /// <summary>
     /// User-defined calibration for gyroscope speed, angle normalization, and pointer bounds.
     /// </summary>
     public struct GyroCalibration
@@ -60,6 +89,12 @@ namespace NintrollerLib
         public double pointerMaxY;
         public double pointerDeadzone;
 
+        // Motion hotspot / flick classifier settings.
+        public double flickThreshold;
+        public double flickPulseMs;
+        public double flickCooldownMs;
+        public bool flickEightWay;
+
         /// <summary>
         /// Default calibration: 380 deg/s = full speed, ±45° = full angle deflection,
         /// centers at 0° (flat on a table pointing forward).
@@ -91,6 +126,11 @@ namespace NintrollerLib
             pointerMinY = -45.0,
             pointerMaxY = 45.0,
             pointerDeadzone = 0.0,
+
+            flickThreshold = 160.0,
+            flickPulseMs = 90.0,
+            flickCooldownMs = 240.0,
+            flickEightWay = false,
         };
 
         /// <summary>

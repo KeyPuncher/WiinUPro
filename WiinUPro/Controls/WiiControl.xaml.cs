@@ -32,10 +32,12 @@ namespace WiinUPro
         protected Windows.GyroCalibrationWindow _openGyroWindow;
         protected INintrollerState _lastState;
         private bool _motionPlusInitializationPending;
+        private ContextMenu _gyroMenu;
 
         private WiiControl()
         {
             InitializeComponent();
+            InitializeGyroContextMenu();
         }
 
         public WiiControl(string deviceID) : this()
@@ -516,6 +518,10 @@ namespace WiinUPro
                 case INPUT_NAMES.MOTION_PLUS.ANGLE_Z_NEG:
                     gaugeGyroRoll.ToolTip = tooltip;
                     break;
+                default:
+                    if (inputName != null && inputName.StartsWith(INPUT_NAMES.MOTION_PLUS.PREFIX, StringComparison.Ordinal))
+                        viewGyroRow.ToolTip = string.Format("{0}: {1}", inputName, tooltip);
+                    break;
             }
         }
 
@@ -623,6 +629,7 @@ namespace WiinUPro
             takR.ToolTip = unsetText;
             takRimL.ToolTip = unsetText;
             takRimR.ToolTip = unsetText;
+            viewGyroRow.ToolTip = unsetText;
         }
 
         public void ChangeLEDs(bool one, bool two, bool three, bool four)
@@ -859,16 +866,107 @@ namespace WiinUPro
             }
         }
 
-        protected virtual void OpenGyroMenu(object sender, MouseButtonEventArgs e)
+        private void InitializeGyroContextMenu()
+        {
+            _gyroMenu = new ContextMenu();
+
+            _gyroMenu.Items.Add(CreateGyroDirectItem("Tilt Up (mpUP)", INPUT_NAMES.MOTION_PLUS.UP));
+            _gyroMenu.Items.Add(CreateGyroDirectItem("Tilt Left (mpLEFT)", INPUT_NAMES.MOTION_PLUS.LEFT));
+            _gyroMenu.Items.Add(CreateGyroDirectItem("Tilt Right (mpRIGHT)", INPUT_NAMES.MOTION_PLUS.RIGHT));
+            _gyroMenu.Items.Add(CreateGyroDirectItem("Tilt Down (mpDOWN)", INPUT_NAMES.MOTION_PLUS.DOWN));
+            _gyroMenu.Items.Add(new Separator());
+
+            var flickMenu = new MenuItem { Header = "Flicks (Universal)" };
+            flickMenu.Items.Add(CreateGyroDirectItem("Up", INPUT_NAMES.MOTION_PLUS.FLICK_UP));
+            flickMenu.Items.Add(CreateGyroDirectItem("Down", INPUT_NAMES.MOTION_PLUS.FLICK_DOWN));
+            flickMenu.Items.Add(CreateGyroDirectItem("Left", INPUT_NAMES.MOTION_PLUS.FLICK_LEFT));
+            flickMenu.Items.Add(CreateGyroDirectItem("Right", INPUT_NAMES.MOTION_PLUS.FLICK_RIGHT));
+            flickMenu.Items.Add(new Separator());
+            flickMenu.Items.Add(CreateGyroDirectItem("Up-Left", INPUT_NAMES.MOTION_PLUS.FLICK_UP_LEFT));
+            flickMenu.Items.Add(CreateGyroDirectItem("Up-Right", INPUT_NAMES.MOTION_PLUS.FLICK_UP_RIGHT));
+            flickMenu.Items.Add(CreateGyroDirectItem("Down-Left", INPUT_NAMES.MOTION_PLUS.FLICK_DOWN_LEFT));
+            flickMenu.Items.Add(CreateGyroDirectItem("Down-Right", INPUT_NAMES.MOTION_PLUS.FLICK_DOWN_RIGHT));
+            flickMenu.Items.Add(new Separator());
+            flickMenu.Items.Add(CreateGyroDirectItem("Roll Twist CCW", INPUT_NAMES.MOTION_PLUS.FLICK_ROLL_LEFT));
+            flickMenu.Items.Add(CreateGyroDirectItem("Roll Twist CW", INPUT_NAMES.MOTION_PLUS.FLICK_ROLL_RIGHT));
+            _gyroMenu.Items.Add(flickMenu);
+
+            var postureFlickMenu = new MenuItem { Header = "Flicks by Posture" };
+            postureFlickMenu.Items.Add(CreatePostureFlickSubmenu("Upright",
+                INPUT_NAMES.MOTION_PLUS.UPRIGHT_FLICK_UP, INPUT_NAMES.MOTION_PLUS.UPRIGHT_FLICK_DOWN,
+                INPUT_NAMES.MOTION_PLUS.UPRIGHT_FLICK_LEFT, INPUT_NAMES.MOTION_PLUS.UPRIGHT_FLICK_RIGHT));
+            postureFlickMenu.Items.Add(CreatePostureFlickSubmenu("Left Side Down",
+                INPUT_NAMES.MOTION_PLUS.LEFT_SIDE_FLICK_UP, INPUT_NAMES.MOTION_PLUS.LEFT_SIDE_FLICK_DOWN,
+                INPUT_NAMES.MOTION_PLUS.LEFT_SIDE_FLICK_LEFT, INPUT_NAMES.MOTION_PLUS.LEFT_SIDE_FLICK_RIGHT));
+            postureFlickMenu.Items.Add(CreatePostureFlickSubmenu("Right Side Down",
+                INPUT_NAMES.MOTION_PLUS.RIGHT_SIDE_FLICK_UP, INPUT_NAMES.MOTION_PLUS.RIGHT_SIDE_FLICK_DOWN,
+                INPUT_NAMES.MOTION_PLUS.RIGHT_SIDE_FLICK_LEFT, INPUT_NAMES.MOTION_PLUS.RIGHT_SIDE_FLICK_RIGHT));
+            postureFlickMenu.Items.Add(CreatePostureFlickSubmenu("Upside Down",
+                INPUT_NAMES.MOTION_PLUS.UPSIDE_DOWN_FLICK_UP, INPUT_NAMES.MOTION_PLUS.UPSIDE_DOWN_FLICK_DOWN,
+                INPUT_NAMES.MOTION_PLUS.UPSIDE_DOWN_FLICK_LEFT, INPUT_NAMES.MOTION_PLUS.UPSIDE_DOWN_FLICK_RIGHT));
+            _gyroMenu.Items.Add(postureFlickMenu);
+
+            var postureMenu = new MenuItem { Header = "Held Postures" };
+            postureMenu.Items.Add(CreateGyroDirectItem("Upright", INPUT_NAMES.MOTION_PLUS.POSTURE_UPRIGHT));
+            postureMenu.Items.Add(CreateGyroDirectItem("Left Side Down", INPUT_NAMES.MOTION_PLUS.POSTURE_LEFT_SIDE));
+            postureMenu.Items.Add(CreateGyroDirectItem("Right Side Down", INPUT_NAMES.MOTION_PLUS.POSTURE_RIGHT_SIDE));
+            postureMenu.Items.Add(CreateGyroDirectItem("Upside Down", INPUT_NAMES.MOTION_PLUS.POSTURE_UPSIDE_DOWN));
+            _gyroMenu.Items.Add(postureMenu);
+
+            var quickMenu = new MenuItem { Header = Globalization.Translate("Context_Quick") };
+            var quickMouse = new MenuItem { Header = Globalization.Translate("Context_Quick_Mouse") };
+            foreach (var rate in new[] { "50", "100", "150", "200", "250", "300" })
+            {
+                var rateItem = new MenuItem { Header = rate + "%", Tag = rate };
+                rateItem.Click += QuickAssignMouse_Click;
+                quickMouse.Items.Add(rateItem);
+            }
+            quickMenu.Items.Add(quickMouse);
+            var wasdItem = new MenuItem { Header = "WASD" };
+            wasdItem.Click += QuickAssign_Click;
+            quickMenu.Items.Add(wasdItem);
+            var arrowsItem = new MenuItem { Header = Globalization.Translate("Context_Quick_Arrows") };
+            arrowsItem.Click += QuickAssign_Click;
+            quickMenu.Items.Add(arrowsItem);
+            _gyroMenu.Items.Add(quickMenu);
+
+            var pointerItem = new MenuItem { Header = Globalization.Translate("Context_Quick_Mouse_Pointer") };
+            pointerItem.Click += QuickAssignMouseAbsolute_Click;
+            _gyroMenu.Items.Add(pointerItem);
+
+            _gyroMenu.Items.Add(new Separator());
+            var calItem = new MenuItem { Header = Globalization.Translate("Context_Calibrate") };
+            calItem.Click += CalibrateGyro_Click;
+            _gyroMenu.Items.Add(calItem);
+        }
+
+        private MenuItem CreatePostureFlickSubmenu(string header, string up, string down, string left, string right)
+        {
+            var sub = new MenuItem { Header = header };
+            sub.Items.Add(CreateGyroDirectItem("Flick Up", up));
+            sub.Items.Add(CreateGyroDirectItem("Flick Down", down));
+            sub.Items.Add(CreateGyroDirectItem("Flick Left", left));
+            sub.Items.Add(CreateGyroDirectItem("Flick Right", right));
+            return sub;
+        }
+
+        private MenuItem CreateGyroDirectItem(string header, string inputKey)
+        {
+            var item = new MenuItem { Header = header, Tag = inputKey };
+            item.Click += (s, args) => CallEvent_OnInputSelected(_inputPrefix + inputKey);
+            return item;
+        }
+
+        protected override void OpenGyroMenu(object sender, MouseButtonEventArgs e)
         {
             var item = sender as FrameworkElement;
 
             if (item != null)
             {
                 _menuOwnerTag = item.Tag as string;
-                SetupAnalogMenuForGyro();
                 _analogMenuInput = _inputPrefix + INPUT_NAMES.MOTION_PLUS.PREFIX;
-                _analogMenu.IsOpen = true;
+                _gyroMenu.PlacementTarget = item;
+                _gyroMenu.IsOpen = true;
             }
         }
 

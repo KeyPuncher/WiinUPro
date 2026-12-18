@@ -35,6 +35,11 @@ namespace NintrollerLib
         public int GravityStableSampleCount;
         public bool GravityStationary;
         public bool GravityCorrectionErrorValid;
+        public GyroPosture CurrentPosture { get; private set; }
+        public GyroFlickDirection ActiveFlick { get; private set; }
+        public GyroPosture ActiveFlickPosture { get; private set; }
+        public GyroFlickDirection LastTriggeredFlick { get; private set; }
+        public GyroPosture LastTriggeredFlickPosture { get; private set; }
         private bool hasReference;
         private bool hasManualReset;
         private bool orientationInitialized;
@@ -68,6 +73,9 @@ namespace NintrollerLib
         private int gravityStableSampleCount;
         private int prevRawX, prevRawY, prevRawZ;
         private bool hasPrevRaw;
+        private double flickPulseRemaining;
+        private double flickCooldownRemaining;
+        private bool flickNeedsRearm;
         private ushort fastZeroY, fastZeroZ, fastZeroX;
         private ushort fastScaleY, fastScaleZ, fastScaleX;
         private byte fastDegreesDiv6;
@@ -89,6 +97,12 @@ namespace NintrollerLib
                 if (values.gravityCorrectionStrength < 0.05 ||
                     values.gravityCorrectionStrength > 1)
                     values.gravityCorrectionStrength = GyroCalibration.Default.gravityCorrectionStrength;
+                if (values.flickThreshold <= 0)
+                    values.flickThreshold = GyroCalibration.Default.flickThreshold;
+                if (values.flickPulseMs <= 0)
+                    values.flickPulseMs = GyroCalibration.Default.flickPulseMs;
+                if (values.flickCooldownMs <= 0)
+                    values.flickCooldownMs = GyroCalibration.Default.flickCooldownMs;
                 return values;
             }
         }
@@ -353,6 +367,111 @@ namespace NintrollerLib
             }
 
             UpdateOrientationOutputs();
+            UpdateFlickDetector(dt);
+        }
+
+        private void UpdateFlickDetector(double dt)
+        {
+            if (flickPulseRemaining > 0)
+            {
+                flickPulseRemaining = Math.Max(0, flickPulseRemaining - dt);
+                if (flickPulseRemaining <= 0)
+                    ActiveFlick = GyroFlickDirection.None;
+            }
+
+            if (flickCooldownRemaining > 0)
+                flickCooldownRemaining = Math.Max(0, flickCooldownRemaining - dt);
+
+            GyroCalibration values = EffectiveCalibration;
+            double threshold = Math.Max(20d, values.flickThreshold);
+            double rearmThreshold = threshold * 0.4d;
+
+            Quaternion rel = GetEffectiveRelativeOrientation();
+            Vector3 worldOmega = rel.Rotate(new Vector3(SpeedAngleX, SpeedAngleY, SpeedAngleZ));
+            double yawRightSpeed = worldOmega.Y;
+            double pitchUpSpeed = -worldOmega.X;
+            double rollTwistCwSpeed = -worldOmega.Z;
+            double speed2D = Math.Sqrt(yawRightSpeed * yawRightSpeed + pitchUpSpeed * pitchUpSpeed);
+            double absRoll = Math.Abs(rollTwistCwSpeed);
+
+            if (flickNeedsRearm)
+            {
+                if (speed2D < rearmThreshold && absRoll < rearmThreshold)
+                    flickNeedsRearm = false;
+                else
+                    return;
+            }
+
+            if (flickCooldownRemaining > 0)
+                return;
+
+            GyroFlickDirection triggered = GyroFlickDirection.None;
+            if (speed2D >= threshold && speed2D >= absRoll)
+            {
+                double angleDeg = Math.Atan2(yawRightSpeed, pitchUpSpeed) * (180d / Math.PI);
+                triggered = ClassifyFlickDirection(angleDeg, values.flickEightWay);
+            }
+            else if (absRoll >= threshold)
+            {
+                triggered = rollTwistCwSpeed > 0 ? GyroFlickDirection.RollRight : GyroFlickDirection.RollLeft;
+            }
+
+            if (triggered != GyroFlickDirection.None)
+            {
+                ActiveFlick = triggered;
+                ActiveFlickPosture = CurrentPosture;
+                LastTriggeredFlick = triggered;
+                LastTriggeredFlickPosture = CurrentPosture;
+                flickPulseRemaining = Math.Max(0.02d, values.flickPulseMs / 1000d);
+                flickCooldownRemaining = Math.Max(0.04d, values.flickCooldownMs / 1000d);
+                flickNeedsRearm = true;
+            }
+        }
+
+        private static GyroFlickDirection ClassifyFlickDirection(double angleDeg, bool eightWay)
+        {
+            if (eightWay)
+            {
+                if (angleDeg >= -22.5 && angleDeg < 22.5) return GyroFlickDirection.Up;
+                if (angleDeg >= 22.5 && angleDeg < 67.5) return GyroFlickDirection.UpRight;
+                if (angleDeg >= 67.5 && angleDeg < 112.5) return GyroFlickDirection.Right;
+                if (angleDeg >= 112.5 && angleDeg < 157.5) return GyroFlickDirection.DownRight;
+                if (angleDeg >= -67.5 && angleDeg < -22.5) return GyroFlickDirection.UpLeft;
+                if (angleDeg >= -112.5 && angleDeg < -67.5) return GyroFlickDirection.Left;
+                if (angleDeg >= -157.5 && angleDeg < -112.5) return GyroFlickDirection.DownLeft;
+                return GyroFlickDirection.Down;
+            }
+
+            if (angleDeg >= -45.0 && angleDeg < 45.0) return GyroFlickDirection.Up;
+            if (angleDeg >= 45.0 && angleDeg < 135.0) return GyroFlickDirection.Right;
+            if (angleDeg >= -135.0 && angleDeg < -45.0) return GyroFlickDirection.Left;
+            return GyroFlickDirection.Down;
+        }
+
+        private void UpdatePostureState()
+        {
+            double roll = CircularDelta(RollAngle, 0);
+            const double hys = 5.0;
+
+            switch (CurrentPosture)
+            {
+                case GyroPosture.Upright:
+                    if (roll > 45.0 + hys) CurrentPosture = roll > 135.0 + hys ? GyroPosture.UpsideDown : GyroPosture.RightSide;
+                    else if (roll < -(45.0 + hys)) CurrentPosture = roll < -(135.0 + hys) ? GyroPosture.UpsideDown : GyroPosture.LeftSide;
+                    break;
+                case GyroPosture.RightSide:
+                    if (roll < 45.0 - hys) CurrentPosture = roll < -(45.0 + hys) ? GyroPosture.LeftSide : GyroPosture.Upright;
+                    else if (roll > 135.0 + hys) CurrentPosture = GyroPosture.UpsideDown;
+                    break;
+                case GyroPosture.LeftSide:
+                    if (roll > -(45.0 - hys)) CurrentPosture = roll > 45.0 + hys ? GyroPosture.RightSide : GyroPosture.Upright;
+                    else if (roll < -(135.0 + hys)) CurrentPosture = GyroPosture.UpsideDown;
+                    break;
+                case GyroPosture.UpsideDown:
+                    if (roll >= 0 && roll < 135.0 - hys) CurrentPosture = roll < 45.0 - hys ? GyroPosture.Upright : GyroPosture.RightSide;
+                    else if (roll < 0 && roll > -(135.0 - hys)) CurrentPosture = roll > -(45.0 - hys) ? GyroPosture.Upright : GyroPosture.LeftSide;
+                    break;
+            }
         }
 
         private void UpdateStationaryZeroBias(double angularSpeed)
@@ -650,6 +769,7 @@ namespace NintrollerLib
             UpX = up.X;
             UpY = up.Y;
             UpZ = up.Z;
+            UpdatePostureState();
             RefreshNormalizedAngleValues();
             RefreshNormalizedPointerValues();
         }
@@ -873,6 +993,12 @@ namespace NintrollerLib
             UpX = 0;
             UpY = 0;
             UpZ = 0;
+            CurrentPosture = GyroPosture.Upright;
+            ActiveFlick = GyroFlickDirection.None;
+            ActiveFlickPosture = GyroPosture.Upright;
+            flickPulseRemaining = 0;
+            flickCooldownRemaining = 0;
+            flickNeedsRearm = false;
             RefreshNormalizedAngleValues();
         }
 

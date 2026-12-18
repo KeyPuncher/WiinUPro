@@ -34,9 +34,9 @@
                         <Ellipse x:Name="irPoint4" Fill="{StaticResource IRSensorPoint}" Height="5" Canvas.Left="0" StrokeThickness="0" Canvas.Top="0" Width="5" Visibility="Hidden"/>
                     </Canvas>
                     <!-- Accelerometer -->
-                    <local:ArcGauge x:Name="gaugeAccelX" LabelText="X" Mode="Needle" AccentColor="#FFCC88" Margin="205,273,210,250"/>
-                    <local:ArcGauge x:Name="gaugeAccelY" LabelText="Y" Mode="Needle" AccentColor="#88CCFF" Margin="205,368,210,200"/>
-                    <local:ArcGauge x:Name="gaugeAccelZ" LabelText="Z" Mode="Needle" AccentColor="#AAFFAA" Margin="205,465,210,150"/>
+                    <local:ArcGauge x:Name="gaugeAccelX" LabelText="X" LabelForeground="#CC333333" Mode="Needle" AccentColor="#FFCC88" Margin="205,273,210,250"/>
+                    <local:ArcGauge x:Name="gaugeAccelY" LabelText="Y" LabelForeground="#CC333333" Mode="Needle" AccentColor="#88CCFF" Margin="205,368,210,200"/>
+                    <local:ArcGauge x:Name="gaugeAccelZ" LabelText="Z" LabelForeground="#CC333333" Mode="Needle" AccentColor="#AAFFAA" Margin="205,465,210,150"/>
                 </Grid>
                 <!-- Gyroscope (if connected) -->
                 <Border x:Name="viewGyroRow" Visibility="Visible" Width="328" Height="526" Canvas.Left="402" Canvas.Top="162"

@@ -30,6 +30,10 @@ namespace WiinUPro
             DependencyProperty.Register(nameof(AccentColor), typeof(Color), typeof(ArcGauge),
                 new PropertyMetadata(Colors.White, OnAccentColorChanged));
 
+        public static readonly DependencyProperty LabelForegroundProperty =
+            DependencyProperty.Register(nameof(LabelForeground), typeof(Brush), typeof(ArcGauge),
+                new PropertyMetadata(new SolidColorBrush(Color.FromArgb(0xFF, 0xEB, 0xF1, 0xF1)), OnLabelForegroundChanged));
+
         /// Normalized value [-1.0, 1.0]
         public double Value
         {
@@ -53,6 +57,12 @@ namespace WiinUPro
         {
             get => (Color)GetValue(AccentColorProperty);
             set => SetValue(AccentColorProperty, value);
+        }
+
+        public Brush LabelForeground
+        {
+            get => (Brush)GetValue(LabelForegroundProperty);
+            set => SetValue(LabelForegroundProperty, value);
         }
 
         public ArcGauge()
@@ -138,6 +148,13 @@ namespace WiinUPro
         private static void OnAccentColorChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             ((ArcGauge)d).ApplyAccentColor();
+        }
+
+        private static void OnLabelForegroundChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var g = (ArcGauge)d;
+            if (g.labelBlock != null)
+                g.labelBlock.Foreground = (Brush)e.NewValue;
         }
     }
 }

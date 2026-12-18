@@ -271,6 +271,45 @@ namespace NintrollerLib
             public const string ANGLE_Y_NEG = "mpAngleYNeg"; // Yaw right half
             public const string ANGLE_Z_POS = "mpAngleZPos"; // Roll forward half
             public const string ANGLE_Z_NEG = "mpAngleZNeg"; // Roll backward half
+
+            // Held orientation posture states (0 or 1)
+            public const string POSTURE_UPRIGHT     = "mpPostureUpright";
+            public const string POSTURE_LEFT_SIDE   = "mpPostureLeftSide";
+            public const string POSTURE_RIGHT_SIDE  = "mpPostureRightSide";
+            public const string POSTURE_UPSIDE_DOWN = "mpPostureUpsideDown";
+
+            // Universal world-space flick / tap impulses (0 or 1 pulse)
+            public const string FLICK_UP         = "mpFlickUp";
+            public const string FLICK_DOWN       = "mpFlickDown";
+            public const string FLICK_LEFT       = "mpFlickLeft";
+            public const string FLICK_RIGHT      = "mpFlickRight";
+            public const string FLICK_UP_LEFT    = "mpFlickUpLeft";
+            public const string FLICK_UP_RIGHT   = "mpFlickUpRight";
+            public const string FLICK_DOWN_LEFT  = "mpFlickDownLeft";
+            public const string FLICK_DOWN_RIGHT = "mpFlickDownRight";
+            public const string FLICK_ROLL_LEFT  = "mpFlickRollLeft";
+            public const string FLICK_ROLL_RIGHT = "mpFlickRollRight";
+
+            // Orientation-qualified world-space flick impulses (0 or 1 pulse)
+            public const string UPRIGHT_FLICK_UP    = "mpUprightFlickUp";
+            public const string UPRIGHT_FLICK_DOWN  = "mpUprightFlickDown";
+            public const string UPRIGHT_FLICK_LEFT  = "mpUprightFlickLeft";
+            public const string UPRIGHT_FLICK_RIGHT = "mpUprightFlickRight";
+
+            public const string LEFT_SIDE_FLICK_UP    = "mpLeftSideFlickUp";
+            public const string LEFT_SIDE_FLICK_DOWN  = "mpLeftSideFlickDown";
+            public const string LEFT_SIDE_FLICK_LEFT  = "mpLeftSideFlickLeft";
+            public const string LEFT_SIDE_FLICK_RIGHT = "mpLeftSideFlickRight";
+
+            public const string RIGHT_SIDE_FLICK_UP    = "mpRightSideFlickUp";
+            public const string RIGHT_SIDE_FLICK_DOWN  = "mpRightSideFlickDown";
+            public const string RIGHT_SIDE_FLICK_LEFT  = "mpRightSideFlickLeft";
+            public const string RIGHT_SIDE_FLICK_RIGHT = "mpRightSideFlickRight";
+
+            public const string UPSIDE_DOWN_FLICK_UP    = "mpUpsideDownFlickUp";
+            public const string UPSIDE_DOWN_FLICK_DOWN  = "mpUpsideDownFlickDown";
+            public const string UPSIDE_DOWN_FLICK_LEFT  = "mpUpsideDownFlickLeft";
+            public const string UPSIDE_DOWN_FLICK_RIGHT = "mpUpsideDownFlickRight";
         }
 
 

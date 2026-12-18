@@ -148,17 +148,86 @@ namespace NintrollerLib
             }
         }
 
+        private static readonly string[] MotionPlusInputKeys = new string[]
+        {
+            INPUT_NAMES.MOTION_PLUS.RAW_X,
+            INPUT_NAMES.MOTION_PLUS.RAW_Y,
+            INPUT_NAMES.MOTION_PLUS.RAW_Z,
+            INPUT_NAMES.MOTION_PLUS.UP,
+            INPUT_NAMES.MOTION_PLUS.DOWN,
+            INPUT_NAMES.MOTION_PLUS.LEFT,
+            INPUT_NAMES.MOTION_PLUS.RIGHT,
+            INPUT_NAMES.MOTION_PLUS.SPEED_X,
+            INPUT_NAMES.MOTION_PLUS.SPEED_Y,
+            INPUT_NAMES.MOTION_PLUS.SPEED_Z,
+            INPUT_NAMES.MOTION_PLUS.ANGLE_X,
+            INPUT_NAMES.MOTION_PLUS.ANGLE_Y,
+            INPUT_NAMES.MOTION_PLUS.ANGLE_Z,
+            INPUT_NAMES.MOTION_PLUS.POINTING_X,
+            INPUT_NAMES.MOTION_PLUS.POINTING_Y,
+            INPUT_NAMES.MOTION_PLUS.POINTING_Z,
+            INPUT_NAMES.MOTION_PLUS.POINTER_X,
+            INPUT_NAMES.MOTION_PLUS.POINTER_Y,
+            INPUT_NAMES.MOTION_PLUS.SPEED_X_POS,
+            INPUT_NAMES.MOTION_PLUS.SPEED_X_NEG,
+            INPUT_NAMES.MOTION_PLUS.SPEED_Y_POS,
+            INPUT_NAMES.MOTION_PLUS.SPEED_Y_NEG,
+            INPUT_NAMES.MOTION_PLUS.SPEED_Z_POS,
+            INPUT_NAMES.MOTION_PLUS.SPEED_Z_NEG,
+            INPUT_NAMES.MOTION_PLUS.ANGLE_X_POS,
+            INPUT_NAMES.MOTION_PLUS.ANGLE_X_NEG,
+            INPUT_NAMES.MOTION_PLUS.ANGLE_Y_POS,
+            INPUT_NAMES.MOTION_PLUS.ANGLE_Y_NEG,
+            INPUT_NAMES.MOTION_PLUS.ANGLE_Z_POS,
+            INPUT_NAMES.MOTION_PLUS.ANGLE_Z_NEG,
+            INPUT_NAMES.MOTION_PLUS.POSTURE_UPRIGHT,
+            INPUT_NAMES.MOTION_PLUS.POSTURE_LEFT_SIDE,
+            INPUT_NAMES.MOTION_PLUS.POSTURE_RIGHT_SIDE,
+            INPUT_NAMES.MOTION_PLUS.POSTURE_UPSIDE_DOWN,
+            INPUT_NAMES.MOTION_PLUS.FLICK_UP,
+            INPUT_NAMES.MOTION_PLUS.FLICK_DOWN,
+            INPUT_NAMES.MOTION_PLUS.FLICK_LEFT,
+            INPUT_NAMES.MOTION_PLUS.FLICK_RIGHT,
+            INPUT_NAMES.MOTION_PLUS.FLICK_UP_LEFT,
+            INPUT_NAMES.MOTION_PLUS.FLICK_UP_RIGHT,
+            INPUT_NAMES.MOTION_PLUS.FLICK_DOWN_LEFT,
+            INPUT_NAMES.MOTION_PLUS.FLICK_DOWN_RIGHT,
+            INPUT_NAMES.MOTION_PLUS.FLICK_ROLL_LEFT,
+            INPUT_NAMES.MOTION_PLUS.FLICK_ROLL_RIGHT,
+            INPUT_NAMES.MOTION_PLUS.UPRIGHT_FLICK_UP,
+            INPUT_NAMES.MOTION_PLUS.UPRIGHT_FLICK_DOWN,
+            INPUT_NAMES.MOTION_PLUS.UPRIGHT_FLICK_LEFT,
+            INPUT_NAMES.MOTION_PLUS.UPRIGHT_FLICK_RIGHT,
+            INPUT_NAMES.MOTION_PLUS.LEFT_SIDE_FLICK_UP,
+            INPUT_NAMES.MOTION_PLUS.LEFT_SIDE_FLICK_DOWN,
+            INPUT_NAMES.MOTION_PLUS.LEFT_SIDE_FLICK_LEFT,
+            INPUT_NAMES.MOTION_PLUS.LEFT_SIDE_FLICK_RIGHT,
+            INPUT_NAMES.MOTION_PLUS.RIGHT_SIDE_FLICK_UP,
+            INPUT_NAMES.MOTION_PLUS.RIGHT_SIDE_FLICK_DOWN,
+            INPUT_NAMES.MOTION_PLUS.RIGHT_SIDE_FLICK_LEFT,
+            INPUT_NAMES.MOTION_PLUS.RIGHT_SIDE_FLICK_RIGHT,
+            INPUT_NAMES.MOTION_PLUS.UPSIDE_DOWN_FLICK_UP,
+            INPUT_NAMES.MOTION_PLUS.UPSIDE_DOWN_FLICK_DOWN,
+            INPUT_NAMES.MOTION_PLUS.UPSIDE_DOWN_FLICK_LEFT,
+            INPUT_NAMES.MOTION_PLUS.UPSIDE_DOWN_FLICK_RIGHT,
+        };
+
         public float GetValue(string input)
         {
-            if (!MotionPlusConnected && IsMotionPlusInput(input))
-                return 0;
+            if (IsMotionPlusInput(input))
+                return MotionPlusConnected ? GetMotionPlusValue(input) : 0f;
 
-            double normSpeedX = MotionPlusConnected ? gyroscope.SpeedX : 0;
-            double normSpeedY = MotionPlusConnected ? gyroscope.SpeedY : 0;
-            double normSpeedZ = MotionPlusConnected ? gyroscope.SpeedZ : 0;
-            double normAngleX = MotionPlusConnected ? gyroscope.Pitch : 0;
-            double normAngleY = MotionPlusConnected ? gyroscope.Yaw : 0;
-            double normAngleZ = MotionPlusConnected ? gyroscope.Roll : 0;
+            return wiimote.GetValue(input);
+        }
+
+        private float GetMotionPlusValue(string input)
+        {
+            double normSpeedX = gyroscope.SpeedX;
+            double normSpeedY = gyroscope.SpeedY;
+            double normSpeedZ = gyroscope.SpeedZ;
+            double normAngleX = gyroscope.Pitch;
+            double normAngleY = gyroscope.Yaw;
+            double normAngleZ = gyroscope.Roll;
 
             switch (input)
             {
@@ -197,9 +266,50 @@ namespace NintrollerLib
                 case INPUT_NAMES.MOTION_PLUS.ANGLE_Y_NEG: return normAngleY < 0 ? (float)-normAngleY : 0f;
                 case INPUT_NAMES.MOTION_PLUS.ANGLE_Z_POS: return normAngleZ > 0 ? (float)normAngleZ : 0f;
                 case INPUT_NAMES.MOTION_PLUS.ANGLE_Z_NEG: return normAngleZ < 0 ? (float)-normAngleZ : 0f;
+
+                case INPUT_NAMES.MOTION_PLUS.POSTURE_UPRIGHT: return gyroscope.CurrentPosture == GyroPosture.Upright ? 1f : 0f;
+                case INPUT_NAMES.MOTION_PLUS.POSTURE_LEFT_SIDE: return gyroscope.CurrentPosture == GyroPosture.LeftSide ? 1f : 0f;
+                case INPUT_NAMES.MOTION_PLUS.POSTURE_RIGHT_SIDE: return gyroscope.CurrentPosture == GyroPosture.RightSide ? 1f : 0f;
+                case INPUT_NAMES.MOTION_PLUS.POSTURE_UPSIDE_DOWN: return gyroscope.CurrentPosture == GyroPosture.UpsideDown ? 1f : 0f;
+
+                case INPUT_NAMES.MOTION_PLUS.FLICK_UP: return gyroscope.ActiveFlick == GyroFlickDirection.Up ? 1f : 0f;
+                case INPUT_NAMES.MOTION_PLUS.FLICK_DOWN: return gyroscope.ActiveFlick == GyroFlickDirection.Down ? 1f : 0f;
+                case INPUT_NAMES.MOTION_PLUS.FLICK_LEFT: return gyroscope.ActiveFlick == GyroFlickDirection.Left ? 1f : 0f;
+                case INPUT_NAMES.MOTION_PLUS.FLICK_RIGHT: return gyroscope.ActiveFlick == GyroFlickDirection.Right ? 1f : 0f;
+                case INPUT_NAMES.MOTION_PLUS.FLICK_UP_LEFT: return gyroscope.ActiveFlick == GyroFlickDirection.UpLeft ? 1f : 0f;
+                case INPUT_NAMES.MOTION_PLUS.FLICK_UP_RIGHT: return gyroscope.ActiveFlick == GyroFlickDirection.UpRight ? 1f : 0f;
+                case INPUT_NAMES.MOTION_PLUS.FLICK_DOWN_LEFT: return gyroscope.ActiveFlick == GyroFlickDirection.DownLeft ? 1f : 0f;
+                case INPUT_NAMES.MOTION_PLUS.FLICK_DOWN_RIGHT: return gyroscope.ActiveFlick == GyroFlickDirection.DownRight ? 1f : 0f;
+                case INPUT_NAMES.MOTION_PLUS.FLICK_ROLL_LEFT: return gyroscope.ActiveFlick == GyroFlickDirection.RollLeft ? 1f : 0f;
+                case INPUT_NAMES.MOTION_PLUS.FLICK_ROLL_RIGHT: return gyroscope.ActiveFlick == GyroFlickDirection.RollRight ? 1f : 0f;
+
+                case INPUT_NAMES.MOTION_PLUS.UPRIGHT_FLICK_UP: return PostureFlick(GyroPosture.Upright, GyroFlickDirection.Up);
+                case INPUT_NAMES.MOTION_PLUS.UPRIGHT_FLICK_DOWN: return PostureFlick(GyroPosture.Upright, GyroFlickDirection.Down);
+                case INPUT_NAMES.MOTION_PLUS.UPRIGHT_FLICK_LEFT: return PostureFlick(GyroPosture.Upright, GyroFlickDirection.Left);
+                case INPUT_NAMES.MOTION_PLUS.UPRIGHT_FLICK_RIGHT: return PostureFlick(GyroPosture.Upright, GyroFlickDirection.Right);
+
+                case INPUT_NAMES.MOTION_PLUS.LEFT_SIDE_FLICK_UP: return PostureFlick(GyroPosture.LeftSide, GyroFlickDirection.Up);
+                case INPUT_NAMES.MOTION_PLUS.LEFT_SIDE_FLICK_DOWN: return PostureFlick(GyroPosture.LeftSide, GyroFlickDirection.Down);
+                case INPUT_NAMES.MOTION_PLUS.LEFT_SIDE_FLICK_LEFT: return PostureFlick(GyroPosture.LeftSide, GyroFlickDirection.Left);
+                case INPUT_NAMES.MOTION_PLUS.LEFT_SIDE_FLICK_RIGHT: return PostureFlick(GyroPosture.LeftSide, GyroFlickDirection.Right);
+
+                case INPUT_NAMES.MOTION_PLUS.RIGHT_SIDE_FLICK_UP: return PostureFlick(GyroPosture.RightSide, GyroFlickDirection.Up);
+                case INPUT_NAMES.MOTION_PLUS.RIGHT_SIDE_FLICK_DOWN: return PostureFlick(GyroPosture.RightSide, GyroFlickDirection.Down);
+                case INPUT_NAMES.MOTION_PLUS.RIGHT_SIDE_FLICK_LEFT: return PostureFlick(GyroPosture.RightSide, GyroFlickDirection.Left);
+                case INPUT_NAMES.MOTION_PLUS.RIGHT_SIDE_FLICK_RIGHT: return PostureFlick(GyroPosture.RightSide, GyroFlickDirection.Right);
+
+                case INPUT_NAMES.MOTION_PLUS.UPSIDE_DOWN_FLICK_UP: return PostureFlick(GyroPosture.UpsideDown, GyroFlickDirection.Up);
+                case INPUT_NAMES.MOTION_PLUS.UPSIDE_DOWN_FLICK_DOWN: return PostureFlick(GyroPosture.UpsideDown, GyroFlickDirection.Down);
+                case INPUT_NAMES.MOTION_PLUS.UPSIDE_DOWN_FLICK_LEFT: return PostureFlick(GyroPosture.UpsideDown, GyroFlickDirection.Left);
+                case INPUT_NAMES.MOTION_PLUS.UPSIDE_DOWN_FLICK_RIGHT: return PostureFlick(GyroPosture.UpsideDown, GyroFlickDirection.Right);
             }
 
-            return wiimote.GetValue(input);
+            return 0f;
+        }
+
+        private float PostureFlick(GyroPosture posture, GyroFlickDirection direction)
+        {
+            return (gyroscope.ActiveFlickPosture == posture && gyroscope.ActiveFlick == direction) ? 1f : 0f;
         }
 
         private bool IsMotionPlusInput(string input)
@@ -345,52 +455,11 @@ namespace NintrollerLib
                 yield return input;
             }
 
-            double normSpeedX = MotionPlusConnected ? gyroscope.SpeedX : 0;
-            double normSpeedY = MotionPlusConnected ? gyroscope.SpeedY : 0;
-            double normSpeedZ = MotionPlusConnected ? gyroscope.SpeedZ : 0;
-            double normAngleX = MotionPlusConnected ? gyroscope.Pitch : 0;
-            double normAngleY = MotionPlusConnected ? gyroscope.Yaw : 0;
-            double normAngleZ = MotionPlusConnected ? gyroscope.Roll : 0;
-
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.RAW_X, MotionPlusConnected ? gyroscope.rawX : 0);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.RAW_Y, MotionPlusConnected ? gyroscope.rawY : 0);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.RAW_Z, MotionPlusConnected ? gyroscope.rawZ : 0);
-
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.UP, normAngleX > 0 ? (float)normAngleX : 0f);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.DOWN, normAngleX < 0 ? (float)-normAngleX : 0f);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.LEFT, normAngleY < 0 ? (float)-normAngleY : 0f);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.RIGHT, normAngleY > 0 ? (float)normAngleY : 0f);
-
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_X, (float)normSpeedX);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_Y, (float)normSpeedY);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_Z, (float)normSpeedZ);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_X, (float)normAngleX);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_Y, (float)normAngleY);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_Z, (float)normAngleZ);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.POINTING_X,
-                MotionPlusConnected ? (float)gyroscope.PointingX : 0);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.POINTING_Y,
-                MotionPlusConnected ? (float)gyroscope.PointingY : 0);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.POINTING_Z,
-                MotionPlusConnected ? (float)gyroscope.PointingZ : 0);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.POINTER_X,
-                MotionPlusConnected ? (float)gyroscope.PointerX : 0);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.POINTER_Y,
-                MotionPlusConnected ? (float)gyroscope.PointerY : 0);
-
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_X_POS, normSpeedX > 0 ? (float)normSpeedX : 0f);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_X_NEG, normSpeedX < 0 ? (float)-normSpeedX : 0f);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_Y_POS, normSpeedY > 0 ? (float)normSpeedY : 0f);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_Y_NEG, normSpeedY < 0 ? (float)-normSpeedY : 0f);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_Z_POS, normSpeedZ > 0 ? (float)normSpeedZ : 0f);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.SPEED_Z_NEG, normSpeedZ < 0 ? (float)-normSpeedZ : 0f);
-
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_X_POS, normAngleX > 0 ? (float)normAngleX : 0f);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_X_NEG, normAngleX < 0 ? (float)-normAngleX : 0f);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_Y_POS, normAngleY > 0 ? (float)normAngleY : 0f);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_Y_NEG, normAngleY < 0 ? (float)-normAngleY : 0f);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_Z_POS, normAngleZ > 0 ? (float)normAngleZ : 0f);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.MOTION_PLUS.ANGLE_Z_NEG, normAngleZ < 0 ? (float)-normAngleZ : 0f);
+            for (int i = 0; i < MotionPlusInputKeys.Length; i++)
+            {
+                string key = MotionPlusInputKeys[i];
+                yield return new KeyValuePair<string, float>(key, MotionPlusConnected ? GetMotionPlusValue(key) : 0f);
+            }
         }
 
         IEnumerator IEnumerable.GetEnumerator()

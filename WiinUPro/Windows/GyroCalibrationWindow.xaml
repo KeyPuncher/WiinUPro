@@ -357,6 +357,124 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
+
+            <!-- Hotspots & Flicks -->
+            <TabItem Header="Hotspots &amp; Flicks">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid Margin="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="230"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <TextBlock Text="Directional Flicks &amp; Held Postures" Foreground="#FFEBF1F1" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
+                            <TextBlock Text="Quick wrist flicks in room space trigger both a universal flick (mpFlick*) and the held stance flick (mpUprightFlick*, mpLeftSideFlick*, mpRightSideFlick*, mpUpsideDownFlick*)."
+                                       Foreground="#FFBEC3C7" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+                            <TextBlock Text="Flick Trigger Speed (°/s)" Foreground="#FFEBF1F1" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="70"/>
+                                </Grid.ColumnDefinitions>
+                                <Slider x:Name="sliderFlickThreshold" Style="{StaticResource BasicSliderStyle}" Minimum="40" Maximum="600" Value="160"
+                                        ValueChanged="SliderFlickThreshold_ValueChanged" TickFrequency="10" IsSnapToTickEnabled="True"/>
+                                <TextBlock Grid.Column="1" x:Name="lblFlickThreshold" Text="160 °/s" Foreground="#FFEBF1F1" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <TextBlock Text="Flick Pulse Width (ms)" Foreground="#FFEBF1F1" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="70"/>
+                                </Grid.ColumnDefinitions>
+                                <Slider x:Name="sliderFlickPulse" Style="{StaticResource BasicSliderStyle}" Minimum="30" Maximum="300" Value="90"
+                                        ValueChanged="SliderFlickPulse_ValueChanged" TickFrequency="10" IsSnapToTickEnabled="True"/>
+                                <TextBlock Grid.Column="1" x:Name="lblFlickPulse" Text="90 ms" Foreground="#FFEBF1F1" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <TextBlock Text="Rebound Cooldown (ms)" Foreground="#FFEBF1F1" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="70"/>
+                                </Grid.ColumnDefinitions>
+                                <Slider x:Name="sliderFlickCooldown" Style="{StaticResource BasicSliderStyle}" Minimum="80" Maximum="600" Value="240"
+                                        ValueChanged="SliderFlickCooldown_ValueChanged" TickFrequency="10" IsSnapToTickEnabled="True"/>
+                                <TextBlock Grid.Column="1" x:Name="lblFlickCooldown" Text="240 ms" Foreground="#FFEBF1F1" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <CheckBox x:Name="chkFlickEightWay" Content="Enable 8-way diagonal flicks (Up-Left, Up-Right, Down-Left, Down-Right)"
+                                      Foreground="#FFEBF1F1" Style="{StaticResource CheckBoxStyle}"
+                                      Checked="ChkFlickEightWay_Changed" Unchecked="ChkFlickEightWay_Changed"/>
+                        </StackPanel>
+
+                        <!-- Live Posture & Flick Radar -->
+                        <StackPanel Grid.Column="1" VerticalAlignment="Top">
+                            <TextBlock Text="Live Posture &amp; Flick Pad" Foreground="#FFEBF1F1" FontWeight="Bold" Margin="0,0,0,6" TextAlignment="Center"/>
+
+                            <UniformGrid Columns="2" Margin="0,0,0,8">
+                                <Border x:Name="postureUprightBadge" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" CornerRadius="3" Padding="4,3" Margin="2">
+                                    <TextBlock Text="Upright" Foreground="#FFEBF1F1" FontSize="10.5" TextAlignment="Center"/>
+                                </Border>
+                                <Border x:Name="postureLeftSideBadge" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" CornerRadius="3" Padding="4,3" Margin="2">
+                                    <TextBlock Text="Left Side" Foreground="#FFEBF1F1" FontSize="10.5" TextAlignment="Center"/>
+                                </Border>
+                                <Border x:Name="postureRightSideBadge" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" CornerRadius="3" Padding="4,3" Margin="2">
+                                    <TextBlock Text="Right Side" Foreground="#FFEBF1F1" FontSize="10.5" TextAlignment="Center"/>
+                                </Border>
+                                <Border x:Name="postureUpsideDownBadge" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" CornerRadius="3" Padding="4,3" Margin="2">
+                                    <TextBlock Text="Upside Down" Foreground="#FFEBF1F1" FontSize="10.5" TextAlignment="Center"/>
+                                </Border>
+                            </UniformGrid>
+
+                            <UniformGrid Columns="3" Margin="0,0,0,6">
+                                <Border x:Name="flickUpLeftCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
+                                    <TextBlock Text="UL" Foreground="#FFBEC3C7" FontSize="10.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <Border x:Name="flickUpCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
+                                    <TextBlock Text="UP" Foreground="#FFEBF1F1" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <Border x:Name="flickUpRightCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
+                                    <TextBlock Text="UR" Foreground="#FFBEC3C7" FontSize="10.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+
+                                <Border x:Name="flickLeftCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
+                                    <TextBlock Text="LEFT" Foreground="#FFEBF1F1" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <Grid Margin="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border x:Name="flickRollLeftCell" Grid.Column="0" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="0,0,1,0">
+                                        <TextBlock Text="CCW" Foreground="#FFBEC3C7" FontSize="9.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="flickRollRightCell" Grid.Column="1" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="1,0,0,0">
+                                        <TextBlock Text="CW" Foreground="#FFBEC3C7" FontSize="9.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </Grid>
+                                <Border x:Name="flickRightCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
+                                    <TextBlock Text="RIGHT" Foreground="#FFEBF1F1" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+
+                                <Border x:Name="flickDownLeftCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
+                                    <TextBlock Text="DL" Foreground="#FFBEC3C7" FontSize="10.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <Border x:Name="flickDownCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
+                                    <TextBlock Text="DOWN" Foreground="#FFEBF1F1" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <Border x:Name="flickDownRightCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
+                                    <TextBlock Text="DR" Foreground="#FFBEC3C7" FontSize="10.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </UniformGrid>
+
+                            <TextBlock x:Name="lblLastFlick" Text="Last Flick: None" Foreground="#FFBEC3C7" FontSize="11" TextAlignment="Center" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
         </TabControl>
 
         <!-- Bottom Action Bar -->

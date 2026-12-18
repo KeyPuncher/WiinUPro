@@ -160,6 +160,45 @@ namespace WiinUPro.Windows
             tiltDeadzoneRing.Height = ringH;
             Canvas.SetLeft(tiltDeadzoneRing, 90d - ringW * 0.5d);
             Canvas.SetTop(tiltDeadzoneRing, 90d - ringH * 0.5d);
+
+            UpdateHotspotVisualizers(gyro, available);
+        }
+
+        private void UpdateHotspotVisualizers(Gyroscope gyro, bool available)
+        {
+            Brush inactiveBg = new SolidColorBrush(Color.FromRgb(0x18, 0x1C, 0x20));
+            Brush postureActiveBg = new SolidColorBrush(Color.FromRgb(0x1D, 0x4E, 0x89));
+            Brush flickActiveBg = new SolidColorBrush(Color.FromRgb(0xC9, 0x64, 0x18));
+            Brush diagonalDisabledBg = new SolidColorBrush(Color.FromRgb(0x12, 0x14, 0x17));
+
+            GyroPosture posture = available ? gyro.CurrentPosture : GyroPosture.Upright;
+            postureUprightBadge.Background = available && posture == GyroPosture.Upright ? postureActiveBg : inactiveBg;
+            postureLeftSideBadge.Background = available && posture == GyroPosture.LeftSide ? postureActiveBg : inactiveBg;
+            postureRightSideBadge.Background = available && posture == GyroPosture.RightSide ? postureActiveBg : inactiveBg;
+            postureUpsideDownBadge.Background = available && posture == GyroPosture.UpsideDown ? postureActiveBg : inactiveBg;
+
+            GyroFlickDirection activeFlick = available ? gyro.ActiveFlick : GyroFlickDirection.None;
+            bool eightWay = chkFlickEightWay.IsChecked ?? false;
+            flickUpCell.Background = activeFlick == GyroFlickDirection.Up ? flickActiveBg : inactiveBg;
+            flickDownCell.Background = activeFlick == GyroFlickDirection.Down ? flickActiveBg : inactiveBg;
+            flickLeftCell.Background = activeFlick == GyroFlickDirection.Left ? flickActiveBg : inactiveBg;
+            flickRightCell.Background = activeFlick == GyroFlickDirection.Right ? flickActiveBg : inactiveBg;
+            flickRollLeftCell.Background = activeFlick == GyroFlickDirection.RollLeft ? flickActiveBg : inactiveBg;
+            flickRollRightCell.Background = activeFlick == GyroFlickDirection.RollRight ? flickActiveBg : inactiveBg;
+
+            flickUpLeftCell.Background = !eightWay ? diagonalDisabledBg : (activeFlick == GyroFlickDirection.UpLeft ? flickActiveBg : inactiveBg);
+            flickUpRightCell.Background = !eightWay ? diagonalDisabledBg : (activeFlick == GyroFlickDirection.UpRight ? flickActiveBg : inactiveBg);
+            flickDownLeftCell.Background = !eightWay ? diagonalDisabledBg : (activeFlick == GyroFlickDirection.DownLeft ? flickActiveBg : inactiveBg);
+            flickDownRightCell.Background = !eightWay ? diagonalDisabledBg : (activeFlick == GyroFlickDirection.DownRight ? flickActiveBg : inactiveBg);
+            double diagOpacity = eightWay ? 1.0 : 0.35;
+            flickUpLeftCell.Opacity = diagOpacity;
+            flickUpRightCell.Opacity = diagOpacity;
+            flickDownLeftCell.Opacity = diagOpacity;
+            flickDownRightCell.Opacity = diagOpacity;
+
+            lblLastFlick.Text = available && gyro.LastTriggeredFlick != GyroFlickDirection.None
+                ? $"Last Flick: {gyro.LastTriggeredFlickPosture} + {gyro.LastTriggeredFlick}"
+                : "Last Flick: None";
         }
 
         private static GyroCalibration SanitizeCalibration(GyroCalibration cal)
@@ -182,6 +221,9 @@ namespace WiinUPro.Windows
                 cal.pointerMinY = -45.0;
                 cal.pointerMaxY = 45.0;
             }
+            if (cal.flickThreshold <= 0) cal.flickThreshold = GyroCalibration.Default.flickThreshold;
+            if (cal.flickPulseMs <= 0) cal.flickPulseMs = GyroCalibration.Default.flickPulseMs;
+            if (cal.flickCooldownMs <= 0) cal.flickCooldownMs = GyroCalibration.Default.flickCooldownMs;
             return cal;
         }
 
@@ -243,6 +285,14 @@ namespace WiinUPro.Windows
                 sliderGravityCorrection.Value = cal.gravityCorrectionStrength;
                 lblGravityCorrection.Text = $"{cal.gravityCorrectionStrength * 100:F0}%";
 
+                sliderFlickThreshold.Value = Math.Max(40, Math.Min(600, cal.flickThreshold));
+                lblFlickThreshold.Text = $"{sliderFlickThreshold.Value:F0} °/s";
+                sliderFlickPulse.Value = Math.Max(30, Math.Min(300, cal.flickPulseMs));
+                lblFlickPulse.Text = $"{sliderFlickPulse.Value:F0} ms";
+                sliderFlickCooldown.Value = Math.Max(80, Math.Min(600, cal.flickCooldownMs));
+                lblFlickCooldown.Text = $"{sliderFlickCooldown.Value:F0} ms";
+                chkFlickEightWay.IsChecked = cal.flickEightWay;
+
                 UpdateNeutralPoseLabel();
             }
             finally
@@ -272,6 +322,11 @@ namespace WiinUPro.Windows
             _calibration.angleDeadzoneY = sliderDeadzoneY.Value;
             _calibration.angleDeadzoneZ = sliderDeadzoneZ.Value;
             _calibration.gravityCorrectionStrength = sliderGravityCorrection.Value;
+
+            _calibration.flickThreshold = sliderFlickThreshold.Value;
+            _calibration.flickPulseMs = sliderFlickPulse.Value;
+            _calibration.flickCooldownMs = sliderFlickCooldown.Value;
+            _calibration.flickEightWay = chkFlickEightWay.IsChecked ?? false;
         }
 
         private void NotifyPreviewChanged()
@@ -591,6 +646,32 @@ namespace WiinUPro.Windows
         {
             if (!IsInitialized) return;
             lblSpeedDeadzone.Text = $"{e.NewValue:F1} °/s";
+            NotifyPreviewChanged();
+        }
+
+        private void SliderFlickThreshold_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (!IsInitialized) return;
+            lblFlickThreshold.Text = $"{e.NewValue:F0} °/s";
+            NotifyPreviewChanged();
+        }
+
+        private void SliderFlickPulse_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (!IsInitialized) return;
+            lblFlickPulse.Text = $"{e.NewValue:F0} ms";
+            NotifyPreviewChanged();
+        }
+
+        private void SliderFlickCooldown_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (!IsInitialized) return;
+            lblFlickCooldown.Text = $"{e.NewValue:F0} ms";
+            NotifyPreviewChanged();
+        }
+
+        private void ChkFlickEightWay_Changed(object sender, RoutedEventArgs e)
+        {
             NotifyPreviewChanged();
         }
 
