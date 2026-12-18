@@ -61,6 +61,23 @@ namespace NintrollerLib
             deadX = calibration.deadX;
             deadY = calibration.deadY;
             deadZ = calibration.deadZ;
+
+            CopyFactoryCalibration(calibration);
+        }
+
+        public void CopyFactoryCalibration(Accelerometer calibration)
+        {
+            if (calibration.factoryOneGX == 0 &&
+                calibration.factoryOneGY == 0 &&
+                calibration.factoryOneGZ == 0)
+                return;
+
+            factoryCenterX = calibration.factoryCenterX;
+            factoryCenterY = calibration.factoryCenterY;
+            factoryCenterZ = calibration.factoryCenterZ;
+            factoryOneGX = calibration.factoryOneGX;
+            factoryOneGY = calibration.factoryOneGY;
+            factoryOneGZ = calibration.factoryOneGZ;
         }
 
         /// <summary>
@@ -126,10 +143,10 @@ namespace NintrollerLib
                 return 0;
 
             double range = oneG - center;
-            if (range <= 0)
-                return Math.Max(-1d, Math.Min(1d, (center - raw) / -range));
+            if (range == 0)
+                return 0;
 
-            return Math.Max(-1d, Math.Min(1d, (raw - center) / range));
+            return (raw - center) / range;
         }
 
         /// <summary>

@@ -132,6 +132,9 @@ namespace NintrollerLib
 
         public void SetCalibration(INintrollerState from)
         {
+            if (from is Wiimote sourceWiimote)
+                accelerometer.CopyFactoryCalibration(sourceWiimote.accelerometer);
+
             if (from.CalibrationEmpty)
             {
                 // don't apply empty calibrations

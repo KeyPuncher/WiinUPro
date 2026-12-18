@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 
 namespace NintrollerLib
@@ -19,7 +20,7 @@ namespace NintrollerLib
         public WiimotePlus(Wiimote wm)
         {
             this = new WiimotePlus();
-            _lastTicks = DateTime.UtcNow.Ticks;
+            _lastTicks = Stopwatch.GetTimestamp();
             wiimote = wm;
             gyroCalibration = GyroCalibration.Default;
             gyroscope.SetCalibration(gyroCalibration);
@@ -34,7 +35,7 @@ namespace NintrollerLib
             gyroscope = new Gyroscope();
             gyroCalibration = GyroCalibration.Default;
             gyroscope.SetCalibration(gyroCalibration);
-            _lastTicks = DateTime.UtcNow.Ticks;
+            _lastTicks = Stopwatch.GetTimestamp();
             MotionPlusConnected = false;
             MotionPlusInitializationRequired = false;
             PassthroughEnabled = false;
@@ -63,7 +64,7 @@ namespace NintrollerLib
             }
 
             InputReport reportType = (InputReport)data[0];
-            if (reportType != InputReport.BtnsAccExt)
+            if (reportType != InputReport.BtnsAccExt && reportType != InputReport.BtnsAccIRExt)
             {
                 MotionPlusConnected = false;
                 gyroscope.ClearOrientationReference();
@@ -110,38 +111,28 @@ namespace NintrollerLib
                 gyroscope.Parse(data, offset);
                 MotionPlusConnected = true;
 
-                if (gyroscope.RestCalibrationPending && wiimote.accelerometer.GravityZ < 0.5d)
-                {
-                    gyroscope.SpeedAngleX = 0;
-                    gyroscope.SpeedAngleY = 0;
-                    gyroscope.SpeedAngleZ = 0;
-                    gyroscope.RefreshNormalizedValues();
-                    _lastTicks = DateTime.UtcNow.Ticks;
-                    return;
-                }
-
-                gyroscope.AccumulateRestCalibration();
+                gyroscope.AccumulateRestCalibration(wiimote.accelerometer);
                 if (gyroscope.RestCalibrationPending)
                 {
                     gyroscope.SpeedAngleX = 0;
                     gyroscope.SpeedAngleY = 0;
                     gyroscope.SpeedAngleZ = 0;
                     gyroscope.RefreshNormalizedValues();
-                    _lastTicks = DateTime.UtcNow.Ticks;
+                    _lastTicks = Stopwatch.GetTimestamp();
                     return;
                 }
 
                 if (!gyroscope.HasOrientationReference)
                 {
-                    gyroscope.ResetOrientationReference();
-                    _lastTicks = DateTime.UtcNow.Ticks;
+                    gyroscope.ResetOrientationReference(wiimote.accelerometer);
+                    _lastTicks = Stopwatch.GetTimestamp();
                     return;
                 }
                 
-                long currentTicks = DateTime.UtcNow.Ticks;
+                long currentTicks = Stopwatch.GetTimestamp();
                 if (_lastTicks > 0)
                 {
-                    double dt = (currentTicks - _lastTicks) / (double)TimeSpan.TicksPerSecond;
+                    double dt = (currentTicks - _lastTicks) / (double)Stopwatch.Frequency;
                     gyroscope.UpdateOrientation(dt, wiimote.accelerometer);
                 }
                 _lastTicks = currentTicks;
@@ -218,7 +209,9 @@ namespace NintrollerLib
 
         public void SetCalibration(Calibrations.CalibrationPreset preset)
         {
-            wiimote.SetCalibration(preset);
+            Wiimote wm = wiimote;
+            wm.SetCalibration(preset);
+            wiimote = wm;
             gyroscope.SetCalibration(gyroCalibration);
             
             gyroscope.centerX = 8192;
@@ -234,12 +227,16 @@ namespace NintrollerLib
 
         public void SetFactoryAccelerometerCalibration(int x0, int y0, int z0, int xg, int yg, int zg)
         {
-            wiimote.SetFactoryAccelerometerCalibration(x0, y0, z0, xg, yg, zg);
+            Wiimote wm = wiimote;
+            wm.SetFactoryAccelerometerCalibration(x0, y0, z0, xg, yg, zg);
+            wiimote = wm;
         }
 
         public void SetFactoryAccelerometerCalibration(AccelerometerFactoryCalibration calibration)
         {
-            wiimote.SetFactoryAccelerometerCalibration(calibration);
+            Wiimote wm = wiimote;
+            wm.SetFactoryAccelerometerCalibration(calibration);
+            wiimote = wm;
         }
 
         public void SetMotionPlusInitializationRequired(bool required)
@@ -249,7 +246,7 @@ namespace NintrollerLib
 
         public void ResetOrientationReference()
         {
-            gyroscope.ResetOrientationReference();
+            gyroscope.ResetOrientationReference(wiimote.accelerometer);
         }
 
         public void BeginRestCalibration(int sampleCount)
@@ -261,22 +258,30 @@ namespace NintrollerLib
         {
             if (from.GetType() == typeof(WiimotePlus))
             {
-                wiimote.SetCalibration(((WiimotePlus)from).wiimote);
-                gyroscope.Calibrate(((WiimotePlus)from).gyroscope);
+                WiimotePlus other = (WiimotePlus)from;
+                Wiimote wm = wiimote;
+                wm.SetCalibration(other.wiimote);
+                wiimote = wm;
+                gyroscope.Calibrate(other.gyroscope);
+                gyroCalibration = other.gyroCalibration;
                 gyroscope.SetCalibration(gyroCalibration);
-                MotionPlusConnected = ((WiimotePlus)from).MotionPlusConnected;
-                MotionPlusInitializationRequired = ((WiimotePlus)from).MotionPlusInitializationRequired;
-                PassthroughEnabled = ((WiimotePlus)from).PassthroughEnabled;
+                MotionPlusConnected = other.MotionPlusConnected;
+                MotionPlusInitializationRequired = other.MotionPlusInitializationRequired;
+                PassthroughEnabled = other.PassthroughEnabled;
             }
             else if (from.GetType() == typeof(Wiimote))
             {
-                wiimote.SetCalibration(from);
+                Wiimote wm = wiimote;
+                wm.SetCalibration(from);
+                wiimote = wm;
             }
         }
 
         public void SetCalibration(string calibrationString)
         {
-            wiimote.SetCalibration(calibrationString);
+            Wiimote wm = wiimote;
+            wm.SetCalibration(calibrationString);
+            wiimote = wm;
 
             if (string.IsNullOrEmpty(calibrationString)) return;
 

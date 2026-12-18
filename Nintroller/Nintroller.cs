@@ -1080,6 +1080,10 @@ namespace NintrollerLib
                                         ApplyFactoryCalibration(ref motionPlusNunchuk);
                                         motionPlusNunchuk.SetPassthroughMode(true);
                                         _state = motionPlusNunchuk;
+                                        if (_calibrations.MotionPlusCalibration.CalibrationEmpty)
+                                            _state.SetCalibration(Calibrations.CalibrationPreset.Default);
+                                        else
+                                            _state.SetCalibration(_calibrations.MotionPlusCalibration);
                                         applyReport = _irMode == IRCamMode.Off
                                             ? InputReport.BtnsAccExt
                                             : InputReport.BtnsAccIRExt;
@@ -1090,6 +1094,10 @@ namespace NintrollerLib
                                         ApplyFactoryCalibration(ref motionPlusClassic);
                                         motionPlusClassic.SetPassthroughMode(true);
                                         _state = motionPlusClassic;
+                                        if (_calibrations.MotionPlusCalibration.CalibrationEmpty)
+                                            _state.SetCalibration(Calibrations.CalibrationPreset.Default);
+                                        else
+                                            _state.SetCalibration(_calibrations.MotionPlusCalibration);
                                         applyReport = _irMode == IRCamMode.Off
                                             ? InputReport.BtnsAccExt
                                             : InputReport.BtnsAccIRExt;
@@ -1935,7 +1943,6 @@ namespace NintrollerLib
             if (_state is WiimotePlus)
             {
                 WiimotePlus motionPlus = (WiimotePlus)_state;
-                motionPlus.BeginRestCalibration(60);
                 motionPlus.ResetOrientationReference();
                 _state = motionPlus;
             }

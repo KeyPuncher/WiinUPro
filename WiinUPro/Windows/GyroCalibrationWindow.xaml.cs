@@ -68,11 +68,16 @@ namespace WiinUPro.Windows
                 : available
                     ? string.Format("{0} report mode", reportMode)
                     : "Motion Plus unavailable";
-            lblReferenceStatus.Text = _resetRequested
+            string referenceStatus = _resetRequested
                 ? "Reference reset requested. The live controller will apply it when this window closes."
                 : available && gyro.HasOrientationReference
                     ? "Runtime reference active"
                     : "Reference not established";
+            if (available && gyro.GravityCorrectionActive)
+                referenceStatus += " | Gravity correction active";
+            else if (available && gyro.GravityCorrectionEligible)
+                referenceStatus += " | Gravity correction eligible";
+            lblReferenceStatus.Text = referenceStatus;
 
             lblLivePitch.Text      = $"{gyro.SpeedAngleX:F1} °/s";
             lblLiveYaw.Text        = $"{gyro.SpeedAngleY:F1} °/s";
@@ -101,6 +106,9 @@ namespace WiinUPro.Windows
             sliderAngleX.Value = cal.angleRangeX;
             sliderAngleY.Value = cal.angleRangeY;
             sliderAngleZ.Value = cal.angleRangeZ;
+            sliderGravityCorrection.Value = cal.gravityCorrectionStrength >= 0.05
+                ? Math.Min(1, cal.gravityCorrectionStrength)
+                : 0.5;
             sliderDeadzoneX.Maximum = Math.Min(40, Math.Max(0, sliderAngleX.Value - 1));
             sliderDeadzoneY.Maximum = Math.Min(40, Math.Max(0, sliderAngleY.Value - 1));
             sliderDeadzoneZ.Maximum = Math.Min(40, Math.Max(0, sliderAngleZ.Value - 1));
@@ -128,6 +136,7 @@ namespace WiinUPro.Windows
             _calibration.angleDeadzoneX = sliderDeadzoneX.Value;
             _calibration.angleDeadzoneY = sliderDeadzoneY.Value;
             _calibration.angleDeadzoneZ = sliderDeadzoneZ.Value;
+            _calibration.gravityCorrectionStrength = sliderGravityCorrection.Value;
             return true;
         }
 
@@ -218,6 +227,12 @@ namespace WiinUPro.Windows
         {
             if (IsInitialized)
                 lblDeadzoneZ.Content = $"{e.NewValue:F0}°";
+        }
+
+        private void SliderGravityCorrection_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (IsInitialized)
+                lblGravityCorrection.Content = $"{e.NewValue * 100:F0}%";
         }
 
         #endregion

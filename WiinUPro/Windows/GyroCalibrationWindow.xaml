@@ -129,6 +129,19 @@
                         <Button x:Name="btnResetOrientation" Content="Reset Orientation (Face Up)" Style="{StaticResource BasicButton}"
                                 Click="BtnResetOrientation_Click" HorizontalAlignment="Left" Margin="0,0,0,12"/>
 
+                        <TextBlock Text="Gravity correction strength" Foreground="{StaticResource TextHeader}" FontWeight="Bold" Margin="0,8,0,2"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Slider x:Name="sliderGravityCorrection" Style="{StaticResource BasicSliderStyle}" Minimum="0.05" Maximum="1" Value="0.5"
+                                    ValueChanged="SliderGravityCorrection_ValueChanged" TickFrequency="0.05"/>
+                            <Label Grid.Column="1" x:Name="lblGravityCorrection" Content="50%" Foreground="{StaticResource TextHeader}" Width="70" HorizontalContentAlignment="Right"/>
+                        </Grid>
+                        <TextBlock Text="Controls how strongly stationary accelerometer gravity corrects gyro pitch and roll. Yaw is not corrected by gravity."
+                                   Foreground="{StaticResource TextBody}" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,12"/>
+
                         <!-- Pitch Angle -->
                         <TextBlock Text="Pitch (X) Range (±°)" Foreground="{StaticResource TextHeader}" FontWeight="Bold" Margin="0,8,0,2"/>
                         <Grid>

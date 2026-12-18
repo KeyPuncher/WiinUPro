@@ -22,11 +22,24 @@ namespace NintrollerLib
         public double PointerX, PointerY;
         public double RightX, RightY, RightZ;
         public double UpX, UpY, UpZ;
+        public double MeasuredGravityX, MeasuredGravityY, MeasuredGravityZ;
+        public double PredictedGravityX, PredictedGravityY, PredictedGravityZ;
+        public double ReferenceGravityX, ReferenceGravityY, ReferenceGravityZ;
+        public double GravityCorrectionX, GravityCorrectionY, GravityCorrectionZ;
+        public bool GravityCorrectionActive;
+        public bool GravityCorrectionEligible;
+        public double GravityMagnitude;
+        public double GravityReferenceMagnitude;
+        public double GravityErrorAngle;
+        public double GravityCorrectionGain;
+        public int GravityStableSampleCount;
+        public bool GravityStationary;
+        public bool GravityCorrectionErrorValid;
         private bool hasReference;
+        private bool orientationInitialized;
         private Quaternion orientation;
         private Quaternion referenceOrientation;
         private Vector3 referenceGravityWorld;
-        private bool hasGravityReference;
 
         public int centerX, centerY, centerZ;
         private GyroCalibration calibration;
@@ -37,6 +50,11 @@ namespace NintrollerLib
         private int restCalibrationRemaining;
         private int restCalibrationSampleCount;
         private long restSumX, restSumY, restSumZ;
+        private double restGravityX, restGravityY, restGravityZ;
+        private double restGravityMagnitude;
+        private Vector3 previousMeasuredGravity;
+        private bool hasPreviousMeasuredGravity;
+        private int gravityStableSampleCount;
         private ushort fastZeroY, fastZeroZ, fastZeroX;
         private ushort fastScaleY, fastScaleZ, fastScaleX;
         private byte fastDegreesDiv6;
@@ -49,19 +67,29 @@ namespace NintrollerLib
         {
             get
             {
-                return calibration.speedMaxX > 0 &&
+                if (!(calibration.speedMaxX > 0 &&
                        calibration.speedMaxY > 0 &&
-                       calibration.speedMaxZ > 0
-                    ? calibration
-                    : GyroCalibration.Default;
+                       calibration.speedMaxZ > 0))
+                    return GyroCalibration.Default;
+
+                GyroCalibration values = calibration;
+                if (values.gravityCorrectionStrength < 0.05 ||
+                    values.gravityCorrectionStrength > 1)
+                    values.gravityCorrectionStrength = GyroCalibration.Default.gravityCorrectionStrength;
+                return values;
             }
         }
 
-        // Complementary filter weight: higher trusts gyro more, lower trusts accelerometer more
-        private const double FILTER_WEIGHT = 0.98;
         private const double MIN_SAMPLE_INTERVAL = 0.0001;
         private const double MAX_SAMPLE_INTERVAL = 0.25;
-        private const double MAX_GRAVITY_CORRECTION_SPEED = 8d;
+        private const double MAX_GRAVITY_CORRECTION_SPEED = 15d;
+        private const double GRAVITY_MAGNITUDE_TOLERANCE = 0.12d;
+        private const double GRAVITY_CORRECTION_TIME_CONSTANT = 0.35d;
+        private const double MAX_GRAVITY_VECTOR_DELTA = 0.08d;
+        private const int REQUIRED_GRAVITY_STABLE_SAMPLES = 12;
+        private const double MAX_MOVING_GRAVITY_CORRECTION_ERROR = 45d * Math.PI / 180d;
+        private const double MAX_MOVING_GRAVITY_CORRECTION_SPEED = 120d;
+        private const double MOVING_GRAVITY_CORRECTION_SCALE = 0.15d;
 
         const double UNIT_PER_DEGREE = 8192 / 595d;
         const double HIGH_SPEED_MULT = 2000 / 440d;
@@ -119,6 +147,7 @@ namespace NintrollerLib
                 return;
             }
 
+            EnsureOrientationInitialized();
             Vector3 angularVelocity = new Vector3(
                 SpeedAngleX * (Math.PI / 180d),
                 SpeedAngleY * (Math.PI / 180d),
@@ -126,64 +155,101 @@ namespace NintrollerLib
             orientation = Quaternion.Normalize(
                 orientation * Quaternion.FromAngularVelocity(angularVelocity, dt));
 
+            Vector3 worldUp = new Vector3(0, 1, 0);
+            referenceGravityWorld = worldUp;
+            ReferenceGravityX = worldUp.X;
+            ReferenceGravityY = worldUp.Y;
+            ReferenceGravityZ = worldUp.Z;
+
+            Vector3 measuredGravity = GetMeasuredGravity(acc);
+            MeasuredGravityX = measuredGravity.X;
+            MeasuredGravityY = measuredGravity.Y;
+            MeasuredGravityZ = measuredGravity.Z;
+            GravityCorrectionActive = false;
+            GravityCorrectionEligible = false;
+            GravityCorrectionGain = 0;
+            GravityStationary = false;
+            GravityCorrectionErrorValid = false;
+            GravityStableSampleCount = gravityStableSampleCount;
+            GravityMagnitude = GetGravityMagnitude(acc);
+            GravityCorrectionX = 0;
+            GravityCorrectionY = 0;
+            GravityCorrectionZ = 0;
+
             if (!hasReference)
             {
-                referenceOrientation = orientation;
+                if (measuredGravity.Length > 0)
+                {
+                    orientation = Quaternion.FromToRotation(measuredGravity, worldUp);
+                    if (GravityReferenceMagnitude <= 0)
+                        GravityReferenceMagnitude = 1d;
+                }
+                referenceOrientation = Quaternion.Identity;
                 hasReference = true;
             }
 
-            Vector3 measuredGravity = Vector3.Normalize(new Vector3(
-                acc.GravityX, acc.GravityZ, acc.GravityY));
             if (measuredGravity.Length > 0)
             {
-                if (!hasGravityReference)
-                {
-                    referenceGravityWorld = orientation.Rotate(measuredGravity);
-                    hasGravityReference = true;
-                }
+                if (GravityReferenceMagnitude <= 0)
+                    GravityReferenceMagnitude = 1d;
 
-                Vector3 predictedGravity = Quaternion.Inverse(orientation).Rotate(referenceGravityWorld);
-                double accelerationMagnitude = Math.Sqrt(
-                    acc.GravityX * acc.GravityX +
-                    acc.GravityY * acc.GravityY +
-                    acc.GravityZ * acc.GravityZ);
-                double angularSpeed = Math.Abs(SpeedAngleX) + Math.Abs(SpeedAngleY) + Math.Abs(SpeedAngleZ);
-                if (Math.Abs(accelerationMagnitude - 1d) < 0.1d &&
-                    angularSpeed < MAX_GRAVITY_CORRECTION_SPEED)
+                Vector3 predictedGravity = Quaternion.Inverse(orientation).Rotate(worldUp);
+                PredictedGravityX = predictedGravity.X;
+                PredictedGravityY = predictedGravity.Y;
+                PredictedGravityZ = predictedGravity.Z;
+                double dot = Math.Max(-1d, Math.Min(1d, Vector3.Dot(predictedGravity, measuredGravity)));
+                GravityErrorAngle = Math.Acos(dot);
+                double angularSpeed = Math.Sqrt(
+                    SpeedAngleX * SpeedAngleX +
+                    SpeedAngleY * SpeedAngleY +
+                    SpeedAngleZ * SpeedAngleZ);
+                bool magnitudeValid = GravityReferenceMagnitude > 0 &&
+                    Math.Abs(GravityMagnitude - GravityReferenceMagnitude) <=
+                    Math.Max(0.08d, GravityReferenceMagnitude * GRAVITY_MAGNITUDE_TOLERANCE);
+                double gravityVectorDelta = hasPreviousMeasuredGravity
+                    ? (measuredGravity - previousMeasuredGravity).Length
+                    : 0;
+                bool sampleStable = gravityVectorDelta <= MAX_GRAVITY_VECTOR_DELTA &&
+                    magnitudeValid &&
+                    angularSpeed < MAX_GRAVITY_CORRECTION_SPEED;
+                gravityStableSampleCount = sampleStable
+                    ? Math.Min(REQUIRED_GRAVITY_STABLE_SAMPLES, gravityStableSampleCount + 1)
+                    : 0;
+                GravityStableSampleCount = gravityStableSampleCount;
+                GravityStationary = gravityStableSampleCount >= REQUIRED_GRAVITY_STABLE_SAMPLES;
+                GravityCorrectionErrorValid = GravityStationary ||
+                    GravityErrorAngle <= MAX_MOVING_GRAVITY_CORRECTION_ERROR;
+                bool movingCorrectionEligible = magnitudeValid &&
+                    GravityErrorAngle <= MAX_MOVING_GRAVITY_CORRECTION_ERROR &&
+                    angularSpeed <= MAX_MOVING_GRAVITY_CORRECTION_SPEED;
+                GravityCorrectionEligible = GravityStationary || movingCorrectionEligible;
+                previousMeasuredGravity = measuredGravity;
+                hasPreviousMeasuredGravity = true;
+                if (GravityCorrectionEligible && GravityErrorAngle > 1e-6)
                 {
-                    Vector3 correction = Vector3.Cross(predictedGravity, measuredGravity);
+                    Vector3 correctionAxis = Vector3.Cross(measuredGravity, predictedGravity);
+                    if (correctionAxis.Length < 1e-6)
+                    {
+                        correctionAxis = Vector3.Cross(predictedGravity, new Vector3(1, 0, 0));
+                        if (correctionAxis.Length < 1e-6)
+                            correctionAxis = Vector3.Cross(predictedGravity, new Vector3(0, 0, 1));
+                    }
+
+                    Vector3 correction = Vector3.Normalize(correctionAxis) * GravityErrorAngle;
+                    GravityCorrectionX = correction.X;
+                    GravityCorrectionY = correction.Y;
+                    GravityCorrectionZ = correction.Z;
+                    GravityCorrectionActive = true;
+                    GyroCalibration values = EffectiveCalibration;
+                    GravityCorrectionGain = Math.Max(0.05d, Math.Min(1d, values.gravityCorrectionStrength)) *
+                        (1d - Math.Exp(-dt / GRAVITY_CORRECTION_TIME_CONSTANT)) *
+                        (GravityStationary ? 1d : MOVING_GRAVITY_CORRECTION_SCALE);
                     orientation = Quaternion.Normalize(
-                        orientation * Quaternion.FromRotationVector(correction * (1 - FILTER_WEIGHT)));
+                        orientation * Quaternion.FromRotationVector(correction * GravityCorrectionGain));
                 }
             }
 
-            Quaternion relativeOrientation = Quaternion.Inverse(referenceOrientation) * orientation;
-            relativeOrientation.ToEulerDegrees(
-                out double pitch,
-                out double yaw,
-                out double roll);
-            PitchAngle = WrapAngle(pitch);
-            YawAngle = WrapAngle(yaw);
-            RollAngle = WrapAngle(roll);
-            Vector3 pointing = relativeOrientation.Rotate(new Vector3(0, 0, 1));
-            PointingX = pointing.X;
-            PointingY = pointing.Y;
-            PointingZ = pointing.Z;
-            Vector3 right = relativeOrientation.Rotate(new Vector3(1, 0, 0));
-            RightX = right.X;
-            RightY = right.Y;
-            RightZ = right.Z;
-            Vector3 up = relativeOrientation.Rotate(new Vector3(0, 1, 0));
-            UpX = up.X;
-            UpY = up.Y;
-            UpZ = up.Z;
-
-            // Wrap to 0-360
-            PitchAngle = WrapAngle(PitchAngle);
-            YawAngle   = WrapAngle(YawAngle);
-            RollAngle  = WrapAngle(RollAngle);
-            RefreshNormalizedAngleValues();
-            RefreshNormalizedPointerValues();
+            UpdateOrientationOutputs();
         }
 
         public void RefreshNormalizedValues()
@@ -316,21 +382,92 @@ namespace NintrollerLib
 
         public void ResetOrientationReference()
         {
-            referenceOrientation = orientation;
+            EnsureOrientationInitialized();
+            referenceOrientation = ExtractYawOnlyReference(orientation);
+            referenceGravityWorld = new Vector3(0, 1, 0);
+            ReferenceGravityX = referenceGravityWorld.X;
+            ReferenceGravityY = referenceGravityWorld.Y;
+            ReferenceGravityZ = referenceGravityWorld.Z;
             hasReference = true;
-            hasGravityReference = false;
-            PointingX = 0;
-            PointingY = 0;
-            PointingZ = 1;
-            PointerX = 0;
-            PointerY = 0;
-            RightX = 1;
-            RightY = 0;
-            RightZ = 0;
-            UpX = 0;
-            UpY = 1;
-            UpZ = 0;
+            if (GravityReferenceMagnitude <= 0)
+                GravityReferenceMagnitude = 1d;
+            UpdateOrientationOutputs();
+        }
+
+        public void ResetOrientationReference(Accelerometer acc)
+        {
+            EnsureOrientationInitialized();
+            Vector3 measuredGravity = GetMeasuredGravity(acc);
+            Vector3 worldUp = new Vector3(0, 1, 0);
+            referenceGravityWorld = worldUp;
+            ReferenceGravityX = worldUp.X;
+            ReferenceGravityY = worldUp.Y;
+            ReferenceGravityZ = worldUp.Z;
+
+            if (!hasReference && measuredGravity.Length > 0)
+            {
+                orientation = Quaternion.FromToRotation(measuredGravity, worldUp);
+                referenceOrientation = Quaternion.Identity;
+            }
+            else
+            {
+                referenceOrientation = ExtractYawOnlyReference(orientation);
+            }
+
+            if (GravityReferenceMagnitude <= 0)
+            {
+                double mag = GetGravityMagnitude(acc);
+                GravityReferenceMagnitude = (mag > 0.7d && mag < 1.3d) ? mag : 1d;
+            }
+
+            hasReference = true;
+            UpdateOrientationOutputs();
+        }
+
+        private void UpdateOrientationOutputs()
+        {
+            Quaternion relativeOrientation = hasReference
+                ? Quaternion.Inverse(referenceOrientation) * orientation
+                : orientation;
+            relativeOrientation.ToEulerDegrees(
+                out double pitch,
+                out double yaw,
+                out double roll);
+            PitchAngle = WrapAngle(pitch);
+            YawAngle = WrapAngle(yaw);
+            RollAngle = WrapAngle(roll);
+            Vector3 pointing = relativeOrientation.Rotate(new Vector3(0, 0, 1));
+            PointingX = pointing.X;
+            PointingY = pointing.Y;
+            PointingZ = pointing.Z;
+            Vector3 right = relativeOrientation.Rotate(new Vector3(1, 0, 0));
+            RightX = right.X;
+            RightY = right.Y;
+            RightZ = right.Z;
+            Vector3 up = relativeOrientation.Rotate(new Vector3(0, 1, 0));
+            UpX = up.X;
+            UpY = up.Y;
+            UpZ = up.Z;
             RefreshNormalizedAngleValues();
+            RefreshNormalizedPointerValues();
+        }
+
+        private static Quaternion ExtractYawOnlyReference(Quaternion q)
+        {
+            Vector3 forward = q.Rotate(new Vector3(0, 0, 1));
+            double horizLenSq = forward.X * forward.X + forward.Z * forward.Z;
+            double yawRad;
+            if (horizLenSq > 1e-6)
+            {
+                yawRad = Math.Atan2(forward.X, forward.Z);
+            }
+            else
+            {
+                Vector3 right = q.Rotate(new Vector3(1, 0, 0));
+                yawRad = Math.Atan2(-right.Z, right.X);
+            }
+
+            return Quaternion.FromAngularVelocity(new Vector3(0, 1, 0), yawRad);
         }
 
         public void BeginRestCalibration(int sampleCount)
@@ -340,6 +477,10 @@ namespace NintrollerLib
             restSumX = 0;
             restSumY = 0;
             restSumZ = 0;
+            restGravityX = 0;
+            restGravityY = 0;
+            restGravityZ = 0;
+            restGravityMagnitude = 0;
             PitchAngle = 0;
             YawAngle = 0;
             RollAngle = 0;
@@ -363,7 +504,7 @@ namespace NintrollerLib
             RefreshNormalizedValues();
         }
 
-        public bool AccumulateRestCalibration()
+        public bool AccumulateRestCalibration(Accelerometer acc)
         {
             if (restCalibrationRemaining <= 0)
                 return false;
@@ -371,6 +512,11 @@ namespace NintrollerLib
             restSumX += rawX;
             restSumY += rawY;
             restSumZ += rawZ;
+            Vector3 measuredGravity = GetMeasuredGravity(acc);
+            restGravityX += measuredGravity.X;
+            restGravityY += measuredGravity.Y;
+            restGravityZ += measuredGravity.Z;
+            restGravityMagnitude += GetGravityMagnitude(acc);
             restCalibrationRemaining--;
 
             if (restCalibrationRemaining > 0)
@@ -388,7 +534,27 @@ namespace NintrollerLib
             PointingX = 0;
             PointingY = 0;
             PointingZ = 1;
+            Vector3 neutralGravity = Vector3.Normalize(new Vector3(
+                restGravityX / restCalibrationSampleCount,
+                restGravityY / restCalibrationSampleCount,
+                restGravityZ / restCalibrationSampleCount));
             ClearOrientationReference();
+            Vector3 worldUp = new Vector3(0, 1, 0);
+            referenceGravityWorld = worldUp;
+            ReferenceGravityX = worldUp.X;
+            ReferenceGravityY = worldUp.Y;
+            ReferenceGravityZ = worldUp.Z;
+
+            double avgMagnitude = restGravityMagnitude / restCalibrationSampleCount;
+            GravityReferenceMagnitude = (avgMagnitude > 0.7d && avgMagnitude < 1.3d) ? avgMagnitude : 1d;
+
+            orientation = neutralGravity.Length > 0
+                ? Quaternion.FromToRotation(neutralGravity, worldUp)
+                : Quaternion.Identity;
+            orientationInitialized = true;
+            referenceOrientation = Quaternion.Identity;
+            hasReference = true;
+            UpdateOrientationOutputs();
             RefreshNormalizedValues();
             return true;
         }
@@ -396,7 +562,30 @@ namespace NintrollerLib
         public void ClearOrientationReference()
         {
             hasReference = false;
-            hasGravityReference = false;
+            MeasuredGravityX = 0;
+            MeasuredGravityY = 0;
+            MeasuredGravityZ = 0;
+            PredictedGravityX = 0;
+            PredictedGravityY = 0;
+            PredictedGravityZ = 0;
+            ReferenceGravityX = 0;
+            ReferenceGravityY = 0;
+            ReferenceGravityZ = 0;
+            GravityCorrectionX = 0;
+            GravityCorrectionY = 0;
+            GravityCorrectionZ = 0;
+            GravityCorrectionActive = false;
+            GravityCorrectionEligible = false;
+            GravityMagnitude = 0;
+            GravityReferenceMagnitude = 0;
+            GravityErrorAngle = 0;
+            GravityCorrectionGain = 0;
+            GravityStableSampleCount = 0;
+            GravityStationary = false;
+            GravityCorrectionErrorValid = false;
+            gravityStableSampleCount = 0;
+            hasPreviousMeasuredGravity = false;
+            previousMeasuredGravity = new Vector3();
             PointingX = 0;
             PointingY = 0;
             PointingZ = 0;
@@ -409,6 +598,29 @@ namespace NintrollerLib
             UpY = 0;
             UpZ = 0;
             RefreshNormalizedAngleValues();
+        }
+
+        private static Vector3 GetMeasuredGravity(Accelerometer acc)
+        {
+            return Vector3.Normalize(new Vector3(
+                -acc.GravityX, acc.GravityZ, -acc.GravityY));
+        }
+
+        private void EnsureOrientationInitialized()
+        {
+            if (!orientationInitialized)
+            {
+                orientation = Quaternion.Identity;
+                orientationInitialized = true;
+            }
+        }
+
+        private static double GetGravityMagnitude(Accelerometer acc)
+        {
+            return Math.Sqrt(
+                acc.GravityX * acc.GravityX +
+                acc.GravityY * acc.GravityY +
+                acc.GravityZ * acc.GravityZ);
         }
 
         public double RelativePitch
@@ -483,12 +695,22 @@ namespace NintrollerLib
                 return new Vector3(value.X * scalar, value.Y * scalar, value.Z * scalar);
             }
 
+            public static Vector3 operator -(Vector3 left, Vector3 right)
+            {
+                return new Vector3(left.X - right.X, left.Y - right.Y, left.Z - right.Z);
+            }
+
             public static Vector3 Cross(Vector3 left, Vector3 right)
             {
                 return new Vector3(
                     left.Y * right.Z - left.Z * right.Y,
                     left.Z * right.X - left.X * right.Z,
                     left.X * right.Y - left.Y * right.X);
+            }
+
+            public static double Dot(Vector3 left, Vector3 right)
+            {
+                return left.X * right.X + left.Y * right.Y + left.Z * right.Z;
             }
 
             public static Vector3 Normalize(Vector3 value)
@@ -557,25 +779,61 @@ namespace NintrollerLib
                 return FromAngularVelocity(rotation, 1d);
             }
 
+            public static Quaternion FromToRotation(Vector3 from, Vector3 to)
+            {
+                Vector3 f = Vector3.Normalize(from);
+                Vector3 t = Vector3.Normalize(to);
+                if (f.Length == 0 || t.Length == 0)
+                    return Identity;
+
+                double dot = Math.Max(-1d, Math.Min(1d, Vector3.Dot(f, t)));
+                if (dot > 0.999999d)
+                    return Identity;
+
+                if (dot < -0.999999d)
+                {
+                    Vector3 ortho = Vector3.Cross(new Vector3(1, 0, 0), f);
+                    if (ortho.Length < 1e-6)
+                        ortho = Vector3.Cross(new Vector3(0, 0, 1), f);
+                    ortho = Vector3.Normalize(ortho);
+                    return new Quaternion(ortho.X, ortho.Y, ortho.Z, 0);
+                }
+
+                Vector3 axis = Vector3.Cross(f, t);
+                double s = Math.Sqrt((1d + dot) * 2d);
+                double invS = 1d / s;
+                return Normalize(new Quaternion(
+                    axis.X * invS, axis.Y * invS, axis.Z * invS, s * 0.5d));
+            }
+
             public Vector3 Rotate(Vector3 value)
             {
                 Quaternion rotated = this * new Quaternion(value.X, value.Y, value.Z, 0) * Inverse(this);
                 return new Vector3(rotated.X, rotated.Y, rotated.Z);
             }
 
-            public void ToEulerDegrees(out double x, out double y, out double z)
+            public void ToEulerDegrees(out double pitch, out double yaw, out double roll)
             {
-                double sinX = 2d * (W * X + Y * Z);
-                double cosX = 1d - 2d * (X * X + Y * Y);
-                x = Math.Atan2(sinX, cosX) * (180d / Math.PI);
+                double sinPitch = Math.Max(-1d, Math.Min(1d, 2d * (Y * Z - W * X)));
+                double pitchRad = Math.Asin(sinPitch);
+                double yawRad;
+                double rollRad;
 
-                double sinY = 2d * (W * Y - Z * X);
-                sinY = Math.Max(-1d, Math.Min(1d, sinY));
-                y = Math.Asin(sinY) * (180d / Math.PI);
+                if (Math.Abs(sinPitch) > 0.9999d)
+                {
+                    yawRad = Math.Atan2(-2d * (X * Z - W * Y), 1d - 2d * (Y * Y + Z * Z));
+                    rollRad = 0d;
+                }
+                else
+                {
+                    yawRad = Math.Atan2(2d * (X * Z + W * Y), 1d - 2d * (X * X + Y * Y));
+                    rollRad = -Math.Atan2(2d * (X * Y + W * Z), 1d - 2d * (X * X + Z * Z));
+                }
 
-                double sinZ = 2d * (W * Z + X * Y);
-                double cosZ = 1d - 2d * (Y * Y + Z * Z);
-                z = Math.Atan2(sinZ, cosZ) * (180d / Math.PI);
+                const double radToDeg = 180d / Math.PI;
+                pitch = pitchRad * radToDeg;
+                yaw = yawRad * radToDeg;
+                roll = rollRad * radToDeg;
             }
         }
     }

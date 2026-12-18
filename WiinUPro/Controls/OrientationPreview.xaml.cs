@@ -287,15 +287,15 @@ namespace WiinUPro
                     _lastRollAngle = RollAngle;
                 }
 
-                pitchAngle = -_unwrappedPitchAngle;
+                pitchAngle = _unwrappedPitchAngle;
                 yawAngle = _unwrappedYawAngle;
-                rollAngle = -_unwrappedRollAngle;
+                rollAngle = _unwrappedRollAngle;
             }
             else
             {
-                pitchAngle = -pitch * 35;
+                pitchAngle = pitch * 35;
                 yawAngle = yaw * 35;
-                rollAngle = -roll * 35;
+                rollAngle = roll * 35;
             }
 
             _corners[0] = new Point3D(-BodyWidth / 2, -BodyHeight / 2, -BodyLength / 2);
@@ -437,7 +437,7 @@ namespace WiinUPro
                 for (int j = 0; j < _faceDepths.Length; j++)
                     if (_faceDepths[j] > _faceDepths[i])
                         order++;
-                Panel.SetZIndex(_faces[i], order);
+                Panel.SetZIndex(_faces[i], order * 2);
             }
 
             Panel.SetZIndex(dPadShape, Panel.GetZIndex(bodyTop) + 1);

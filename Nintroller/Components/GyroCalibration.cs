@@ -29,6 +29,9 @@ namespace NintrollerLib
         public double angleDeadzoneY;
         public double angleDeadzoneZ;
 
+        // Gravity-assisted tilt correction strength (0.05..1.0).
+        public double gravityCorrectionStrength;
+
         /// <summary>
         /// Default calibration: 380 deg/s = full speed, ±45° = full angle deflection,
         /// centers at 0° (flat on a table pointing forward).
@@ -50,6 +53,8 @@ namespace NintrollerLib
             angleDeadzoneX = 0.0,
             angleDeadzoneY = 0.0,
             angleDeadzoneZ = 0.0,
+
+            gravityCorrectionStrength = 0.5,
         };
 
         /// <summary>

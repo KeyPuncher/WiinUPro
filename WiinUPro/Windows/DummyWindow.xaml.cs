@@ -528,6 +528,13 @@ namespace WiinUPro.Windows
             AssertMotionPlus(tiltCorrection.RollAngle > 5 && tiltCorrection.RollAngle < 360,
                 "Motion Plus roll was not corrected by gravity.");
 
+            var pitchCorrection = ParseMotionPlusSample(0, true);
+            pitchCorrection.UpdateOrientation(0.01, CreateGravitySample(0, 0, 1));
+            for (int i = 0; i < 30; i++)
+                pitchCorrection.UpdateOrientation(0.02, CreateGravitySample(0, 0.5, 0.8660254));
+            AssertMotionPlus(pitchCorrection.PitchAngle > 5 && pitchCorrection.PitchAngle < 180,
+                "Motion Plus pitch gravity correction was mirrored.");
+
             var userCalibratedAccelerometer = CreateGravitySample(0.5, 0, 0.8660254);
             userCalibratedAccelerometer.minX = 120;
             userCalibratedAccelerometer.centerX = 127;
@@ -546,6 +553,7 @@ namespace WiinUPro.Windows
             AssertMotionPlusNear(unavailable.gyroCalibration.speedMaxX, 500, 0, "Motion Plus speed calibration was not applied.");
             AssertMotionPlusNear(unavailable.gyroCalibration.angleRangeX, 60, 0, "Motion Plus angle calibration was not applied.");
             AssertMotionPlusNear(unavailable.gyroCalibration.angleDeadzoneX, 10, 0, "Motion Plus angle dead zone was not applied.");
+            AssertMotionPlusNear(unavailable.gyroCalibration.gravityCorrectionStrength, 0.5, 0.001, "Motion Plus gravity correction strength was not applied.");
 
             AssertMotionPlusNear(GyroCalibration.NormalizeAngle(5, 0, 45, 10), 0, 0, "Angle dead zone did not suppress small movement.");
             AssertMotionPlusNear(GyroCalibration.NormalizeAngle(27.5, 0, 45, 10), 0.5, 0.001, "Angle dead zone did not preserve calibrated range.");

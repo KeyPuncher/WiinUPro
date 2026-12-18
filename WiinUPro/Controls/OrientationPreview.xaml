@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              MinWidth="140" MinHeight="120">
     <Grid Background="Transparent">
-        <Canvas x:Name="orientationCanvas" Width="220" Height="170">
+        <Viewbox Stretch="Uniform">
+            <Canvas x:Name="orientationCanvas" Width="220" Height="170">
             <Polygon x:Name="bodySide" Fill="#CCFFFFFF" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
             <Polygon x:Name="bodyTop" Fill="#E6FFFFFF" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
             <Polygon x:Name="bodyBottom" Fill="#B3FFFFFF" Stroke="{StaticResource Outline}" StrokeThickness="1"/>
@@ -25,5 +26,6 @@
                            TextWrapping="Wrap"/>
             </Border>
         </Canvas>
+        </Viewbox>
     </Grid>
 </UserControl>

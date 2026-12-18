@@ -2,13 +2,14 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:WiinUPro"
-        Title="Motion Plus Guided Debug" Height="620" Width="900"
-        MinHeight="520" MinWidth="780">
+        Title="Motion Plus Guided Debug" Height="900" Width="1000"
+        MinHeight="760" MinWidth="860">
     <Grid Margin="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="250"/>
+            <RowDefinition Height="230"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
@@ -34,13 +35,41 @@
                 <TextBlock x:Name="logText" Margin="0,14,0,4" TextWrapping="Wrap"/>
             </StackPanel>
         </Grid>
-        <TextBox x:Name="sampleText" Grid.Row="3" Margin="0,10,0,10"
+        <Grid Grid.Row="3" Margin="0,10,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <TextBlock Text="Live estimator traces (recent samples)" FontWeight="Bold"/>
+            <Grid Grid.Row="1" Margin="0,4,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Gravity: measured vs predicted" Foreground="White"/>
+                    <Canvas x:Name="gravityGraphCanvas" Height="190" Background="#202020"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                    <TextBlock Text="Orientation: pitch / roll / yaw" Foreground="White"/>
+                    <Canvas x:Name="orientationGraphCanvas" Height="190" Background="#202020"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Margin="8,0,0,0">
+                    <TextBlock Text="Correction vector / error" Foreground="White"/>
+                    <Canvas x:Name="correctionGraphCanvas" Height="190" Background="#202020"/>
+                </StackPanel>
+            </Grid>
+        </Grid>
+        <TextBox x:Name="sampleText" Grid.Row="4" Margin="0,10,0,10"
                  IsReadOnly="True" TextWrapping="NoWrap"
                  VerticalScrollBarVisibility="Visible"
                  HorizontalScrollBarVisibility="Auto"
                  AcceptsReturn="True" FontFamily="Consolas"/>
-        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="Copy CSV" Width="90" Margin="4" Click="CopyCsv_Click"/>
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="startCaptureButton" Content="Start Capture" Width="105" Margin="4" Click="StartCapture_Click"/>
+            <Button x:Name="stopCaptureButton" Content="Stop Capture" Width="105" Margin="4" Click="StopCapture_Click" IsEnabled="False"/>
+            <Button Content="Copy Log Path" Width="105" Margin="4" Click="CopyLogPath_Click"/>
             <Button Content="Open Log Folder" Width="120" Margin="4" Click="OpenLog_Click"/>
             <Button Content="Close" Width="80" Margin="4" Click="Close_Click"/>
         </StackPanel>
