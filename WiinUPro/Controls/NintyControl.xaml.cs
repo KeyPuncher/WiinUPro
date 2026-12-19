@@ -1348,13 +1348,17 @@ namespace WiinUPro
 
         private void RefreshToolTips()
         {
-            if(_controller != null)
+            if (_controller != null && _assignments != null && dropShift != null)
             {
                 _controller.ClearTooltips();
 
-                foreach (var assignment in _assignments[dropShift.SelectedIndex])
+                int index = dropShift.SelectedIndex;
+                if (index >= 0 && index < _assignments.Length && _assignments[index] != null)
                 {
-                    _controller.SetInputTooltip(assignment.Key, assignment.Value?.ToString() ?? "");
+                    foreach (var assignment in _assignments[index])
+                    {
+                        _controller.SetInputTooltip(assignment.Key, assignment.Value?.ToString() ?? "");
+                    }
                 }
             }
         }
