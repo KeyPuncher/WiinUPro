@@ -155,6 +155,8 @@
         "Rumble_Popup_Label": [ "Select Virtual Devices for rumble input.", "Test133" ],
         "Rumble_Popup_Title": [ "Add or Remove Rumble", "Test134" ],
         "Settings_Auto_Start": [ "Auto Start", "Test135" ],
+        "Settings_Auto_Power_Off": [ "Auto Controller Power Off", "Test199" ],
+        "Settings_Auto_Power_Off_Minutes": [ "Idle Minutes", "Test200" ],
         "Settings_Errors": [ "Hide Connection Errors", "Test136" ],
         "Settings_Exclusive": [ "Use Exclusive Mode", "Test137" ],
         "Settings_Group": [ "Settings", "Test138" ],
