@@ -23,6 +23,8 @@ namespace WiinUPro
         public event Windows.IRCalibrationWindow.IRCalibrationDel OnIRCalibrated;
         public event Action<GyroCalibration, string> OnGyroCalibrated;
         public event Action<GyroCalibration> OnGyroPreviewCalibrated;
+        public event Action<Accelerometer, string, string> OnAccCalibrated;
+        public event Action<Accelerometer, string> OnAccPreviewCalibrated;
         public event Action<GyroResetMode?> OnGyroReset;
         public event Action OnGyroInitialize;
         public event Action OnGyroRezero;
@@ -32,9 +34,11 @@ namespace WiinUPro
         protected Windows.TriggerCalibrationWindow _openTrigWindow;
         protected Windows.IRCalibrationWindow _openIRWindow;
         protected Windows.GyroCalibrationWindow _openGyroWindow;
+        protected Windows.AccelCalibrationWindow _openAccWindow;
         protected INintrollerState _lastState;
         private bool _motionPlusInitializationPending;
         private ContextMenu _gyroMenu;
+        private ContextMenu _accelMenu;
         private MenuItem _gyroGesturesMenu;
         private DispatcherTimer _gyroToastTimer;
 
@@ -51,6 +55,7 @@ namespace WiinUPro
         {
             InitializeComponent();
             InitializeGyroContextMenu();
+            InitializeAccelContextMenu();
             _gyroToastTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1600) };
             _gyroToastTimer.Tick += (s, args) =>
             {
@@ -187,10 +192,17 @@ namespace WiinUPro
                 Display(nBtnC, nun.C);
                 Display(nBtnZ, nun.Z);
                 nJoy.Margin = new Thickness(70 + 30 * nun.joystick.X, 360 - 30 * nun.joystick.Y, 0, 0);
+                nGaugeAccelX.Value = nun.accelerometer.X;
+                nGaugeAccelY.Value = nun.accelerometer.Y;
+                nGaugeAccelZ.Value = nun.accelerometer.Z;
 
                 if (_openJoyWindow != null && _calibrationTarget == App.CAL_NUN_JOYSTICK)
                 {
                     _openJoyWindow.Update(nun.joystick);
+                }
+                if (_openAccWindow != null && _calibrationTarget == App.CAL_NUN_ACC)
+                {
+                    _openAccWindow.Update(nun.accelerometer);
                 }
             }
             else if (state is ClassicController)
@@ -396,6 +408,15 @@ namespace WiinUPro
                 case INPUT_NAMES.WIIMOTE.IR_Y: UpdateTooltipLine(irCanvas, tooltip, 5); break;
                 case INPUT_NAMES.WIIMOTE.IR_X_NoDZ: UpdateTooltipLine(irCanvas, tooltip, 4); break;
                 case INPUT_NAMES.WIIMOTE.IR_Y_NoDZ: UpdateTooltipLine(irCanvas, tooltip, 5); break;
+                case INPUT_NAMES.WIIMOTE.TILT_UP: UpdateTooltipLine(wAccelArea, tooltip, 0); break;
+                case INPUT_NAMES.WIIMOTE.TILT_LEFT: UpdateTooltipLine(wAccelArea, tooltip, 1); break;
+                case INPUT_NAMES.WIIMOTE.TILT_RIGHT: UpdateTooltipLine(wAccelArea, tooltip, 2); break;
+                case INPUT_NAMES.WIIMOTE.TILT_DOWN: UpdateTooltipLine(wAccelArea, tooltip, 3); break;
+                case INPUT_NAMES.WIIMOTE.FACE_UP: UpdateTooltipLine(wAccelArea, tooltip, 4); break;
+                case INPUT_NAMES.WIIMOTE.FACE_DOWN: UpdateTooltipLine(wAccelArea, tooltip, 5); break;
+                case INPUT_NAMES.WIIMOTE.ACC_X: gaugeAccelX.ToolTip = tooltip; break;
+                case INPUT_NAMES.WIIMOTE.ACC_Y: gaugeAccelY.ToolTip = tooltip; break;
+                case INPUT_NAMES.WIIMOTE.ACC_Z: gaugeAccelZ.ToolTip = tooltip; break;
                 case INPUT_NAMES.WIIMOTE.UP: 
                     wBtnUp.ToolTip = tooltip;
                     UpdateTooltipLine(wCenterPad, tooltip, 0);
@@ -415,6 +436,15 @@ namespace WiinUPro
 
                 case INPUT_NAMES.NUNCHUK.C: nBtnC.ToolTip = tooltip; break;
                 case INPUT_NAMES.NUNCHUK.Z: nBtnZ.ToolTip = tooltip; break;
+                case INPUT_NAMES.NUNCHUK.TILT_UP: UpdateTooltipLine(nAccelArea, tooltip, 0); break;
+                case INPUT_NAMES.NUNCHUK.TILT_LEFT: UpdateTooltipLine(nAccelArea, tooltip, 1); break;
+                case INPUT_NAMES.NUNCHUK.TILT_RIGHT: UpdateTooltipLine(nAccelArea, tooltip, 2); break;
+                case INPUT_NAMES.NUNCHUK.TILT_DOWN: UpdateTooltipLine(nAccelArea, tooltip, 3); break;
+                case INPUT_NAMES.NUNCHUK.FACE_UP: UpdateTooltipLine(nAccelArea, tooltip, 4); break;
+                case INPUT_NAMES.NUNCHUK.FACE_DOWN: UpdateTooltipLine(nAccelArea, tooltip, 5); break;
+                case INPUT_NAMES.NUNCHUK.ACC_X: nGaugeAccelX.ToolTip = tooltip; break;
+                case INPUT_NAMES.NUNCHUK.ACC_Y: nGaugeAccelY.ToolTip = tooltip; break;
+                case INPUT_NAMES.NUNCHUK.ACC_Z: nGaugeAccelZ.ToolTip = tooltip; break;
                 case INPUT_NAMES.NUNCHUK.UP: UpdateTooltipLine(nJoy, tooltip, 0); break;
                 case INPUT_NAMES.NUNCHUK.LEFT: UpdateTooltipLine(nJoy, tooltip, 1); break;
                 case INPUT_NAMES.NUNCHUK.RIGHT: UpdateTooltipLine(nJoy, tooltip, 2); break;
@@ -579,6 +609,11 @@ namespace WiinUPro
             UpdateTooltipLine(irCanvas, unsetText, 3);
             UpdateTooltipLine(irCanvas, unsetText, 4);
             UpdateTooltipLine(irCanvas, unsetText, 5);
+            for (int i = 0; i < 6; i++)
+                UpdateTooltipLine(wAccelArea, unsetText, i);
+            gaugeAccelX.ToolTip = unsetText;
+            gaugeAccelY.ToolTip = unsetText;
+            gaugeAccelZ.ToolTip = unsetText;
 
             nBtnC.ToolTip = unsetText;
             nBtnZ.ToolTip = unsetText;
@@ -586,6 +621,11 @@ namespace WiinUPro
             UpdateTooltipLine(nJoy, unsetText, 1);
             UpdateTooltipLine(nJoy, unsetText, 2);
             UpdateTooltipLine(nJoy, unsetText, 3);
+            for (int i = 0; i < 6; i++)
+                UpdateTooltipLine(nAccelArea, unsetText, i);
+            nGaugeAccelX.ToolTip = unsetText;
+            nGaugeAccelY.ToolTip = unsetText;
+            nGaugeAccelZ.ToolTip = unsetText;
 
             ccBtnA.ToolTip = unsetText;
             ccBtnB.ToolTip = unsetText;
@@ -791,6 +831,11 @@ namespace WiinUPro
             gaugeAccelY.Value = wiimote.accelerometer.Y;
             gaugeAccelZ.Value = wiimote.accelerometer.Z;
 
+            if (_openAccWindow != null && _calibrationTarget == App.CAL_WII_ACC)
+            {
+                _openAccWindow.Update(wiimote.accelerometer);
+            }
+
             if (wiimote.irSensor.point1.visible)
             {
                 Canvas.SetLeft(irPoint1, wiimote.irSensor.point1.rawX / 1023f * irCanvas.Width);
@@ -905,10 +950,10 @@ namespace WiinUPro
         {
             _gyroMenu = new ContextMenu();
 
-            _gyroMenu.Items.Add(CreateGyroDirectItem("Tilt Up (mpUP)", INPUT_NAMES.MOTION_PLUS.UP));
-            _gyroMenu.Items.Add(CreateGyroDirectItem("Tilt Left (mpLEFT)", INPUT_NAMES.MOTION_PLUS.LEFT));
-            _gyroMenu.Items.Add(CreateGyroDirectItem("Tilt Right (mpRIGHT)", INPUT_NAMES.MOTION_PLUS.RIGHT));
-            _gyroMenu.Items.Add(CreateGyroDirectItem("Tilt Down (mpDOWN)", INPUT_NAMES.MOTION_PLUS.DOWN));
+            _gyroMenu.Items.Add(CreateGyroDirectItem("Tilt Up", INPUT_NAMES.MOTION_PLUS.UP));
+            _gyroMenu.Items.Add(CreateGyroDirectItem("Tilt Left", INPUT_NAMES.MOTION_PLUS.LEFT));
+            _gyroMenu.Items.Add(CreateGyroDirectItem("Tilt Right", INPUT_NAMES.MOTION_PLUS.RIGHT));
+            _gyroMenu.Items.Add(CreateGyroDirectItem("Tilt Down", INPUT_NAMES.MOTION_PLUS.DOWN));
             _gyroMenu.Items.Add(new Separator());
 
             var flickMenu = new MenuItem { Header = "Flicks (Universal)" };
@@ -977,6 +1022,79 @@ namespace WiinUPro
             var calItem = new MenuItem { Header = Globalization.Translate("Context_Calibrate") };
             calItem.Click += CalibrateGyro_Click;
             _gyroMenu.Items.Add(calItem);
+        }
+
+        private void InitializeAccelContextMenu()
+        {
+            _accelMenu = new ContextMenu();
+
+            _accelMenu.Items.Add(CreateAccelSuffixItem("Tilt Up", "UP"));
+            _accelMenu.Items.Add(CreateAccelSuffixItem("Tilt Left", "LEFT"));
+            _accelMenu.Items.Add(CreateAccelSuffixItem("Tilt Right", "RIGHT"));
+            _accelMenu.Items.Add(CreateAccelSuffixItem("Tilt Down", "DOWN"));
+            _accelMenu.Items.Add(CreateAccelSuffixItem("Face Up", "FACEUP"));
+            _accelMenu.Items.Add(CreateAccelSuffixItem("Face Down", "FACEDOWN"));
+
+            _accelMenu.Items.Add(new Separator());
+
+            var axesMenu = new MenuItem { Header = "Axes" };
+            axesMenu.Items.Add(CreateAccelAxisItem("X Axis", "AccX"));
+            axesMenu.Items.Add(CreateAccelAxisItem("Y Axis", "AccY"));
+            axesMenu.Items.Add(CreateAccelAxisItem("Z Axis", "AccZ"));
+            _accelMenu.Items.Add(axesMenu);
+
+            var quickMenu = new MenuItem { Header = Globalization.Translate("Context_Quick") };
+            var quickMouse = new MenuItem { Header = Globalization.Translate("Context_Quick_Mouse") };
+            foreach (var rate in new[] { "50", "100", "150", "200", "250", "300" })
+            {
+                var rateItem = new MenuItem { Header = rate + "%", Tag = rate };
+                rateItem.Click += QuickAssignMouse_Click;
+                quickMouse.Items.Add(rateItem);
+            }
+            quickMenu.Items.Add(quickMouse);
+            var wasdItem = new MenuItem { Header = "WASD" };
+            wasdItem.Click += QuickAssign_Click;
+            quickMenu.Items.Add(wasdItem);
+            var arrowsItem = new MenuItem { Header = Globalization.Translate("Context_Quick_Arrows") };
+            arrowsItem.Click += QuickAssign_Click;
+            quickMenu.Items.Add(arrowsItem);
+            _accelMenu.Items.Add(quickMenu);
+            _accelMenu.Items.Add(new Separator());
+
+            var calItem = new MenuItem { Header = Globalization.Translate("Context_Calibrate") };
+            calItem.Click += (s, args) => CalibrateInput(_menuOwnerTag ?? "");
+            _accelMenu.Items.Add(calItem);
+        }
+
+        private MenuItem CreateAccelSuffixItem(string header, string tiltSuffix)
+        {
+            var item = new MenuItem { Header = header, Tag = tiltSuffix };
+            item.Click += (s, args) => CallEvent_OnInputSelected(_analogMenuInput + tiltSuffix);
+            return item;
+        }
+
+        private MenuItem CreateAccelAxisItem(string header, string axisSuffix)
+        {
+            var item = new MenuItem { Header = header, Tag = axisSuffix };
+            item.Click += (s, args) =>
+            {
+                string devPrefix = (_menuOwnerTag ?? "").StartsWith("n", StringComparison.Ordinal) ? "n" : "w";
+                CallEvent_OnInputSelected(_inputPrefix + devPrefix + axisSuffix);
+            };
+            return item;
+        }
+
+        private void OpenAccelerometerMenu(object sender, MouseButtonEventArgs e)
+        {
+            var item = sender as FrameworkElement;
+
+            if (item != null)
+            {
+                _menuOwnerTag = item.Tag as string;
+                _analogMenuInput = _inputPrefix + _menuOwnerTag;
+                _accelMenu.PlacementTarget = item;
+                _accelMenu.IsOpen = true;
+            }
         }
 
         private MenuItem CreatePostureFlickSubmenu(string header, string up, string down, string left, string right)
@@ -1076,6 +1194,14 @@ namespace WiinUPro
 
                 case App.CAL_WII_GYRO:
                     CalibrateGyro();
+                    break;
+
+                case App.CAL_WII_ACC:
+                    CalibrateAccelerometer(App.CAL_WII_ACC, Calibrations.Defaults.WiimoteDefault.accelerometer, GetWiimoteAccelerometer(), "Wiimote Accelerometer Calibration");
+                    break;
+
+                case App.CAL_NUN_ACC:
+                    CalibrateAccelerometer(App.CAL_NUN_ACC, Calibrations.Defaults.NunchukDefault.accelerometer, (_lastState as Nunchuk?)?.accelerometer, "Nunchuk Accelerometer Calibration");
                     break;
 
                 // Joysticks
@@ -1277,6 +1403,60 @@ namespace WiinUPro
                 OnGyroReset?.Invoke(gyroCal.RequestedResetMode);
 
             _openGyroWindow = null;
+        }
+
+        private Accelerometer? GetWiimoteAccelerometer()
+        {
+            if (_lastState is Wiimote wm) return wm.accelerometer;
+            if (_lastState is WiimotePlus mp) return mp.wiimote.accelerometer;
+            if (_lastState is Nunchuk nun) return nun.wiimote.accelerometer;
+            if (_lastState is ClassicController cc) return cc.wiimote.accelerometer;
+            if (_lastState is ClassicControllerPro ccp) return ccp.wiimote.accelerometer;
+            if (_lastState is Guitar gut) return gut.wiimote.accelerometer;
+            if (_lastState is TaikoDrum td) return td.wiimote.accelerometer;
+            return null;
+        }
+
+        private void CalibrateAccelerometer(string target, Accelerometer defaultCal, Accelerometer? currentCal, string title)
+        {
+            Accelerometer initialCal = currentCal ?? defaultCal;
+            var accCal = new Windows.AccelCalibrationWindow(defaultCal, initialCal, title);
+            accCal.LiveCalibrationPreviewChanged += cal => OnAccPreviewCalibrated?.Invoke(cal, target);
+            _openAccWindow = accCal;
+
+#if DEBUG
+            if (DeviceID.StartsWith("Dummy"))
+            {
+                accCal.Closed += (obj, args) =>
+                {
+                    if (accCal.Apply)
+                    {
+                        OnAccCalibrated?.Invoke(accCal.Calibration, target, accCal.FileName);
+                    }
+                    else
+                    {
+                        OnAccPreviewCalibrated?.Invoke(initialCal, target);
+                    }
+
+                    _openAccWindow = null;
+                };
+                accCal.Show();
+                return;
+            }
+#endif
+
+            accCal.ShowDialog();
+
+            if (accCal.Apply)
+            {
+                OnAccCalibrated?.Invoke(accCal.Calibration, target, accCal.FileName);
+            }
+            else
+            {
+                OnAccPreviewCalibrated?.Invoke(initialCal, target);
+            }
+
+            _openAccWindow = null;
         }
     }
 }

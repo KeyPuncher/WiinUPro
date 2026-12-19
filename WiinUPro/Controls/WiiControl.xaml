@@ -34,9 +34,16 @@
                         <Ellipse x:Name="irPoint4" Fill="{StaticResource IRSensorPoint}" Height="5" Canvas.Left="0" StrokeThickness="0" Canvas.Top="0" Width="5" Visibility="Hidden"/>
                     </Canvas>
                     <!-- Accelerometer -->
-                    <local:ArcGauge x:Name="gaugeAccelX" LabelText="X" LabelForeground="#CC333333" Mode="Needle" AccentColor="#FFCC88" Margin="205,273,210,250"/>
-                    <local:ArcGauge x:Name="gaugeAccelY" LabelText="Y" LabelForeground="#CC333333" Mode="Needle" AccentColor="#88CCFF" Margin="205,368,210,200"/>
-                    <local:ArcGauge x:Name="gaugeAccelZ" LabelText="Z" LabelForeground="#CC333333" Mode="Needle" AccentColor="#AAFFAA" Margin="205,465,210,150"/>
+                    <Border x:Name="wAccelArea" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="212,262,0,0" Width="176" Height="306"
+                            Background="#01000000" CornerRadius="6" Tag="wTILT"
+                            MouseLeftButtonUp="OpenAccelerometerMenu" MouseRightButtonUp="OpenAccelerometerMenu"
+                            ToolTip="UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET">
+                        <StackPanel VerticalAlignment="Center">
+                            <local:ArcGauge x:Name="gaugeAccelX" Height="92" LabelText="X" LabelForeground="#CC333333" Mode="Needle" AccentColor="#FFCC88" Margin="0,2" ToolTip="UNSET"/>
+                            <local:ArcGauge x:Name="gaugeAccelY" Height="92" LabelText="Y" LabelForeground="#CC333333" Mode="Needle" AccentColor="#88CCFF" Margin="0,2" ToolTip="UNSET"/>
+                            <local:ArcGauge x:Name="gaugeAccelZ" Height="92" LabelText="Z" LabelForeground="#CC333333" Mode="Needle" AccentColor="#AAFFAA" Margin="0,2" ToolTip="UNSET"/>
+                        </StackPanel>
+                    </Border>
                 </Grid>
                 <!-- Gyroscope (if connected) -->
                 <Border x:Name="viewGyroRow" Visibility="Visible" Width="328" Height="526" Canvas.Left="402" Canvas.Top="162"
@@ -148,6 +155,18 @@
                     <Image x:Name="nBtnZ" Source="/WiinUPro;component/Images/Controllers/Nunchuk/nunZ.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="69,100,0,0" Width="136" Opacity="0" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="nZ" MouseEnter="Highlight" MouseLeave="Unhighlight"  ToolTip="UNSET"/>
                     <!-- Joystick -->
                     <Image x:Name="nJoy" Tag="nJoy" Source="/WiinUPro;component/Images/Controllers/Nunchuk/nunJoy.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="70,360,0,0" Width="121" Opacity="1" MouseLeftButtonUp="OpenJoystickMenu" MouseRightButtonUp="OpenJoystickMenu" ToolTip="UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET" />
+                    <!-- Nunchuk Accelerometer -->
+                    <Border x:Name="nAccelArea" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="35,565,0,0" Width="200"
+                            Background="#55000000" BorderBrush="{StaticResource Outline}" BorderThickness="1" CornerRadius="6" Padding="8"
+                            Tag="nTILT" MouseLeftButtonUp="OpenAccelerometerMenu" MouseRightButtonUp="OpenAccelerometerMenu"
+                            ToolTip="UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET">
+                        <StackPanel>
+                            <TextBlock Text="Accelerometer" Foreground="#FFEBF1F1" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                            <local:ArcGauge x:Name="nGaugeAccelX" Height="76" LabelText="X" Mode="Needle" AccentColor="#FFCC88" Margin="0,2" ToolTip="UNSET"/>
+                            <local:ArcGauge x:Name="nGaugeAccelY" Height="76" LabelText="Y" Mode="Needle" AccentColor="#88CCFF" Margin="0,2" ToolTip="UNSET"/>
+                            <local:ArcGauge x:Name="nGaugeAccelZ" Height="76" LabelText="Z" Mode="Needle" AccentColor="#AAFFAA" Margin="0,2" ToolTip="UNSET"/>
+                        </StackPanel>
+                    </Border>
                 </Grid>
             </Canvas>
         </Viewbox>

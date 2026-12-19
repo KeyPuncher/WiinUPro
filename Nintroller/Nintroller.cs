@@ -747,6 +747,14 @@ namespace NintrollerLib
             catch (Exception ex)
             {
                 Log("Error while writing to the stream: " + ex.Message);
+                if (ex is IOException || ex is OperationCanceledException || ex is ObjectDisposedException)
+                {
+                    if (_reading || _connected)
+                    {
+                        StopReading(false);
+                        Disconnected?.Invoke(this, new DisconnectedEventArgs(ex));
+                    }
+                }
             }
         }
 
@@ -2002,15 +2010,27 @@ namespace NintrollerLib
         {
             _calibrations.WiimoteCalibration = wiimoteCalibration;
 
-            if (_state != null &&(
-                _currentType == ControllerType.Wiimote || 
-                _currentType == ControllerType.Nunchuk || 
+            if (_state != null && (
+                _currentType == ControllerType.Wiimote ||
+                _currentType == ControllerType.Nunchuk ||
                 _currentType == ControllerType.NunchukB ||
-                _currentType == ControllerType.ClassicController || 
-                _currentType == ControllerType.ClassicControllerPro) ||
-                _currentType == ControllerType.Guitar)
+                _currentType == ControllerType.ClassicController ||
+                _currentType == ControllerType.ClassicControllerPro ||
+                _currentType == ControllerType.Guitar))
             {
                 _state.SetCalibration(wiimoteCalibration);
+            }
+            else if (_state is WiimotePlus)
+            {
+                lock (_stateSync)
+                {
+                    if (_state is WiimotePlus)
+                    {
+                        WiimotePlus mp = (WiimotePlus)_state;
+                        mp.SetCalibration((INintrollerState)wiimoteCalibration);
+                        _state = mp;
+                    }
+                }
             }
 
         }

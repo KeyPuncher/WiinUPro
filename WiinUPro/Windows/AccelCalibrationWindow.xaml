@@ -1,0 +1,185 @@
+<Window x:Class="WiinUPro.Windows.AccelCalibrationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:WiinUPro"
+        Title="Accelerometer Calibration" Height="560" Width="640"
+        MinHeight="500" MinWidth="580"
+        Background="{StaticResource BackgroundMain}"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Live Accelerometer Readout -->
+        <Border Grid.Row="0" Background="#FF22272D" BorderBrush="{StaticResource Outline}"
+                BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,10">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,8">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button x:Name="btnLevelXY" Content="Level X/Y Center" Click="BtnLevelXY_Click"
+                                Style="{StaticResource BasicButton}" Padding="8,4" Height="26" Margin="0,0,6,0"
+                                ToolTip="Set X and Y center from the current stationary resting position"/>
+                        <ToggleButton x:Name="btnTrackMinMax" Content="Track Min/Max" Click="BtnTrackMinMax_Click"
+                                      Padding="8,4" Height="26" Margin="0,0,6,0"
+                                      ToolTip="Tilt the controller in all directions while enabled to capture Min/Max bounds"/>
+                        <Button x:Name="btnResetDefaults" Content="Reset Defaults" Click="BtnResetDefaults_Click"
+                                Style="{StaticResource BasicButton}" Padding="8,4" Height="26"/>
+                    </StackPanel>
+                    <TextBlock Text="Live Accelerometer Readout" Foreground="#FFEBF1F1" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"/>
+                </DockPanel>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Background="#1A000000" CornerRadius="4" Padding="8,6" Margin="0,0,6,0">
+                        <StackPanel HorizontalAlignment="Center">
+                            <local:ArcGauge x:Name="gaugeLiveX" Height="64" LabelText="X" Mode="Needle" AccentColor="#FFCC88"/>
+                            <TextBlock x:Name="lblLiveX" Text="Norm: 0.00  |  Raw: 127" Foreground="#FFBEC3C7" FontSize="11" TextAlignment="Center" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Background="#1A000000" CornerRadius="4" Padding="8,6" Margin="3,0">
+                        <StackPanel HorizontalAlignment="Center">
+                            <local:ArcGauge x:Name="gaugeLiveY" Height="64" LabelText="Y" Mode="Needle" AccentColor="#88CCFF"/>
+                            <TextBlock x:Name="lblLiveY" Text="Norm: 0.00  |  Raw: 127" Foreground="#FFBEC3C7" FontSize="11" TextAlignment="Center" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="2" Background="#1A000000" CornerRadius="4" Padding="8,6" Margin="6,0,0,0">
+                        <StackPanel HorizontalAlignment="Center">
+                            <local:ArcGauge x:Name="gaugeLiveZ" Height="64" LabelText="Z" Mode="Needle" AccentColor="#AAFFAA"/>
+                            <TextBlock x:Name="lblLiveZ" Text="Norm: 0.00  |  Raw: 127" Foreground="#FFBEC3C7" FontSize="11" TextAlignment="Center" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Per-Axis Controls -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- X Axis -->
+                <Border Background="#FF22272D" BorderBrush="{StaticResource Outline}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,8">
+                    <StackPanel>
+                        <TextBlock Text="X Axis (Left / Right Tilt)" Foreground="#FFFFCC88" FontWeight="Bold" FontSize="12" Margin="0,0,0,6"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock x:Name="lblMinX" Text="Min: 95" Foreground="#FFEBF1F1" FontSize="11"/>
+                                <Slider x:Name="sliderMinX" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock x:Name="lblCenterX" Text="Center: 127" Foreground="#FFEBF1F1" FontSize="11"/>
+                                <Slider x:Name="sliderCenterX" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock x:Name="lblMaxX" Text="Max: 159" Foreground="#FFEBF1F1" FontSize="11"/>
+                                <Slider x:Name="sliderMaxX" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="6">
+                                <TextBlock x:Name="lblDeadX" Text="Deadzone: 0" Foreground="#FFEBF1F1" FontSize="11"/>
+                                <Slider x:Name="sliderDeadX" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Y Axis -->
+                <Border Background="#FF22272D" BorderBrush="{StaticResource Outline}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,8">
+                    <StackPanel>
+                        <TextBlock Text="Y Axis (Up / Down Tilt)" Foreground="#FF88CCFF" FontWeight="Bold" FontSize="12" Margin="0,0,0,6"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock x:Name="lblMinY" Text="Min: 95" Foreground="#FFEBF1F1" FontSize="11"/>
+                                <Slider x:Name="sliderMinY" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock x:Name="lblCenterY" Text="Center: 127" Foreground="#FFEBF1F1" FontSize="11"/>
+                                <Slider x:Name="sliderCenterY" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock x:Name="lblMaxY" Text="Max: 159" Foreground="#FFEBF1F1" FontSize="11"/>
+                                <Slider x:Name="sliderMaxY" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="6">
+                                <TextBlock x:Name="lblDeadY" Text="Deadzone: 0" Foreground="#FFEBF1F1" FontSize="11"/>
+                                <Slider x:Name="sliderDeadY" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Z Axis -->
+                <Border Background="#FF22272D" BorderBrush="{StaticResource Outline}" BorderThickness="1" CornerRadius="6" Padding="12,8">
+                    <StackPanel>
+                        <TextBlock Text="Z Axis (Face Up / Down)" Foreground="#FFAAFFAA" FontWeight="Bold" FontSize="12" Margin="0,0,0,6"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock x:Name="lblMinZ" Text="Min: 95" Foreground="#FFEBF1F1" FontSize="11"/>
+                                <Slider x:Name="sliderMinZ" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock x:Name="lblCenterZ" Text="Center: 127" Foreground="#FFEBF1F1" FontSize="11"/>
+                                <Slider x:Name="sliderCenterZ" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock x:Name="lblMaxZ" Text="Max: 159" Foreground="#FFEBF1F1" FontSize="11"/>
+                                <Slider x:Name="sliderMaxZ" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="6">
+                                <TextBlock x:Name="lblDeadZ" Text="Deadzone: 0" Foreground="#FFEBF1F1" FontSize="11"/>
+                                <Slider x:Name="sliderDeadZ" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Action Bar -->
+        <DockPanel Grid.Row="2" Margin="0,10,0,0">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                <Button x:Name="btnLoad" Content="Load" Click="BtnLoad_Click" Style="{StaticResource BasicButton}" Margin="0,0,8,0"/>
+                <Button x:Name="btnSave" Content="Save" Click="BtnSave_Click" Style="{StaticResource BasicButton}"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="btnCancel" Content="Cancel" Click="BtnCancel_Click" Style="{StaticResource WarningButton}" Margin="0,0,8,0"/>
+                <Button x:Name="btnAccept" Content="Accept" Click="BtnAccept_Click" Style="{StaticResource AcceptButton}"/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

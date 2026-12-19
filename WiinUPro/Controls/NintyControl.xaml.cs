@@ -268,8 +268,11 @@ namespace WiinUPro
                 {
                     ((WiiControl)_controller).OnJoystickCalibrated -= _nintroller_JoystickCalibrated;
                     ((WiiControl)_controller).OnTriggerCalibrated -= _nintroller_TriggerCalibrated;
+                    ((WiiControl)_controller).OnIRCalibrated -= _nintroller_IRCalibrated;
                     ((WiiControl)_controller).OnGyroCalibrated -= _nintroller_GyroCalibrated;
                     ((WiiControl)_controller).OnGyroPreviewCalibrated -= _nintroller_GyroPreviewCalibrated;
+                    ((WiiControl)_controller).OnAccCalibrated -= _nintroller_AccCalibrated;
+                    ((WiiControl)_controller).OnAccPreviewCalibrated -= _nintroller_AccPreviewCalibrated;
                     ((WiiControl)_controller).OnGyroReset -= HandleGyroReset;
                     ((WiiControl)_controller).OnGyroInitialize -= _nintroller.InitializeMotionPlus;
                     ((WiiControl)_controller).OnGyroRezero -= _nintroller.RezeroMotionPlus;
@@ -424,6 +427,18 @@ namespace WiinUPro
                         if (App.LoadFromFile<GyroCalibration>(calibrationFile.Value, out loadedGyro))
                             gyroCalibration = loadedGyro;
                         break;
+
+                    case App.CAL_WII_ACC:
+                        Accelerometer loadedWiiAcc;
+                        if (App.LoadFromFile<Accelerometer>(calibrationFile.Value, out loadedWiiAcc))
+                            wmCalibration.accelerometer.Calibrate(loadedWiiAcc);
+                        break;
+
+                    case App.CAL_NUN_ACC:
+                        Accelerometer loadedNunAcc;
+                        if (App.LoadFromFile<Accelerometer>(calibrationFile.Value, out loadedNunAcc))
+                            nunCalibration.accelerometer.Calibrate(loadedNunAcc);
+                        break;
                 }
             }
 
@@ -477,6 +492,8 @@ namespace WiinUPro
                     ((WiiControl)_controller).OnIRCalibrated += _nintroller_IRCalibrated;
                     ((WiiControl)_controller).OnGyroCalibrated += _nintroller_GyroCalibrated;
                     ((WiiControl)_controller).OnGyroPreviewCalibrated += _nintroller_GyroPreviewCalibrated;
+                    ((WiiControl)_controller).OnAccCalibrated += _nintroller_AccCalibrated;
+                    ((WiiControl)_controller).OnAccPreviewCalibrated += _nintroller_AccPreviewCalibrated;
                     ((WiiControl)_controller).OnGyroReset += HandleGyroReset;
                     ((WiiControl)_controller).OnGyroInitialize += _nintroller.InitializeMotionPlus;
                     ((WiiControl)_controller).OnGyroRezero += _nintroller.RezeroMotionPlus;
@@ -868,6 +885,35 @@ namespace WiinUPro
         private void _nintroller_GyroPreviewCalibrated(GyroCalibration calibration)
         {
             _nintroller.SetCalibration(calibration);
+        }
+
+        private void _nintroller_AccCalibrated(Accelerometer calibration, string target, string file = "")
+        {
+            ApplyAccelerometerCalibration(calibration, target);
+            AppPrefs.Instance.PromptToSaveCalibration(_info.DevicePath, target, file);
+        }
+
+        private void _nintroller_AccPreviewCalibrated(Accelerometer calibration, string target)
+        {
+            ApplyAccelerometerCalibration(calibration, target);
+        }
+
+        private void ApplyAccelerometerCalibration(Accelerometer calibration, string target)
+        {
+            switch (target)
+            {
+                case App.CAL_WII_ACC:
+                    var wmCal = _nintroller.StoredCalibrations.WiimoteCalibration;
+                    wmCal.accelerometer.Calibrate(calibration);
+                    _nintroller.SetCalibration(wmCal);
+                    break;
+
+                case App.CAL_NUN_ACC:
+                    var nunCal = _nintroller.StoredCalibrations.NunchukCalibration;
+                    nunCal.accelerometer.Calibrate(calibration);
+                    _nintroller.SetCalibration(nunCal);
+                    break;
+            }
         }
 
         private void GameCubeSelectedPortChanged(int obj)

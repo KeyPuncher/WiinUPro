@@ -461,6 +461,19 @@ namespace WiinUPro
                 return;
             }
 
+            if (prefix == "wTILT" || prefix == "nTILT")
+            {
+                assignments.Add(prefix + "UP",
+                    new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveDown, rate) }));
+                assignments.Add(prefix + "DOWN",
+                    new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveUp, rate) }));
+                assignments.Add(prefix + "LEFT",
+                    new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveLeft, rate) }));
+                assignments.Add(prefix + "RIGHT",
+                    new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveRight, rate) }));
+                return;
+            }
+
             assignments.Add(prefix + "UP",
                 new AssignmentCollection(new List<IAssignment> { new MouseAssignment(MouseInput.MoveUp, rate) }));
             assignments.Add(prefix + "DOWN",
