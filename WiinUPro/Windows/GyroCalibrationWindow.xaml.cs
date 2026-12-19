@@ -126,7 +126,7 @@ namespace WiinUPro.Windows
             lblStatus.Text = available
                 ? "Motion Plus active"
                 : "Motion Plus unavailable";
-            lblStatus.Foreground = available ? Brushes.LightGreen : Brushes.Orange;
+            lblStatus.Foreground = available ? StatusActiveBrush : StatusWarningBrush;
 
             orientationPreview.BeginUpdate();
             orientationPreview.Pitch = available ? gyro.Pitch : 0;
@@ -223,6 +223,10 @@ namespace WiinUPro.Windows
         private static readonly Brush HotspotPostureActiveBg = CreateFrozenBrush(0x1D, 0x4E, 0x89);
         private static readonly Brush HotspotFlickActiveBg = CreateFrozenBrush(0xC9, 0x64, 0x18);
         private static readonly Brush HotspotDiagonalDisabledBg = CreateFrozenBrush(0x12, 0x14, 0x17);
+        private static readonly Brush StatusActiveBrush = CreateFrozenBrush(0x14, 0x53, 0x2D);
+        private static readonly Brush StatusWarningBrush = CreateFrozenBrush(0x9A, 0x34, 0x12);
+        private static readonly Brush StatusRecordingBrush = CreateFrozenBrush(0x78, 0x35, 0x0F);
+        private static readonly Brush StatusNeutralBrush = CreateFrozenBrush(0x26, 0x26, 0x26);
 
         private static Brush CreateFrozenBrush(byte r, byte g, byte b)
         {
@@ -1035,7 +1039,7 @@ namespace WiinUPro.Windows
             UpdateSuppressingAssignmentsFlag();
             btnRecordGesture.Content = "Stop & Save";
             lblGestureRecordState.Text = "Recording... draw your gesture shape now.";
-            lblGestureRecordState.Foreground = Brushes.Gold;
+            lblGestureRecordState.Foreground = StatusRecordingBrush;
             var tpl = _calibration.GetGestureSlot(_selectedGestureSlot);
             DrawGesturePreview(tpl?.Points, _recordingRaw);
         }
@@ -1053,7 +1057,7 @@ namespace WiinUPro.Windows
             if (len < GyroGestureTemplate.MinStrokePathDegrees || normalized.Count != GyroGestureTemplate.ResamplePointCount)
             {
                 lblGestureRecordState.Text = "Motion too small — hold button and sweep a clearer shape.";
-                lblGestureRecordState.Foreground = Brushes.Orange;
+                lblGestureRecordState.Foreground = StatusWarningBrush;
                 var existing = _calibration.GetGestureSlot(_selectedGestureSlot);
                 DrawGesturePreview(existing?.Points, null);
                 return;
@@ -1077,7 +1081,7 @@ namespace WiinUPro.Windows
                 DrawGesturePreview(tpl.Points, null);
                 NotifyPreviewChanged();
                 lblGestureRecordState.Text = $"Saved to Slot {_selectedGestureSlot + 1} ({tpl.Name}, {span:F0}° span, {_recPeakSpeed:F0}°/s peak).";
-                lblGestureRecordState.Foreground = Brushes.LightGreen;
+                lblGestureRecordState.Foreground = StatusActiveBrush;
             }
         }
 
@@ -1086,7 +1090,7 @@ namespace WiinUPro.Windows
             if (!_hasLiveGyro)
             {
                 lblGestureRecordState.Text = "Connect Motion Plus before recording.";
-                lblGestureRecordState.Foreground = Brushes.Orange;
+                lblGestureRecordState.Foreground = StatusWarningBrush;
                 return;
             }
 
@@ -1115,7 +1119,7 @@ namespace WiinUPro.Windows
             DrawGesturePreview(null, null);
             NotifyPreviewChanged();
             lblGestureRecordState.Text = $"Cleared Slot {_selectedGestureSlot + 1}.";
-            lblGestureRecordState.Foreground = Brushes.LightGray;
+            lblGestureRecordState.Foreground = StatusNeutralBrush;
         }
 
         private void DrawGesturePreview(IList<GyroGesturePoint> savedTemplate, IList<GyroGesturePoint> liveRaw)

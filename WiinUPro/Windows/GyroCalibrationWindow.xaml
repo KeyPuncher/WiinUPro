@@ -7,663 +7,692 @@
         Background="{StaticResource BackgroundMain}"
         WindowStartupLocation="CenterOwner">
 
-    <Grid Margin="10">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+    <Grid Background="{StaticResource BackgroundSub}" Margin="8">
+        <Grid Margin="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-        <!-- Live Orientation Header -->
-        <Border Grid.Row="0" Background="#FF22272D" BorderBrush="{StaticResource Outline}"
-                BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,10">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="220"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+            <!-- Live Orientation Header -->
+            <GroupBox Grid.Row="0" Header="Live Motion Plus Readout" Style="{StaticResource GroupBoxStyle}" Padding="6" Margin="0,0,0,8">
+                <Grid Margin="0,2,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="220"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="0" Background="#22000000" BorderBrush="#4434495A" BorderThickness="1"
-                        CornerRadius="4" Margin="0,0,12,0" Padding="4">
-                    <local:OrientationPreview x:Name="orientationPreview" Height="175"
-                                              ShowLabels="False" UseAbsoluteAngles="True"/>
-                </Border>
+                    <!-- Dark Preview Card -->
+                    <Border Grid.Column="0" Background="{StaticResource BackgroundMain}" BorderBrush="{StaticResource Outline}" BorderThickness="1"
+                            CornerRadius="4" Margin="0,0,12,0" Padding="4">
+                        <local:OrientationPreview x:Name="orientationPreview" Height="175"
+                                                  ShowLabels="False" UseAbsoluteAngles="True"/>
+                    </Border>
 
-                <Grid Grid.Column="1">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+                    <Grid Grid.Column="1">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
 
-                    <DockPanel Grid.Row="0" Margin="0,0,0,6">
-                        <Button x:Name="btnResetOrientation" DockPanel.Dock="Right" Content="Recenter Now"
-                                Style="{StaticResource BasicButton}" Padding="10,4" Height="26"
-                                Click="BtnResetOrientation_Click"/>
-                        <StackPanel>
-                            <TextBlock Text="Live Motion Plus Readout" Foreground="#FFEBF1F1" FontSize="13" FontWeight="Bold"/>
-                            <TextBlock x:Name="lblStatus" Text="Motion Plus unavailable" Foreground="{StaticResource OrangeBrush}" FontSize="11"/>
-                        </StackPanel>
-                    </DockPanel>
-
-                    <TextBlock Grid.Row="1" x:Name="lblReferenceStatus" Text="Waiting for orientation reference"
-                               Foreground="#FFBEC3C7" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
-
-                    <Grid Grid.Row="2" VerticalAlignment="Center">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <Border Grid.Column="0" Background="#1A000000" CornerRadius="4" Padding="8,6" Margin="0,0,6,0">
-                            <StackPanel HorizontalAlignment="Center">
-                                <TextBlock Text="PITCH" Foreground="{StaticResource OrangeBrush}" FontWeight="Bold" FontSize="11" TextAlignment="Center"/>
-                                <TextBlock x:Name="lblLivePitchAngle" Text="0.0°" Foreground="#FFEBF1F1" FontSize="16" FontWeight="SemiBold" TextAlignment="Center"/>
-                                <TextBlock x:Name="lblLivePitch" Text="0.0 °/s" Foreground="#FFBEC3C7" FontSize="10.5" TextAlignment="Center"/>
+                        <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                            <Button x:Name="btnResetOrientation" DockPanel.Dock="Right" Content="Recenter Now"
+                                    Style="{StaticResource BasicButton}" Padding="10,0" Height="24"
+                                    Click="BtnResetOrientation_Click"/>
+                            <StackPanel>
+                                <TextBlock x:Name="lblStatus" Text="Motion Plus unavailable" Foreground="#FF9A3412" FontSize="12" FontWeight="Bold"/>
                             </StackPanel>
-                        </Border>
+                        </DockPanel>
 
-                        <Border Grid.Column="1" Background="#1A000000" CornerRadius="4" Padding="8,6" Margin="3,0">
-                            <StackPanel HorizontalAlignment="Center">
-                                <TextBlock Text="YAW" Foreground="{StaticResource BlueBrush}" FontWeight="Bold" FontSize="11" TextAlignment="Center"/>
-                                <TextBlock x:Name="lblLiveYawAngle" Text="0.0°" Foreground="#FFEBF1F1" FontSize="16" FontWeight="SemiBold" TextAlignment="Center"/>
-                                <TextBlock x:Name="lblLiveYaw" Text="0.0 °/s" Foreground="#FFBEC3C7" FontSize="10.5" TextAlignment="Center"/>
-                            </StackPanel>
-                        </Border>
+                        <TextBlock Grid.Row="1" x:Name="lblReferenceStatus" Text="Waiting for orientation reference"
+                                   Foreground="{StaticResource TextBody}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
 
-                        <Border Grid.Column="2" Background="#1A000000" CornerRadius="4" Padding="8,6" Margin="6,0,0,0">
-                            <StackPanel HorizontalAlignment="Center">
-                                <TextBlock Text="ROLL" Foreground="{StaticResource GreenBrush}" FontWeight="Bold" FontSize="11" TextAlignment="Center"/>
-                                <TextBlock x:Name="lblLiveRollAngle" Text="0.0°" Foreground="#FFEBF1F1" FontSize="16" FontWeight="SemiBold" TextAlignment="Center"/>
-                                <TextBlock x:Name="lblLiveRoll" Text="0.0 °/s" Foreground="#FFBEC3C7" FontSize="10.5" TextAlignment="Center"/>
-                            </StackPanel>
-                        </Border>
-                    </Grid>
+                        <!-- Dark Telemetry Readout Tiles -->
+                        <Grid Grid.Row="2" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,8,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="Recenter Mode:" Foreground="#FFBEC3C7" FontSize="11" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                        <ComboBox x:Name="comboResetMode" Width="280" SelectedIndex="0" SelectionChanged="ComboResetMode_SelectionChanged">
-                            <ComboBoxItem Content="Aim Recenter (Yaw + Pitch; keep gravity Roll)"/>
-                            <ComboBoxItem Content="Full 3-Axis Snap (Pitch + Yaw + Roll)"/>
-                        </ComboBox>
-                    </StackPanel>
-                </Grid>
-            </Grid>
-        </Border>
-
-        <!-- Task-oriented Calibration Tabs -->
-        <TabControl x:Name="tabCalibrationModes" Grid.Row="1" Background="#FF22272D" BorderBrush="{StaticResource Outline}" Foreground="#FFEBF1F1"
-                    SelectionChanged="TabCalibrationModes_SelectionChanged">
-
-            <!-- Pointer (Screen Raycast) -->
-            <TabItem Header="Pointer (Screen)">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <Grid Margin="14">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="240"/>
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                            <TextBlock Text="IR-less Screen Bounds" Foreground="#FFEBF1F1" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
-                            <TextBlock Text="Aim comfortably toward the center of your display, recenter, then point at the Top-Left and Bottom-Right corners to map 1-to-1 cursor bounds (mpPointerX / mpPointerY)."
-                                       Foreground="#FFBEC3C7" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,12"/>
-
-                            <Border Background="#2A000000" BorderBrush="#4434495A" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,12">
-                                <StackPanel>
-                                    <TextBlock x:Name="lblPointerCaptureStatus"
-                                               Text="Click a corner button below, or start Guided Capture to record both corners using the Wiimote A button."
-                                               Foreground="#FFEBF1F1" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
-
-                                    <WrapPanel Margin="0,0,0,8">
-                                        <Button x:Name="btnGuidedPointerCapture" Content="Guided A-Button Capture" Style="{StaticResource AcceptButton}"
-                                                Padding="10,4" Margin="0,0,8,6" Click="BtnGuidedPointerCapture_Click"/>
-                                        <Button x:Name="btnCaptureTopLeft" Content="Capture Top-Left" Style="{StaticResource BasicButton}"
-                                                Padding="10,4" Margin="0,0,8,6" Click="BtnCaptureTopLeft_Click"/>
-                                        <Button x:Name="btnCaptureBottomRight" Content="Capture Bottom-Right" Style="{StaticResource BasicButton}"
-                                                Padding="10,4" Margin="0,0,8,6" Click="BtnCaptureBottomRight_Click"/>
-                                        <Button x:Name="btnResetPointerBounds" Content="Reset ±45°" Style="{StaticResource WarningButton}"
-                                                Padding="10,4" Margin="0,0,0,6" Click="BtnResetPointerBounds_Click"/>
-                                    </WrapPanel>
-
-                                    <CheckBox x:Name="chkUsePointerBounds" Content="Use captured corner bounds for mpPointerX / mpPointerY"
-                                              Foreground="#FFEBF1F1" Style="{StaticResource CheckBoxStyle}"
-                                              Checked="ChkUsePointerBounds_Changed" Unchecked="ChkUsePointerBounds_Changed"/>
-                                    <TextBlock x:Name="lblPointerBoundsSummary" Text="Horizontal: -45.0° to +45.0°  |  Vertical: -45.0° to +45.0°"
-                                               Foreground="#FFBEC3C7" FontSize="11" Margin="0,6,0,0"/>
+                            <Border Grid.Column="0" Background="{StaticResource BackgroundMain}" BorderBrush="{StaticResource Outline}" BorderThickness="1" CornerRadius="4" Padding="8,6" Margin="0,0,6,0">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="PITCH" Foreground="{StaticResource OrangeBrush}" FontWeight="Bold" FontSize="11" TextAlignment="Center"/>
+                                    <TextBlock x:Name="lblLivePitchAngle" Text="0.0°" Foreground="#FFEBF1F1" FontSize="16" FontWeight="SemiBold" TextAlignment="Center"/>
+                                    <TextBlock x:Name="lblLivePitch" Text="0.0 °/s" Foreground="#FFBEC3C7" FontSize="10.5" TextAlignment="Center"/>
                                 </StackPanel>
                             </Border>
 
-                            <TextBlock Text="Pointer Center Deadzone (±°)" Foreground="#FFEBF1F1" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="64"/>
-                                </Grid.ColumnDefinitions>
-                                <Slider x:Name="sliderPointerDeadzone" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="15" Value="0"
-                                        TickFrequency="0.5" IsSnapToTickEnabled="True" ValueChanged="SliderPointerDeadzone_ValueChanged"/>
-                                <TextBlock Grid.Column="1" x:Name="lblPointerDeadzone" Text="0.0°" Foreground="#FFEBF1F1"
-                                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                            </Grid>
-                        </StackPanel>
-
-                        <!-- Live Screen Box Visualizer -->
-                        <StackPanel Grid.Column="1" VerticalAlignment="Top">
-                            <TextBlock Text="Live Pointer Area" Foreground="#FFEBF1F1" FontWeight="Bold" Margin="0,0,0,6" TextAlignment="Center"/>
-                            <Border Background="#FF181C20" BorderBrush="{StaticResource Outline}" BorderThickness="1" CornerRadius="4" Padding="8">
-                                <Canvas x:Name="pointerPreviewCanvas" Width="210" Height="140">
-                                    <Rectangle Canvas.Left="10" Canvas.Top="10" Width="190" Height="120"
-                                               Stroke="#FF67767D" StrokeThickness="1.5" Fill="#11000000"/>
-                                    <Line X1="105" Y1="10" X2="105" Y2="130" Stroke="#4495A5A5" StrokeThickness="1" StrokeDashArray="3,3"/>
-                                    <Line X1="10" Y1="70" X2="200" Y2="70" Stroke="#4495A5A5" StrokeThickness="1" StrokeDashArray="3,3"/>
-                                    <Ellipse x:Name="pointerDeadzoneVisual" Stroke="#88F1C40F" StrokeThickness="1" Fill="#22F1C40F"
-                                             Width="0" Height="0" Canvas.Left="105" Canvas.Top="70"/>
-                                    <Ellipse x:Name="pointerDot" Width="10" Height="10" Fill="{StaticResource OrangeBrush}"
-                                             Canvas.Left="100" Canvas.Top="65"/>
-                                </Canvas>
+                            <Border Grid.Column="1" Background="{StaticResource BackgroundMain}" BorderBrush="{StaticResource Outline}" BorderThickness="1" CornerRadius="4" Padding="8,6" Margin="3,0">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="YAW" Foreground="{StaticResource BlueBrush}" FontWeight="Bold" FontSize="11" TextAlignment="Center"/>
+                                    <TextBlock x:Name="lblLiveYawAngle" Text="0.0°" Foreground="#FFEBF1F1" FontSize="16" FontWeight="SemiBold" TextAlignment="Center"/>
+                                    <TextBlock x:Name="lblLiveYaw" Text="0.0 °/s" Foreground="#FFBEC3C7" FontSize="10.5" TextAlignment="Center"/>
+                                </StackPanel>
                             </Border>
-                            <TextBlock x:Name="lblPointerNorm" Text="X: 0.00   Y: 0.00" Foreground="#FFBEC3C7" FontSize="11"
-                                       TextAlignment="Center" Margin="0,6,0,0"/>
+
+                            <Border Grid.Column="2" Background="{StaticResource BackgroundMain}" BorderBrush="{StaticResource Outline}" BorderThickness="1" CornerRadius="4" Padding="8,6" Margin="6,0,0,0">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="ROLL" Foreground="{StaticResource GreenBrush}" FontWeight="Bold" FontSize="11" TextAlignment="Center"/>
+                                    <TextBlock x:Name="lblLiveRollAngle" Text="0.0°" Foreground="#FFEBF1F1" FontSize="16" FontWeight="SemiBold" TextAlignment="Center"/>
+                                    <TextBlock x:Name="lblLiveRoll" Text="0.0 °/s" Foreground="#FFBEC3C7" FontSize="10.5" TextAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,8,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Recenter Mode:" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="comboResetMode" Width="280" SelectedIndex="0" SelectionChanged="ComboResetMode_SelectionChanged">
+                                <ComboBoxItem Content="Aim Recenter (Yaw + Pitch; keep gravity Roll)"/>
+                                <ComboBoxItem Content="Full 3-Axis Snap (Pitch + Yaw + Roll)"/>
+                            </ComboBox>
                         </StackPanel>
                     </Grid>
-                </ScrollViewer>
-            </TabItem>
+                </Grid>
+            </GroupBox>
 
-            <!-- Tilt Stick (Joystick Emulation) -->
-            <TabItem Header="Tilt Stick">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <Grid Margin="14">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="220"/>
-                        </Grid.ColumnDefinitions>
+            <!-- Task-oriented Calibration Tabs -->
+            <TabControl x:Name="tabCalibrationModes" Grid.Row="1" Background="{StaticResource BackgroundSub}" BorderBrush="{StaticResource Outline}" Foreground="{StaticResource TextBody}"
+                        SelectionChanged="TabCalibrationModes_SelectionChanged">
+                <TabControl.Resources>
+                    <Style TargetType="TabItem">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="TabItem">
+                                    <Border Name="Border" BorderThickness="1,1,1,0" BorderBrush="{StaticResource Outline}" CornerRadius="2,2,0,0" Margin="-2,0,2,0">
+                                        <ContentPresenter x:Name="ContentSite"
+                                                          VerticalAlignment="Center"
+                                                          HorizontalAlignment="Center"
+                                                          ContentSource="Header"
+                                                          TextElement.Foreground="{StaticResource TextBody}"
+                                                          TextElement.FontWeight="Bold"
+                                                          Margin="10,2"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Border" Property="Background" Value="{StaticResource TabSelected}" />
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="False">
+                                            <Setter TargetName="Border" Property="Background" Value="{StaticResource Tab}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </TabControl.Resources>
 
-                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                            <TextBlock Text="Tilt-to-Stick Mapping" Foreground="#FFEBF1F1" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
-                            <TextBlock Text="Configure how tilting or turning the Wiimote maps to normalized analog deflection (-1.0 to +1.0)."
-                                       Foreground="#FFBEC3C7" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
-
-                            <WrapPanel Margin="0,0,0,10">
-                                <Button x:Name="btnSetCenter" Content="Set Neutral from Current Tilt" Style="{StaticResource BasicButton}"
-                                        Padding="10,4" Margin="0,0,8,4" Click="BtnSetCenter_Click"/>
-                                <Button x:Name="btnClearCenter" Content="Reset Neutral (0°)" Style="{StaticResource BasicButton}"
-                                        Padding="10,4" Margin="0,0,0,4" Click="BtnClearCenter_Click"/>
-                            </WrapPanel>
-                            <TextBlock x:Name="lblNeutralPose" Text="Saved neutral tilt: Pitch 0.0°, Roll 0.0°"
-                                       Foreground="#FFBEC3C7" FontSize="11" Margin="0,0,0,12"/>
-
-                            <TextBlock Text="Pitch Tilt Range (±°)" Foreground="#FFEBF1F1" FontWeight="SemiBold" Margin="0,0,0,2"/>
-                            <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="60"/>
-                                </Grid.ColumnDefinitions>
-                                <Slider x:Name="sliderAngleX" Style="{StaticResource BasicSliderStyle}" Minimum="5" Maximum="180" Value="45"
-                                        ValueChanged="SliderAngleX_ValueChanged" TickFrequency="5" IsSnapToTickEnabled="True"/>
-                                <TextBlock Grid.Column="1" x:Name="lblAngleX" Text="±45°" Foreground="#FFEBF1F1" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                            </Grid>
-
-                            <TextBlock Text="Yaw Turn Range (±°)" Foreground="#FFEBF1F1" FontWeight="SemiBold" Margin="0,0,0,2"/>
-                            <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="60"/>
-                                </Grid.ColumnDefinitions>
-                                <Slider x:Name="sliderAngleY" Style="{StaticResource BasicSliderStyle}" Minimum="5" Maximum="180" Value="45"
-                                        ValueChanged="SliderAngleY_ValueChanged" TickFrequency="5" IsSnapToTickEnabled="True"/>
-                                <TextBlock Grid.Column="1" x:Name="lblAngleY" Text="±45°" Foreground="#FFEBF1F1" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                            </Grid>
-
-                            <TextBlock Text="Roll Tilt Range (±°)" Foreground="#FFEBF1F1" FontWeight="SemiBold" Margin="0,0,0,2"/>
-                            <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="60"/>
-                                </Grid.ColumnDefinitions>
-                                <Slider x:Name="sliderAngleZ" Style="{StaticResource BasicSliderStyle}" Minimum="5" Maximum="180" Value="45"
-                                        ValueChanged="SliderAngleZ_ValueChanged" TickFrequency="5" IsSnapToTickEnabled="True"/>
-                                <TextBlock Grid.Column="1" x:Name="lblAngleZ" Text="±45°" Foreground="#FFEBF1F1" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                            </Grid>
-
-                            <TextBlock Text="Center Deadzone (±°)" Foreground="#FFEBF1F1" FontWeight="SemiBold" Margin="0,4,0,2"/>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="60"/>
-                                </Grid.ColumnDefinitions>
-                                <Slider x:Name="sliderTiltDeadzone" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="30" Value="0"
-                                        ValueChanged="SliderTiltDeadzone_ValueChanged" TickFrequency="1" IsSnapToTickEnabled="True"/>
-                                <TextBlock Grid.Column="1" x:Name="lblTiltDeadzone" Text="0°" Foreground="#FFEBF1F1" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                            </Grid>
-                        </StackPanel>
-
-                        <!-- Live Tilt Stick Visualizer -->
-                        <StackPanel Grid.Column="1" VerticalAlignment="Top">
-                            <TextBlock Text="Live Tilt Stick (Yaw / Pitch)" Foreground="#FFEBF1F1" FontWeight="Bold" Margin="0,0,0,6" TextAlignment="Center"/>
-                            <Border Background="#FF181C20" BorderBrush="{StaticResource Outline}" BorderThickness="1" CornerRadius="4" Padding="10">
-                                <Canvas Width="180" Height="180">
-                                    <Ellipse Canvas.Left="10" Canvas.Top="10" Width="160" Height="160"
-                                             Stroke="#FF67767D" StrokeThickness="1.5" Fill="#11000000"/>
-                                    <Line X1="90" Y1="10" X2="90" Y2="170" Stroke="#4495A5A5" StrokeThickness="1"/>
-                                    <Line X1="10" Y1="90" X2="170" Y2="90" Stroke="#4495A5A5" StrokeThickness="1"/>
-                                    <Ellipse x:Name="tiltDeadzoneRing" Stroke="#88F1C40F" StrokeThickness="1" Fill="#22F1C40F"
-                                             Width="0" Height="0" Canvas.Left="90" Canvas.Top="90"/>
-                                    <Ellipse x:Name="tiltStickDot" Width="12" Height="12" Fill="{StaticResource BlueBrush}"
-                                             Canvas.Left="84" Canvas.Top="84"/>
-                                </Canvas>
-                            </Border>
-                            <TextBlock x:Name="lblTiltNorm" Text="Pitch: 0.00   Yaw: 0.00   Roll: 0.00" Foreground="#FFBEC3C7" FontSize="10.5"
-                                       TextAlignment="Center" Margin="0,6,0,0"/>
-                        </StackPanel>
-                    </Grid>
-                </ScrollViewer>
-            </TabItem>
-
-            <!-- Advanced Tuning -->
-            <TabItem Header="Advanced">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="14">
-                        <TextBlock Text="Angular Velocity Scaling (deg/s = 1.0 output)" Foreground="#FFEBF1F1" FontSize="13" FontWeight="Bold" Margin="0,0,0,6"/>
-
-                        <TextBlock Text="Pitch (X) Max Speed" Foreground="#FFEBF1F1" FontWeight="SemiBold" Margin="0,4,0,2"/>
-                        <Grid Margin="0,0,0,8">
+                <!-- Pointer (Screen Raycast) -->
+                <TabItem Header="Pointer (Screen)">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Grid Margin="14">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="75"/>
-                            </Grid.ColumnDefinitions>
-                            <Slider x:Name="sliderSpeedX" Style="{StaticResource BasicSliderStyle}" Minimum="50" Maximum="2000" Value="380"
-                                    ValueChanged="SliderSpeedX_ValueChanged" TickFrequency="10"/>
-                            <TextBlock Grid.Column="1" x:Name="lblSpeedX" Text="380 °/s" Foreground="#FFEBF1F1" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                        </Grid>
-
-                        <TextBlock Text="Yaw (Y) Max Speed" Foreground="#FFEBF1F1" FontWeight="SemiBold" Margin="0,4,0,2"/>
-                        <Grid Margin="0,0,0,8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="75"/>
-                            </Grid.ColumnDefinitions>
-                            <Slider x:Name="sliderSpeedY" Style="{StaticResource BasicSliderStyle}" Minimum="50" Maximum="2000" Value="380"
-                                    ValueChanged="SliderSpeedY_ValueChanged" TickFrequency="10"/>
-                            <TextBlock Grid.Column="1" x:Name="lblSpeedY" Text="380 °/s" Foreground="#FFEBF1F1" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                        </Grid>
-
-                        <TextBlock Text="Roll (Z) Max Speed" Foreground="#FFEBF1F1" FontWeight="SemiBold" Margin="0,4,0,2"/>
-                        <Grid Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="75"/>
-                            </Grid.ColumnDefinitions>
-                            <Slider x:Name="sliderSpeedZ" Style="{StaticResource BasicSliderStyle}" Minimum="50" Maximum="2000" Value="380"
-                                    ValueChanged="SliderSpeedZ_ValueChanged" TickFrequency="10"/>
-                            <TextBlock Grid.Column="1" x:Name="lblSpeedZ" Text="380 °/s" Foreground="#FFEBF1F1" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                        </Grid>
-
-                        <TextBlock Text="Gravity Drift Correction &amp; Deadzones" Foreground="#FFEBF1F1" FontSize="13" FontWeight="Bold" Margin="0,4,0,6"/>
-
-                        <TextBlock Text="Gyro Noise / Drift Deadband (°/s)" Foreground="#FFEBF1F1" FontWeight="SemiBold" Margin="0,4,0,2"/>
-                        <Grid Margin="0,0,0,4">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="75"/>
-                            </Grid.ColumnDefinitions>
-                            <Slider x:Name="sliderSpeedDeadzone" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="10" Value="1"
-                                    ValueChanged="SliderSpeedDeadzone_ValueChanged" TickFrequency="0.2" IsSnapToTickEnabled="True"/>
-                            <TextBlock Grid.Column="1" x:Name="lblSpeedDeadzone" Text="1.0 °/s" Foreground="#FFEBF1F1" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                        </Grid>
-                        <TextBlock Text="Gates tiny resting gyro noise and residual spin bias below this deg/s threshold to 0 (prevents slow yaw crawl and gauge flicker)."
-                                   Foreground="#FFBEC3C7" FontSize="10.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
-
-                        <TextBlock Text="Gravity correction strength" Foreground="#FFEBF1F1" FontWeight="SemiBold" Margin="0,4,0,2"/>
-                        <Grid Margin="0,0,0,4">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="75"/>
-                            </Grid.ColumnDefinitions>
-                            <Slider x:Name="sliderGravityCorrection" Style="{StaticResource BasicSliderStyle}" Minimum="0.05" Maximum="1" Value="0.5"
-                                    ValueChanged="SliderGravityCorrection_ValueChanged" TickFrequency="0.05"/>
-                            <TextBlock Grid.Column="1" x:Name="lblGravityCorrection" Text="50%" Foreground="#FFEBF1F1" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                        </Grid>
-                        <TextBlock Text="Controls how strongly accelerometer gravity anchors Pitch and Roll against drift."
-                                   Foreground="#FFBEC3C7" FontSize="10.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
-
-                        <TextBlock Text="Tilt Angle Deadzones (for mpAngle* inputs)" Foreground="#FFEBF1F1" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="240"/>
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                <TextBlock Text="Pitch Deadzone" Foreground="#FFEBF1F1" FontSize="11"/>
-                                <Slider x:Name="sliderDeadzoneX" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="40" Value="0"
-                                        ValueChanged="SliderDeadzoneX_ValueChanged" TickFrequency="1"/>
-                                <TextBlock x:Name="lblDeadzoneX" Text="0°" Foreground="#FFBEC3C7" FontSize="11"/>
+                            <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                <TextBlock Text="IR-less Screen Bounds" Foreground="{StaticResource TextHeader}" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
+                                <TextBlock Text="Aim comfortably toward the center of your display, recenter, then point at the Top-Left and Bottom-Right corners to map 1-to-1 cursor bounds (mpPointerX / mpPointerY)."
+                                           Foreground="{StaticResource TextBody}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                                <GroupBox Header="Corner Bounds Capture" Style="{StaticResource GroupBoxStyle}" Padding="6" Margin="0,0,0,12">
+                                    <StackPanel Margin="0,2,0,0">
+                                        <TextBlock x:Name="lblPointerCaptureStatus"
+                                                   Text="Click a corner button below, or start Guided Capture to record both corners using the Wiimote A button."
+                                                   Foreground="{StaticResource TextHeader}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                                        <WrapPanel Margin="0,0,0,8">
+                                            <Button x:Name="btnGuidedPointerCapture" Content="Guided A-Button Capture" Style="{StaticResource AcceptButton}"
+                                                    Padding="10,0" Height="24" Margin="0,0,8,6" Click="BtnGuidedPointerCapture_Click"/>
+                                            <Button x:Name="btnCaptureTopLeft" Content="Capture Top-Left" Style="{StaticResource BasicButton}"
+                                                    Padding="10,0" Height="24" Margin="0,0,8,6" Click="BtnCaptureTopLeft_Click"/>
+                                            <Button x:Name="btnCaptureBottomRight" Content="Capture Bottom-Right" Style="{StaticResource BasicButton}"
+                                                    Padding="10,0" Height="24" Margin="0,0,8,6" Click="BtnCaptureBottomRight_Click"/>
+                                            <Button x:Name="btnResetPointerBounds" Content="Reset ±45°" Style="{StaticResource WarningButton}"
+                                                    Padding="10,0" Height="24" Margin="0,0,0,6" Click="BtnResetPointerBounds_Click"/>
+                                        </WrapPanel>
+
+                                        <CheckBox x:Name="chkUsePointerBounds" Content="Use captured corner bounds for mpPointerX / mpPointerY"
+                                                  Style="{StaticResource CheckBoxStyle}"
+                                                  Checked="ChkUsePointerBounds_Changed" Unchecked="ChkUsePointerBounds_Changed"/>
+                                        <TextBlock x:Name="lblPointerBoundsSummary" Text="Horizontal: -45.0° to +45.0°  |  Vertical: -45.0° to +45.0°"
+                                                   Foreground="{StaticResource TextBody}" FontSize="11" Margin="0,6,0,0"/>
+                                    </StackPanel>
+                                </GroupBox>
+
+                                <TextBlock Text="Pointer Center Deadzone (±°)" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="64"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="sliderPointerDeadzone" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="15" Value="0"
+                                            TickFrequency="0.5" IsSnapToTickEnabled="True" ValueChanged="SliderPointerDeadzone_ValueChanged"/>
+                                    <TextBlock Grid.Column="1" x:Name="lblPointerDeadzone" Text="0.0°" Foreground="{StaticResource TextHeader}"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
                             </StackPanel>
-                            <StackPanel Grid.Column="1" Margin="4,0">
-                                <TextBlock Text="Yaw Deadzone" Foreground="#FFEBF1F1" FontSize="11"/>
-                                <Slider x:Name="sliderDeadzoneY" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="40" Value="0"
-                                        ValueChanged="SliderDeadzoneY_ValueChanged" TickFrequency="1"/>
-                                <TextBlock x:Name="lblDeadzoneY" Text="0°" Foreground="#FFBEC3C7" FontSize="11"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" Margin="8,0,0,0">
-                                <TextBlock Text="Roll Deadzone" Foreground="#FFEBF1F1" FontSize="11"/>
-                                <Slider x:Name="sliderDeadzoneZ" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="40" Value="0"
-                                        ValueChanged="SliderDeadzoneZ_ValueChanged" TickFrequency="1"/>
-                                <TextBlock x:Name="lblDeadzoneZ" Text="0°" Foreground="#FFBEC3C7" FontSize="11"/>
+
+                            <!-- Live Screen Box Visualizer (Dark Preview) -->
+                            <StackPanel Grid.Column="1" VerticalAlignment="Top">
+                                <TextBlock Text="Live Pointer Area" Foreground="{StaticResource TextHeader}" FontWeight="Bold" Margin="0,0,0,6" TextAlignment="Center"/>
+                                <Border Background="{StaticResource BackgroundMain}" BorderBrush="{StaticResource Outline}" BorderThickness="1" CornerRadius="4" Padding="8">
+                                    <Canvas x:Name="pointerPreviewCanvas" Width="210" Height="140">
+                                        <Rectangle Canvas.Left="10" Canvas.Top="10" Width="190" Height="120"
+                                                   Stroke="#FF67767D" StrokeThickness="1.5" Fill="#11000000"/>
+                                        <Line X1="105" Y1="10" X2="105" Y2="130" Stroke="#4495A5A5" StrokeThickness="1" StrokeDashArray="3,3"/>
+                                        <Line X1="10" Y1="70" X2="200" Y2="70" Stroke="#4495A5A5" StrokeThickness="1" StrokeDashArray="3,3"/>
+                                        <Ellipse x:Name="pointerDeadzoneVisual" Stroke="#88F1C40F" StrokeThickness="1" Fill="#22F1C40F"
+                                                 Width="0" Height="0" Canvas.Left="105" Canvas.Top="70"/>
+                                        <Ellipse x:Name="pointerDot" Width="10" Height="10" Fill="{StaticResource OrangeBrush}"
+                                                 Canvas.Left="100" Canvas.Top="65"/>
+                                    </Canvas>
+                                </Border>
+                                <TextBlock x:Name="lblPointerNorm" Text="X: 0.00   Y: 0.00" Foreground="{StaticResource TextBody}" FontSize="11"
+                                           TextAlignment="Center" Margin="0,6,0,0"/>
                             </StackPanel>
                         </Grid>
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
+                    </ScrollViewer>
+                </TabItem>
 
-            <!-- Hotspots & Flicks -->
-            <TabItem Header="Hotspots &amp; Flicks">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <Grid Margin="14">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="230"/>
-                        </Grid.ColumnDefinitions>
+                <!-- Tilt Stick (Joystick Emulation) -->
+                <TabItem Header="Tilt Stick">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Grid Margin="14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="220"/>
+                            </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                            <TextBlock Text="Directional Flicks &amp; Held Postures" Foreground="#FFEBF1F1" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
-                            <TextBlock Text="Quick wrist flicks in room space trigger both a universal flick (mpFlick*) and the held stance flick (mpUprightFlick*, mpLeftSideFlick*, mpRightSideFlick*, mpUpsideDownFlick*)."
-                                       Foreground="#FFBEC3C7" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                            <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                <TextBlock Text="Tilt-to-Stick Mapping" Foreground="{StaticResource TextHeader}" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
+                                <TextBlock Text="Configure how tilting or turning the Wiimote maps to normalized analog deflection (-1.0 to +1.0)."
+                                           Foreground="{StaticResource TextBody}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
-                            <TextBlock Text="Flick Trigger Speed (°/s)" Foreground="#FFEBF1F1" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <WrapPanel Margin="0,0,0,8">
+                                    <Button x:Name="btnSetCenter" Content="Set Neutral from Current Tilt" Style="{StaticResource BasicButton}"
+                                            Padding="10,0" Height="24" Margin="0,0,8,4" Click="BtnSetCenter_Click"/>
+                                    <Button x:Name="btnClearCenter" Content="Reset Neutral (0°)" Style="{StaticResource BasicButton}"
+                                            Padding="10,0" Height="24" Margin="0,0,0,4" Click="BtnClearCenter_Click"/>
+                                </WrapPanel>
+                                <TextBlock x:Name="lblNeutralPose" Text="Saved neutral tilt: Pitch 0.0°, Roll 0.0°"
+                                           Foreground="{StaticResource TextBody}" FontSize="11" Margin="0,0,0,12"/>
+
+                                <TextBlock Text="Pitch Tilt Range (±°)" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="60"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="sliderAngleX" Style="{StaticResource BasicSliderStyle}" Minimum="5" Maximum="180" Value="45"
+                                            ValueChanged="SliderAngleX_ValueChanged" TickFrequency="5" IsSnapToTickEnabled="True"/>
+                                    <TextBlock Grid.Column="1" x:Name="lblAngleX" Text="±45°" Foreground="{StaticResource TextHeader}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <TextBlock Text="Yaw Turn Range (±°)" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="60"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="sliderAngleY" Style="{StaticResource BasicSliderStyle}" Minimum="5" Maximum="180" Value="45"
+                                            ValueChanged="SliderAngleY_ValueChanged" TickFrequency="5" IsSnapToTickEnabled="True"/>
+                                    <TextBlock Grid.Column="1" x:Name="lblAngleY" Text="±45°" Foreground="{StaticResource TextHeader}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <TextBlock Text="Roll Tilt Range (±°)" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="60"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="sliderAngleZ" Style="{StaticResource BasicSliderStyle}" Minimum="5" Maximum="180" Value="45"
+                                            ValueChanged="SliderAngleZ_ValueChanged" TickFrequency="5" IsSnapToTickEnabled="True"/>
+                                    <TextBlock Grid.Column="1" x:Name="lblAngleZ" Text="±45°" Foreground="{StaticResource TextHeader}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <TextBlock Text="Center Deadzone (±°)" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" Margin="0,4,0,2"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="60"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="sliderTiltDeadzone" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="30" Value="0"
+                                            ValueChanged="SliderTiltDeadzone_ValueChanged" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                                    <TextBlock Grid.Column="1" x:Name="lblTiltDeadzone" Text="0°" Foreground="{StaticResource TextHeader}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- Live Tilt Stick Visualizer (Dark Preview) -->
+                            <StackPanel Grid.Column="1" VerticalAlignment="Top">
+                                <TextBlock Text="Live Tilt Stick (Yaw / Pitch)" Foreground="{StaticResource TextHeader}" FontWeight="Bold" Margin="0,0,0,6" TextAlignment="Center"/>
+                                <Border Background="{StaticResource BackgroundMain}" BorderBrush="{StaticResource Outline}" BorderThickness="1" CornerRadius="4" Padding="10">
+                                    <Canvas Width="180" Height="180">
+                                        <Ellipse Canvas.Left="10" Canvas.Top="10" Width="160" Height="160"
+                                                 Stroke="#FF67767D" StrokeThickness="1.5" Fill="#11000000"/>
+                                        <Line X1="90" Y1="10" X2="90" Y2="170" Stroke="#4495A5A5" StrokeThickness="1"/>
+                                        <Line X1="10" Y1="90" X2="170" Y2="90" Stroke="#4495A5A5" StrokeThickness="1"/>
+                                        <Ellipse x:Name="tiltDeadzoneRing" Stroke="#88F1C40F" StrokeThickness="1" Fill="#22F1C40F"
+                                                 Width="0" Height="0" Canvas.Left="90" Canvas.Top="90"/>
+                                        <Ellipse x:Name="tiltStickDot" Width="12" Height="12" Fill="{StaticResource BlueBrush}"
+                                                 Canvas.Left="84" Canvas.Top="84"/>
+                                    </Canvas>
+                                </Border>
+                                <TextBlock x:Name="lblTiltNorm" Text="Pitch: 0.00   Yaw: 0.00   Roll: 0.00" Foreground="{StaticResource TextBody}" FontSize="10.5"
+                                           TextAlignment="Center" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Advanced Tuning -->
+                <TabItem Header="Advanced">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="14">
+                            <TextBlock Text="Angular Velocity Scaling (deg/s = 1.0 output)" Foreground="{StaticResource TextHeader}" FontSize="13" FontWeight="Bold" Margin="0,0,0,6"/>
+
+                            <TextBlock Text="Pitch (X) Max Speed" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" Margin="0,4,0,2"/>
                             <Grid Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="70"/>
+                                    <ColumnDefinition Width="75"/>
                                 </Grid.ColumnDefinitions>
-                                <Slider x:Name="sliderFlickThreshold" Style="{StaticResource BasicSliderStyle}" Minimum="40" Maximum="600" Value="160"
-                                        ValueChanged="SliderFlickThreshold_ValueChanged" TickFrequency="10" IsSnapToTickEnabled="True"/>
-                                <TextBlock Grid.Column="1" x:Name="lblFlickThreshold" Text="160 °/s" Foreground="#FFEBF1F1" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                <Slider x:Name="sliderSpeedX" Style="{StaticResource BasicSliderStyle}" Minimum="50" Maximum="2000" Value="380"
+                                        ValueChanged="SliderSpeedX_ValueChanged" TickFrequency="10"/>
+                                <TextBlock Grid.Column="1" x:Name="lblSpeedX" Text="380 °/s" Foreground="{StaticResource TextHeader}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
 
-                            <TextBlock Text="Flick Pulse Width (ms)" Foreground="#FFEBF1F1" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                            <TextBlock Text="Yaw (Y) Max Speed" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" Margin="0,4,0,2"/>
                             <Grid Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="70"/>
+                                    <ColumnDefinition Width="75"/>
                                 </Grid.ColumnDefinitions>
-                                <Slider x:Name="sliderFlickPulse" Style="{StaticResource BasicSliderStyle}" Minimum="30" Maximum="300" Value="90"
-                                        ValueChanged="SliderFlickPulse_ValueChanged" TickFrequency="10" IsSnapToTickEnabled="True"/>
-                                <TextBlock Grid.Column="1" x:Name="lblFlickPulse" Text="90 ms" Foreground="#FFEBF1F1" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                <Slider x:Name="sliderSpeedY" Style="{StaticResource BasicSliderStyle}" Minimum="50" Maximum="2000" Value="380"
+                                        ValueChanged="SliderSpeedY_ValueChanged" TickFrequency="10"/>
+                                <TextBlock Grid.Column="1" x:Name="lblSpeedY" Text="380 °/s" Foreground="{StaticResource TextHeader}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
 
-                            <TextBlock Text="Rebound Cooldown (ms)" Foreground="#FFEBF1F1" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                            <TextBlock Text="Roll (Z) Max Speed" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" Margin="0,4,0,2"/>
                             <Grid Margin="0,0,0,12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="70"/>
+                                    <ColumnDefinition Width="75"/>
                                 </Grid.ColumnDefinitions>
-                                <Slider x:Name="sliderFlickCooldown" Style="{StaticResource BasicSliderStyle}" Minimum="80" Maximum="600" Value="240"
-                                        ValueChanged="SliderFlickCooldown_ValueChanged" TickFrequency="10" IsSnapToTickEnabled="True"/>
-                                <TextBlock Grid.Column="1" x:Name="lblFlickCooldown" Text="240 ms" Foreground="#FFEBF1F1" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                <Slider x:Name="sliderSpeedZ" Style="{StaticResource BasicSliderStyle}" Minimum="50" Maximum="2000" Value="380"
+                                        ValueChanged="SliderSpeedZ_ValueChanged" TickFrequency="10"/>
+                                <TextBlock Grid.Column="1" x:Name="lblSpeedZ" Text="380 °/s" Foreground="{StaticResource TextHeader}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
 
-                            <CheckBox x:Name="chkFlickEightWay" Content="Enable 8-way diagonal flicks (Up-Left, Up-Right, Down-Left, Down-Right)"
-                                      Foreground="#FFEBF1F1" Style="{StaticResource CheckBoxStyle}"
-                                      Checked="ChkFlickEightWay_Changed" Unchecked="ChkFlickEightWay_Changed"/>
+                            <TextBlock Text="Gravity Drift Correction &amp; Deadzones" Foreground="{StaticResource TextHeader}" FontSize="13" FontWeight="Bold" Margin="0,4,0,6"/>
+
+                            <TextBlock Text="Gyro Noise / Drift Deadband (°/s)" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" Margin="0,4,0,2"/>
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="75"/>
+                                </Grid.ColumnDefinitions>
+                                <Slider x:Name="sliderSpeedDeadzone" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="10" Value="1"
+                                        ValueChanged="SliderSpeedDeadzone_ValueChanged" TickFrequency="0.2" IsSnapToTickEnabled="True"/>
+                                <TextBlock Grid.Column="1" x:Name="lblSpeedDeadzone" Text="1.0 °/s" Foreground="{StaticResource TextHeader}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+                            <TextBlock Text="Gates tiny resting gyro noise and residual spin bias below this deg/s threshold to 0 (prevents slow yaw crawl and gauge flicker)."
+                                       Foreground="{StaticResource TextBody}" FontSize="10.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                            <TextBlock Text="Gravity correction strength" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" Margin="0,4,0,2"/>
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="75"/>
+                                </Grid.ColumnDefinitions>
+                                <Slider x:Name="sliderGravityCorrection" Style="{StaticResource BasicSliderStyle}" Minimum="0.05" Maximum="1" Value="0.5"
+                                        ValueChanged="SliderGravityCorrection_ValueChanged" TickFrequency="0.05"/>
+                                <TextBlock Grid.Column="1" x:Name="lblGravityCorrection" Text="50%" Foreground="{StaticResource TextHeader}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+                            <TextBlock Text="Controls how strongly accelerometer gravity anchors Pitch and Roll against drift."
+                                       Foreground="{StaticResource TextBody}" FontSize="10.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                            <TextBlock Text="Tilt Angle Deadzones (for mpAngle* inputs)" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                    <TextBlock Text="Pitch Deadzone" Foreground="{StaticResource TextHeader}" FontSize="11"/>
+                                    <Slider x:Name="sliderDeadzoneX" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="40" Value="0"
+                                            ValueChanged="SliderDeadzoneX_ValueChanged" TickFrequency="1"/>
+                                    <TextBlock x:Name="lblDeadzoneX" Text="0°" Foreground="{StaticResource TextBody}" FontSize="11"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="4,0">
+                                    <TextBlock Text="Yaw Deadzone" Foreground="{StaticResource TextHeader}" FontSize="11"/>
+                                    <Slider x:Name="sliderDeadzoneY" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="40" Value="0"
+                                            ValueChanged="SliderDeadzoneY_ValueChanged" TickFrequency="1"/>
+                                    <TextBlock x:Name="lblDeadzoneY" Text="0°" Foreground="{StaticResource TextBody}" FontSize="11"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Margin="8,0,0,0">
+                                    <TextBlock Text="Roll Deadzone" Foreground="{StaticResource TextHeader}" FontSize="11"/>
+                                    <Slider x:Name="sliderDeadzoneZ" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="40" Value="0"
+                                            ValueChanged="SliderDeadzoneZ_ValueChanged" TickFrequency="1"/>
+                                    <TextBlock x:Name="lblDeadzoneZ" Text="0°" Foreground="{StaticResource TextBody}" FontSize="11"/>
+                                </StackPanel>
+                            </Grid>
                         </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
 
-                        <!-- Live Posture & Flick Radar -->
-                        <StackPanel Grid.Column="1" VerticalAlignment="Top">
-                            <TextBlock Text="Live Posture &amp; Flick Pad" Foreground="#FFEBF1F1" FontWeight="Bold" Margin="0,0,0,6" TextAlignment="Center"/>
+                <!-- Hotspots & Flicks -->
+                <TabItem Header="Hotspots &amp; Flicks">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Grid Margin="14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="230"/>
+                            </Grid.ColumnDefinitions>
 
-                            <UniformGrid Columns="2" Margin="0,0,0,8">
-                                <Border x:Name="postureUprightBadge" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" CornerRadius="3" Padding="4,3" Margin="2">
-                                    <TextBlock Text="Upright" Foreground="#FFEBF1F1" FontSize="10.5" TextAlignment="Center"/>
-                                </Border>
-                                <Border x:Name="postureLeftSideBadge" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" CornerRadius="3" Padding="4,3" Margin="2">
-                                    <TextBlock Text="Left Side" Foreground="#FFEBF1F1" FontSize="10.5" TextAlignment="Center"/>
-                                </Border>
-                                <Border x:Name="postureRightSideBadge" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" CornerRadius="3" Padding="4,3" Margin="2">
-                                    <TextBlock Text="Right Side" Foreground="#FFEBF1F1" FontSize="10.5" TextAlignment="Center"/>
-                                </Border>
-                                <Border x:Name="postureUpsideDownBadge" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" CornerRadius="3" Padding="4,3" Margin="2">
-                                    <TextBlock Text="Upside Down" Foreground="#FFEBF1F1" FontSize="10.5" TextAlignment="Center"/>
-                                </Border>
-                            </UniformGrid>
+                            <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                <TextBlock Text="Directional Flicks &amp; Held Postures" Foreground="{StaticResource TextHeader}" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
+                                <TextBlock Text="Quick wrist flicks in room space trigger both a universal flick (mpFlick*) and the held stance flick (mpUprightFlick*, mpLeftSideFlick*, mpRightSideFlick*, mpUpsideDownFlick*)."
+                                           Foreground="{StaticResource TextBody}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
-                            <UniformGrid Columns="3" Margin="0,0,0,6">
-                                <Border x:Name="flickUpLeftCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
-                                    <TextBlock Text="UL" Foreground="#FFBEC3C7" FontSize="10.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <Border x:Name="flickUpCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
-                                    <TextBlock Text="UP" Foreground="#FFEBF1F1" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <Border x:Name="flickUpRightCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
-                                    <TextBlock Text="UR" Foreground="#FFBEC3C7" FontSize="10.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-
-                                <Border x:Name="flickLeftCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
-                                    <TextBlock Text="LEFT" Foreground="#FFEBF1F1" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <Grid Margin="2">
+                                <TextBlock Text="Flick Trigger Speed (°/s)" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <Grid Margin="0,0,0,8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="70"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="sliderFlickThreshold" Style="{StaticResource BasicSliderStyle}" Minimum="40" Maximum="600" Value="160"
+                                            ValueChanged="SliderFlickThreshold_ValueChanged" TickFrequency="10" IsSnapToTickEnabled="True"/>
+                                    <TextBlock Grid.Column="1" x:Name="lblFlickThreshold" Text="160 °/s" Foreground="{StaticResource TextHeader}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <TextBlock Text="Flick Pulse Width (ms)" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="70"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="sliderFlickPulse" Style="{StaticResource BasicSliderStyle}" Minimum="30" Maximum="300" Value="90"
+                                            ValueChanged="SliderFlickPulse_ValueChanged" TickFrequency="10" IsSnapToTickEnabled="True"/>
+                                    <TextBlock Grid.Column="1" x:Name="lblFlickPulse" Text="90 ms" Foreground="{StaticResource TextHeader}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <TextBlock Text="Rebound Cooldown (ms)" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="70"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="sliderFlickCooldown" Style="{StaticResource BasicSliderStyle}" Minimum="80" Maximum="600" Value="240"
+                                            ValueChanged="SliderFlickCooldown_ValueChanged" TickFrequency="10" IsSnapToTickEnabled="True"/>
+                                    <TextBlock Grid.Column="1" x:Name="lblFlickCooldown" Text="240 ms" Foreground="{StaticResource TextHeader}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <CheckBox x:Name="chkFlickEightWay" Content="Enable 8-way diagonal flicks (Up-Left, Up-Right, Down-Left, Down-Right)"
+                                          Style="{StaticResource CheckBoxStyle}"
+                                          Checked="ChkFlickEightWay_Changed" Unchecked="ChkFlickEightWay_Changed"/>
+                            </StackPanel>
+
+                            <!-- Live Posture & Flick Radar (Dark Preview) -->
+                            <StackPanel Grid.Column="1" VerticalAlignment="Top">
+                                <TextBlock Text="Live Posture &amp; Flick Pad" Foreground="{StaticResource TextHeader}" FontWeight="Bold" Margin="0,0,0,6" TextAlignment="Center"/>
+
+                                <UniformGrid Columns="2" Margin="0,0,0,8">
+                                    <Border x:Name="postureUprightBadge" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" CornerRadius="3" Padding="4,3" Margin="2">
+                                        <TextBlock Text="Upright" Foreground="#FFEBF1F1" FontSize="10.5" TextAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="postureLeftSideBadge" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" CornerRadius="3" Padding="4,3" Margin="2">
+                                        <TextBlock Text="Left Side" Foreground="#FFEBF1F1" FontSize="10.5" TextAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="postureRightSideBadge" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" CornerRadius="3" Padding="4,3" Margin="2">
+                                        <TextBlock Text="Right Side" Foreground="#FFEBF1F1" FontSize="10.5" TextAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="postureUpsideDownBadge" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" CornerRadius="3" Padding="4,3" Margin="2">
+                                        <TextBlock Text="Upside Down" Foreground="#FFEBF1F1" FontSize="10.5" TextAlignment="Center"/>
+                                    </Border>
+                                </UniformGrid>
+
+                                <UniformGrid Columns="3" Margin="0,0,0,6">
+                                    <Border x:Name="flickUpLeftCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
+                                        <TextBlock Text="UL" Foreground="#FFBEC3C7" FontSize="10.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="flickUpCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
+                                        <TextBlock Text="UP" Foreground="#FFEBF1F1" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="flickUpRightCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
+                                        <TextBlock Text="UR" Foreground="#FFBEC3C7" FontSize="10.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+
+                                    <Border x:Name="flickLeftCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
+                                        <TextBlock Text="LEFT" Foreground="#FFEBF1F1" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Grid Margin="2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border x:Name="flickRollLeftCell" Grid.Column="0" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="0,0,1,0">
+                                            <TextBlock Text="CCW" Foreground="#FFBEC3C7" FontSize="9.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <Border x:Name="flickRollRightCell" Grid.Column="1" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="1,0,0,0">
+                                            <TextBlock Text="CW" Foreground="#FFBEC3C7" FontSize="9.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </Grid>
+                                    <Border x:Name="flickRightCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
+                                        <TextBlock Text="RIGHT" Foreground="#FFEBF1F1" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+
+                                    <Border x:Name="flickDownLeftCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
+                                        <TextBlock Text="DL" Foreground="#FFBEC3C7" FontSize="10.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="flickDownCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
+                                        <TextBlock Text="DOWN" Foreground="#FFEBF1F1" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="flickDownRightCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
+                                        <TextBlock Text="DR" Foreground="#FFBEC3C7" FontSize="10.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </UniformGrid>
+
+                                <TextBlock x:Name="lblLastFlick" Text="Last Flick: None" Foreground="{StaticResource TextBody}" FontSize="11" TextAlignment="Center" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Custom Teachable Gestures -->
+                <TabItem x:Name="tabGestures" Header="Gestures">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Grid Margin="14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="236"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                <TextBlock Text="Teachable Motion Gestures" Foreground="{StaticResource TextHeader}" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
+                                <TextBlock Text="Draw a motion (figure-8, circle, Z-slash) while holding your record button. Profile outputs stay paused while teaching."
+                                           Foreground="{StaticResource TextBody}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="92"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <Border x:Name="flickRollLeftCell" Grid.Column="0" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="0,0,1,0">
-                                        <TextBlock Text="CCW" Foreground="#FFBEC3C7" FontSize="9.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <Border x:Name="flickRollRightCell" Grid.Column="1" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="1,0,0,0">
-                                        <TextBlock Text="CW" Foreground="#FFBEC3C7" FontSize="9.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
+                                    <TextBlock Grid.Column="0" Text="Gesture Slot:" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <ComboBox Grid.Column="1" x:Name="comboGestureSlot" SelectionChanged="ComboGestureSlot_SelectionChanged" SelectedIndex="0"/>
                                 </Grid>
-                                <Border x:Name="flickRightCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
-                                    <TextBlock Text="RIGHT" Foreground="#FFEBF1F1" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
 
-                                <Border x:Name="flickDownLeftCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
-                                    <TextBlock Text="DL" Foreground="#FFBEC3C7" FontSize="10.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <Border x:Name="flickDownCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
-                                    <TextBlock Text="DOWN" Foreground="#FFEBF1F1" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <Border x:Name="flickDownRightCell" Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" Height="34" Margin="2">
-                                    <TextBlock Text="DR" Foreground="#FFBEC3C7" FontSize="10.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                            </UniformGrid>
-
-                            <TextBlock x:Name="lblLastFlick" Text="Last Flick: None" Foreground="#FFBEC3C7" FontSize="11" TextAlignment="Center" TextWrapping="Wrap"/>
-                        </StackPanel>
-                    </Grid>
-                </ScrollViewer>
-            </TabItem>
-
-            <!-- Custom Teachable Gestures -->
-            <TabItem x:Name="tabGestures" Header="Gestures">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <Grid Margin="14">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="236"/>
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                            <TextBlock Text="Teachable Motion Gestures" Foreground="#FFEBF1F1" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
-                            <TextBlock Text="Draw a motion (figure-8, circle, Z-slash) while holding your record button. Profile outputs stay paused while teaching."
-                                       Foreground="#FFBEC3C7" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
-
-                            <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="92"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Gesture Slot:" Foreground="#FFEBF1F1" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                <ComboBox Grid.Column="1" x:Name="comboGestureSlot" SelectionChanged="ComboGestureSlot_SelectionChanged" SelectedIndex="0"/>
-                            </Grid>
-
-                            <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="92"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Name:" Foreground="#FFEBF1F1" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                <TextBox Grid.Column="1" x:Name="txtGestureName" Text="Gesture 1" Background="#FF181C20" Foreground="#FFEBF1F1"
-                                         BorderBrush="{StaticResource Outline}" Padding="6,3" TextChanged="TxtGestureName_TextChanged"/>
-                            </Grid>
-
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <CheckBox x:Name="chkGestureEnabled" Content="Enabled" Foreground="#FFEBF1F1" Style="{StaticResource CheckBoxStyle}"
-                                          Margin="0,0,18,0" Checked="ChkGestureSlot_Changed" Unchecked="ChkGestureSlot_Changed"/>
-                                <CheckBox x:Name="chkGestureContinuous" Content="Continuous (no clutch needed)" Foreground="#FFEBF1F1" Style="{StaticResource CheckBoxStyle}"
-                                          Checked="ChkGestureSlot_Changed" Unchecked="ChkGestureSlot_Changed"/>
-                            </StackPanel>
-
-                            <TextBlock Text="Match Strictness (Similarity)" Foreground="#FFEBF1F1" FontWeight="SemiBold" Margin="0,0,0,2"/>
-                            <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="55"/>
-                                </Grid.ColumnDefinitions>
-                                <Slider x:Name="sliderGestureThreshold" Style="{StaticResource BasicSliderStyle}" Minimum="0.55" Maximum="0.95" Value="0.78"
-                                        TickFrequency="0.01" IsSnapToTickEnabled="True" ValueChanged="SliderGestureThreshold_ValueChanged"/>
-                                <TextBlock Grid.Column="1" x:Name="lblGestureThreshold" Text="0.78" Foreground="#FFEBF1F1" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                            </Grid>
-
-                            <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="12"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
-                                    <DockPanel Margin="0,0,0,2">
-                                        <TextBlock x:Name="lblGestureRecordedSize" DockPanel.Dock="Right" Text="Recorded: --" Foreground="#FFBEC3C7" FontSize="10.5"/>
-                                        <TextBlock Text="Min Swing Span (°)" Foreground="#FFEBF1F1" FontWeight="SemiBold" FontSize="11"/>
-                                    </DockPanel>
-                                    <DockPanel>
-                                        <TextBlock x:Name="lblGestureMinSize" DockPanel.Dock="Right" Width="42" Text="Any" Foreground="#FFEBF1F1" FontSize="11" TextAlignment="Right" VerticalAlignment="Center"/>
-                                        <Slider x:Name="sliderGestureMinSize" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="200" Value="0"
-                                                TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="SliderGestureMinSize_ValueChanged"/>
-                                    </DockPanel>
-                                    <Grid x:Name="gridSpanMeter" Height="8" Margin="0,4,0,2" Background="#FF181C20" ClipToBounds="True" SizeChanged="GestureMeter_SizeChanged">
-                                        <Border x:Name="barSpanLive" HorizontalAlignment="Left" Width="0" Background="#FF38BDF8"/>
-                                        <Border x:Name="tickSpanThreshold" HorizontalAlignment="Left" Width="2" Background="#FFFFFFFF" Visibility="Collapsed"/>
-                                    </Grid>
-                                    <TextBlock x:Name="lblLiveSpanMeter" Text="Live: 0°" Foreground="#FFBEC3C7" FontSize="10"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="2">
-                                    <DockPanel Margin="0,0,0,2">
-                                        <TextBlock x:Name="lblGestureRecordedSpeed" DockPanel.Dock="Right" Text="Peak: --" Foreground="#FFBEC3C7" FontSize="10.5"/>
-                                        <TextBlock Text="Min Swing Speed (°/s)" Foreground="#FFEBF1F1" FontWeight="SemiBold" FontSize="11"/>
-                                    </DockPanel>
-                                    <DockPanel>
-                                        <TextBlock x:Name="lblGestureMinSpeed" DockPanel.Dock="Right" Width="50" Text="Any" Foreground="#FFEBF1F1" FontSize="11" TextAlignment="Right" VerticalAlignment="Center"/>
-                                        <Slider x:Name="sliderGestureMinSpeed" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="500" Value="0"
-                                                TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="SliderGestureMinSpeed_ValueChanged"/>
-                                    </DockPanel>
-                                    <Grid x:Name="gridSpeedMeter" Height="8" Margin="0,4,0,2" Background="#FF181C20" ClipToBounds="True" SizeChanged="GestureMeter_SizeChanged">
-                                        <Border x:Name="barSpeedLive" HorizontalAlignment="Left" Width="0" Background="#FF38BDF8"/>
-                                        <Border x:Name="tickSpeedThreshold" HorizontalAlignment="Left" Width="2" Background="#FFFFFFFF" Visibility="Collapsed"/>
-                                    </Grid>
-                                    <TextBlock x:Name="lblLiveSpeedMeter" Text="Live: 0°/s" Foreground="#FFBEC3C7" FontSize="10"/>
-                                </StackPanel>
-                            </Grid>
-
-                            <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="12"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Pulse Width (ms)" Foreground="#FFEBF1F1" FontSize="11"/>
-                                    <Slider x:Name="sliderGesturePulse" Style="{StaticResource BasicSliderStyle}" Minimum="40" Maximum="300" Value="120"
-                                            TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="SliderGesturePulse_ValueChanged"/>
-                                    <TextBlock x:Name="lblGesturePulse" Text="120 ms" Foreground="#FFBEC3C7" FontSize="11"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Cooldown (ms)" Foreground="#FFEBF1F1" FontSize="11"/>
-                                    <Slider x:Name="sliderGestureCooldown" Style="{StaticResource BasicSliderStyle}" Minimum="120" Maximum="800" Value="350"
-                                            TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="SliderGestureCooldown_ValueChanged"/>
-                                    <TextBlock x:Name="lblGestureCooldown" Text="350 ms" Foreground="#FFBEC3C7" FontSize="11"/>
-                                </StackPanel>
-                            </Grid>
-
-                            <Grid Margin="0,2,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="124"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Hold to Record Button:" Foreground="#FFEBF1F1" VerticalAlignment="Center"/>
-                                <ComboBox Grid.Column="1" x:Name="comboRecordButton" SelectedIndex="0" SelectionChanged="ComboRecordButton_SelectionChanged">
-                                    <ComboBoxItem Content="B Trigger (wB)" Tag="wB"/>
-                                    <ComboBoxItem Content="A Button (wA)" Tag="wA"/>
-                                    <ComboBoxItem Content="Button 1 (wONE)" Tag="wONE"/>
-                                    <ComboBoxItem Content="Button 2 (wTWO)" Tag="wTWO"/>
-                                    <ComboBoxItem Content="Plus (+) (wPLUS)" Tag="wPLUS"/>
-                                    <ComboBoxItem Content="Minus (-) (wMINUS)" Tag="wMINUS"/>
-                                    <ComboBoxItem Content="Home (wHOME)" Tag="wHOME"/>
-                                    <ComboBoxItem Content="Manual UI Only" Tag=""/>
-                                </ComboBox>
-                            </Grid>
-
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                <Button x:Name="btnRecordGesture" Content="Start Recording" Style="{StaticResource BasicButton}"
-                                        Click="BtnRecordGesture_Click" Margin="0,0,8,0"/>
-                                <Button x:Name="btnClearGesture" Content="Clear Slot" Style="{StaticResource WarningButton}"
-                                        Click="BtnClearGesture_Click"/>
-                            </StackPanel>
-
-                            <CheckBox x:Name="chkMuteWhileTeaching" Content="Pause profile assignments while on Gestures tab"
-                                      IsChecked="True" Foreground="#FFBEC3C7" Style="{StaticResource CheckBoxStyle}"
-                                      Checked="ChkMuteWhileTeaching_Changed" Unchecked="ChkMuteWhileTeaching_Changed"/>
-                        </StackPanel>
-
-                        <!-- Looping 3D Wiimote + 2D Path Visualizer -->
-                        <StackPanel Grid.Column="1" VerticalAlignment="Top">
-                            <TextBlock Text="Pattern Preview" Foreground="#FFEBF1F1" FontWeight="Bold" Margin="0,0,0,4" TextAlignment="Center"/>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,6">
-                                <RadioButton x:Name="radioPreviewRecorded" Content="Recorded" IsChecked="True" Margin="0,0,12,0"
-                                             Foreground="#FFEBF1F1" FontSize="11" Checked="PreviewMode_Changed"/>
-                                <RadioButton x:Name="radioPreviewMinRequired" Content="Min Required"
-                                             Foreground="#FFEBF1F1" FontSize="11" Checked="PreviewMode_Changed"/>
-                            </StackPanel>
-                            <Border Background="#FF181C20" BorderBrush="#4467767D" BorderThickness="1" CornerRadius="4" Padding="4" Margin="0,0,0,6">
-                                <Grid Width="220" Height="200" ClipToBounds="True">
-                                    <Canvas x:Name="gesturePreviewCanvas" Width="220" Height="200" ClipToBounds="True">
-                                        <Line X1="110" Y1="6" X2="110" Y2="194" Stroke="#2267767D" StrokeThickness="1"/>
-                                        <Line X1="6" Y1="100" X2="214" Y2="100" Stroke="#2267767D" StrokeThickness="1"/>
-                                        <Polyline x:Name="gestureTemplatePolyline" Stroke="#8838BDF8" StrokeThickness="2.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                                        <Polyline x:Name="gestureLivePolyline" Stroke="#FFF59E0B" StrokeThickness="2.5" StrokeLineJoin="Round" Visibility="Collapsed"/>
-                                        <Ellipse x:Name="gestureStartMarker" Width="8" Height="8" Fill="#FF22C55E" Visibility="Collapsed"/>
-                                        <Ellipse x:Name="gestureEndMarker" Width="8" Height="8" Fill="#FFF59E0B" Visibility="Collapsed"/>
-                                        <Ellipse x:Name="gesturePlaybackDot" Width="10" Height="10" Fill="#FF38BDF8" Stroke="#FFFFFFFF" StrokeThickness="1.5" Visibility="Collapsed"/>
-                                    </Canvas>
-                                    <local:OrientationPreview x:Name="gestureWiimotePreview" Width="220" Height="200"
-                                                              ShowLabels="False" UseAbsoluteAngles="True" UseOrientationBasis="False"
-                                                              Availability="Unavailable" StatusText="No pattern saved" IsHitTestVisible="False"/>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="92"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Name:" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <TextBox Grid.Column="1" x:Name="txtGestureName" Text="Gesture 1" Foreground="#FF444444"
+                                             Padding="6,3" TextChanged="TxtGestureName_TextChanged"/>
                                 </Grid>
-                            </Border>
-                            <TextBlock x:Name="lblPreviewModeHint" Text="" Foreground="#FF38BDF8" FontSize="10.5" TextAlignment="Center" Margin="0,0,0,4"/>
-                            <TextBlock x:Name="lblGestureRecordState" Text="Select a slot and hold your record button to teach." Foreground="#FFBEC3C7"
-                                       FontSize="11" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,4"/>
-                            <TextBlock x:Name="lblLastGesture" Text="Last Match: None" Foreground="#FFEBF1F1" FontSize="11" FontWeight="SemiBold"
-                                       TextAlignment="Center" TextWrapping="Wrap"/>
-                        </StackPanel>
-                    </Grid>
-                </ScrollViewer>
-            </TabItem>
-        </TabControl>
 
-        <!-- Bottom Action Bar -->
-        <DockPanel Grid.Row="2" Margin="0,10,0,0">
-            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                <Button x:Name="btnLoad" Content="Load" Click="BtnLoad_Click" Style="{StaticResource BasicButton}" Margin="0,0,8,0"/>
-                <Button x:Name="btnSave" Content="Save" Click="BtnSave_Click" Style="{StaticResource BasicButton}"/>
-            </StackPanel>
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button x:Name="btnCancel" Content="Cancel" Click="BtnCancel_Click" Style="{StaticResource WarningButton}" Margin="0,0,8,0"/>
-                <Button x:Name="btnAccept" Content="Accept" Click="BtnAccept_Click" Style="{StaticResource AcceptButton}"/>
-            </StackPanel>
-        </DockPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <CheckBox x:Name="chkGestureEnabled" Content="Enabled" Style="{StaticResource CheckBoxStyle}"
+                                              Margin="0,0,18,0" Checked="ChkGestureSlot_Changed" Unchecked="ChkGestureSlot_Changed"/>
+                                    <CheckBox x:Name="chkGestureContinuous" Content="Continuous (no clutch needed)" Style="{StaticResource CheckBoxStyle}"
+                                              Checked="ChkGestureSlot_Changed" Unchecked="ChkGestureSlot_Changed"/>
+                                </StackPanel>
+
+                                <TextBlock Text="Match Strictness (Similarity)" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="55"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="sliderGestureThreshold" Style="{StaticResource BasicSliderStyle}" Minimum="0.55" Maximum="0.95" Value="0.78"
+                                            TickFrequency="0.01" IsSnapToTickEnabled="True" ValueChanged="SliderGestureThreshold_ValueChanged"/>
+                                    <TextBlock Grid.Column="1" x:Name="lblGestureThreshold" Text="0.78" Foreground="{StaticResource TextHeader}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <DockPanel Margin="0,0,0,2">
+                                            <TextBlock x:Name="lblGestureRecordedSize" DockPanel.Dock="Right" Text="Recorded: --" Foreground="{StaticResource TextBody}" FontSize="10.5"/>
+                                            <TextBlock Text="Min Swing Span (°)" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
+                                        </DockPanel>
+                                        <DockPanel>
+                                            <TextBlock x:Name="lblGestureMinSize" DockPanel.Dock="Right" Width="42" Text="Any" Foreground="{StaticResource TextHeader}" FontSize="11" TextAlignment="Right" VerticalAlignment="Center"/>
+                                            <Slider x:Name="sliderGestureMinSize" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="200" Value="0"
+                                                    TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="SliderGestureMinSize_ValueChanged"/>
+                                        </DockPanel>
+                                        <Grid x:Name="gridSpanMeter" Height="8" Margin="0,4,0,2" Background="{StaticResource BackgroundMain}" ClipToBounds="True" SizeChanged="GestureMeter_SizeChanged">
+                                            <Border x:Name="barSpanLive" HorizontalAlignment="Left" Width="0" Background="#FF38BDF8"/>
+                                            <Border x:Name="tickSpanThreshold" HorizontalAlignment="Left" Width="2" Background="#FFFFFFFF" Visibility="Collapsed"/>
+                                        </Grid>
+                                        <TextBlock x:Name="lblLiveSpanMeter" Text="Live: 0°" Foreground="{StaticResource TextBody}" FontSize="10"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <DockPanel Margin="0,0,0,2">
+                                            <TextBlock x:Name="lblGestureRecordedSpeed" DockPanel.Dock="Right" Text="Peak: --" Foreground="{StaticResource TextBody}" FontSize="10.5"/>
+                                            <TextBlock Text="Min Swing Speed (°/s)" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
+                                        </DockPanel>
+                                        <DockPanel>
+                                            <TextBlock x:Name="lblGestureMinSpeed" DockPanel.Dock="Right" Width="50" Text="Any" Foreground="{StaticResource TextHeader}" FontSize="11" TextAlignment="Right" VerticalAlignment="Center"/>
+                                            <Slider x:Name="sliderGestureMinSpeed" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="500" Value="0"
+                                                    TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="SliderGestureMinSpeed_ValueChanged"/>
+                                        </DockPanel>
+                                        <Grid x:Name="gridSpeedMeter" Height="8" Margin="0,4,0,2" Background="{StaticResource BackgroundMain}" ClipToBounds="True" SizeChanged="GestureMeter_SizeChanged">
+                                            <Border x:Name="barSpeedLive" HorizontalAlignment="Left" Width="0" Background="#FF38BDF8"/>
+                                            <Border x:Name="tickSpeedThreshold" HorizontalAlignment="Left" Width="2" Background="#FFFFFFFF" Visibility="Collapsed"/>
+                                        </Grid>
+                                        <TextBlock x:Name="lblLiveSpeedMeter" Text="Live: 0°/s" Foreground="{StaticResource TextBody}" FontSize="10"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Pulse Width (ms)" Foreground="{StaticResource TextHeader}" FontSize="11"/>
+                                        <Slider x:Name="sliderGesturePulse" Style="{StaticResource BasicSliderStyle}" Minimum="40" Maximum="300" Value="120"
+                                                TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="SliderGesturePulse_ValueChanged"/>
+                                        <TextBlock x:Name="lblGesturePulse" Text="120 ms" Foreground="{StaticResource TextBody}" FontSize="11"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Cooldown (ms)" Foreground="{StaticResource TextHeader}" FontSize="11"/>
+                                        <Slider x:Name="sliderGestureCooldown" Style="{StaticResource BasicSliderStyle}" Minimum="120" Maximum="800" Value="350"
+                                                TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="SliderGestureCooldown_ValueChanged"/>
+                                        <TextBlock x:Name="lblGestureCooldown" Text="350 ms" Foreground="{StaticResource TextBody}" FontSize="11"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,2,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="124"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Hold to Record Button:" Foreground="{StaticResource TextHeader}" VerticalAlignment="Center"/>
+                                    <ComboBox Grid.Column="1" x:Name="comboRecordButton" SelectedIndex="0" SelectionChanged="ComboRecordButton_SelectionChanged">
+                                        <ComboBoxItem Content="B Trigger (wB)" Tag="wB"/>
+                                        <ComboBoxItem Content="A Button (wA)" Tag="wA"/>
+                                        <ComboBoxItem Content="Button 1 (wONE)" Tag="wONE"/>
+                                        <ComboBoxItem Content="Button 2 (wTWO)" Tag="wTWO"/>
+                                        <ComboBoxItem Content="Plus (+) (wPLUS)" Tag="wPLUS"/>
+                                        <ComboBoxItem Content="Minus (-) (wMINUS)" Tag="wMINUS"/>
+                                        <ComboBoxItem Content="Home (wHOME)" Tag="wHOME"/>
+                                        <ComboBoxItem Content="Manual UI Only" Tag=""/>
+                                    </ComboBox>
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Button x:Name="btnRecordGesture" Content="Start Recording" Style="{StaticResource BasicButton}"
+                                            Padding="10,0" Height="24" Click="BtnRecordGesture_Click" Margin="0,0,8,0"/>
+                                    <Button x:Name="btnClearGesture" Content="Clear Slot" Style="{StaticResource WarningButton}"
+                                            Padding="10,0" Height="24" Click="BtnClearGesture_Click"/>
+                                </StackPanel>
+
+                                <CheckBox x:Name="chkMuteWhileTeaching" Content="Pause profile assignments while on Gestures tab"
+                                          IsChecked="True" Style="{StaticResource CheckBoxStyle}"
+                                          Checked="ChkMuteWhileTeaching_Changed" Unchecked="ChkMuteWhileTeaching_Changed"/>
+                            </StackPanel>
+
+                            <!-- Looping 3D Wiimote + 2D Path Visualizer (Dark Preview) -->
+                            <StackPanel Grid.Column="1" VerticalAlignment="Top">
+                                <TextBlock Text="Pattern Preview" Foreground="{StaticResource TextHeader}" FontWeight="Bold" Margin="0,0,0,4" TextAlignment="Center"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,6">
+                                    <RadioButton x:Name="radioPreviewRecorded" Content="Recorded" IsChecked="True" Margin="0,0,12,0"
+                                                 Style="{StaticResource RadioButtonStyle}" Checked="PreviewMode_Changed"/>
+                                    <RadioButton x:Name="radioPreviewMinRequired" Content="Min Required"
+                                                 Style="{StaticResource RadioButtonStyle}" Checked="PreviewMode_Changed"/>
+                                </StackPanel>
+                                <Border Background="{StaticResource BackgroundMain}" BorderBrush="{StaticResource Outline}" BorderThickness="1" CornerRadius="4" Padding="4" Margin="0,0,0,6">
+                                    <Grid Width="220" Height="200" ClipToBounds="True">
+                                        <Canvas x:Name="gesturePreviewCanvas" Width="220" Height="200" ClipToBounds="True">
+                                            <Line X1="110" Y1="6" X2="110" Y2="194" Stroke="#2267767D" StrokeThickness="1"/>
+                                            <Line X1="6" Y1="100" X2="214" Y2="100" Stroke="#2267767D" StrokeThickness="1"/>
+                                            <Polyline x:Name="gestureTemplatePolyline" Stroke="#8838BDF8" StrokeThickness="2.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                            <Polyline x:Name="gestureLivePolyline" Stroke="#FFF59E0B" StrokeThickness="2.5" StrokeLineJoin="Round" Visibility="Collapsed"/>
+                                            <Ellipse x:Name="gestureStartMarker" Width="8" Height="8" Fill="#FF22C55E" Visibility="Collapsed"/>
+                                            <Ellipse x:Name="gestureEndMarker" Width="8" Height="8" Fill="#FFF59E0B" Visibility="Collapsed"/>
+                                            <Ellipse x:Name="gesturePlaybackDot" Width="10" Height="10" Fill="#FF38BDF8" Stroke="#FFFFFFFF" StrokeThickness="1.5" Visibility="Collapsed"/>
+                                        </Canvas>
+                                        <local:OrientationPreview x:Name="gestureWiimotePreview" Width="220" Height="200"
+                                                                  ShowLabels="False" UseAbsoluteAngles="True" UseOrientationBasis="False"
+                                                                  Availability="Unavailable" StatusText="No pattern saved" IsHitTestVisible="False"/>
+                                    </Grid>
+                                </Border>
+                                <TextBlock x:Name="lblPreviewModeHint" Text="" Foreground="{StaticResource Outline}" FontSize="10.5" FontWeight="SemiBold" TextAlignment="Center" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="lblGestureRecordState" Text="Select a slot and hold your record button to teach." Foreground="{StaticResource TextBody}"
+                                           FontSize="11" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="lblLastGesture" Text="Last Match: None" Foreground="{StaticResource TextHeader}" FontSize="11" FontWeight="SemiBold"
+                                           TextAlignment="Center" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+
+            <!-- Bottom Action Bar -->
+            <DockPanel Grid.Row="2" Margin="0,10,0,0">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                    <Button x:Name="btnLoad" Content="Load" Click="BtnLoad_Click" Style="{StaticResource BasicButton}" Padding="12,0" Height="24" MinWidth="76" Margin="0,0,8,0"/>
+                    <Button x:Name="btnSave" Content="Save" Click="BtnSave_Click" Style="{StaticResource BasicButton}" Padding="12,0" Height="24" MinWidth="76"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="btnCancel" Content="Cancel" Click="BtnCancel_Click" Style="{StaticResource WarningButton}" Padding="12,0" Height="24" MinWidth="76" Margin="0,0,8,0"/>
+                    <Button x:Name="btnAccept" Content="Accept" Click="BtnAccept_Click" Style="{StaticResource AcceptButton}" Padding="12,0" Height="24" MinWidth="76"/>
+                </StackPanel>
+            </DockPanel>
+        </Grid>
     </Grid>
 </Window>
