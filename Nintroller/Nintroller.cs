@@ -1660,7 +1660,7 @@ namespace NintrollerLib
                 range = center - min;
             }
 
-            if (range == 0) return 0;
+            if (range <= 0) return 0;
 
             return actual / range;
         }
@@ -1688,7 +1688,7 @@ namespace NintrollerLib
                 }
             }
 
-            if (range == 0)
+            if (range <= 0)
                 return 0f;
 
             return actual / range;
@@ -1717,7 +1717,7 @@ namespace NintrollerLib
                 }
             }
 
-            if (range == 0)
+            if (range <= 0)
                 return 0f;
 
             return actual / range;
