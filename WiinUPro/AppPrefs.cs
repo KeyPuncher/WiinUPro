@@ -74,6 +74,8 @@ namespace WiinUPro
         public int language;
         public LowBatteryAlertMode lowBatteryAlertMode = LowBatteryAlertMode.Percentage;
         public int lowBatteryThreshold = 20;
+        public bool autoPowerOffEnabled;
+        public int autoPowerOffMinutes = 5;
 
         public static string ToFileName(string text)
         {

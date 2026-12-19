@@ -155,6 +155,8 @@
         "Rumble_Popup_Label": [ "Select Virtual Devices for rumble input.", "Selecciona los Dispositivos Virtuales para la Vibración.", "Sélectionner les Dispositifs Virtuels pour les vibrations", "Wybierz wirtualne urzadzenie dla wibracji", "Wähle alle virtuellen Geräte für Vibration aus" ],
         "Rumble_Popup_Title": [ "Add or Remove Rumble", "Activa o Desactiva la Vibración", "Activer ou désactiver les vibrations", "Dodaj / usuń wibracje", "Vibration hinzufügen oder entfernen" ],
         "Settings_Auto_Start": [ "Auto Start", "Auto Inicio", "Démarrage automatique", "Auto uruchamianie", "Autostart" ],
+        "Settings_Auto_Power_Off": [ "Auto Controller Power Off", "Apagado auto. del mando", "Arrêt auto. manette", "Auto wyłączanie kontrolera", "Auto-Abschaltung" ],
+        "Settings_Auto_Power_Off_Minutes": [ "Idle Minutes", "Min. inactivo", "Min. inactif", "Min. bezczynności", "Leerlauf (Min.)" ],
         "Settings_Errors": [ "Hide Connection Errors", "Esconder Errores de Conexíon", "Masquer les erreurs de connexion", "Ukryj błędy połączenia", "Verbindungsfehler ausblenden" ],
         "Settings_Exclusive": [ "Use Exclusive Mode", "Modo Exclusivo", "Utiliser le Mode Exclusif", "Użyj trybu na wyłączność", "Exklusiven Modus verwenden" ],
         "Settings_Group": [ "Settings", "Configuración", "Paramètres", "Ustawienia", "Einstellungen" ],

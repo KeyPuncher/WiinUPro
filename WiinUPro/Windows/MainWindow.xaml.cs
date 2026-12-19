@@ -445,6 +445,21 @@ namespace WiinUPro
             AppPrefs.Instance.lowBatteryThreshold = value;
         }
 
+        private void settingAutoPowerOff_Checked(object sender, RoutedEventArgs e)
+        {
+            bool enabled = settingAutoPowerOff.IsChecked ?? false;
+            AppPrefs.Instance.autoPowerOffEnabled = enabled;
+            if (settingAutoPowerOffMinutes != null)
+            {
+                settingAutoPowerOffMinutes.IsEnabled = enabled;
+            }
+        }
+
+        private void settingAutoPowerOffMinutes_Updated(int value)
+        {
+            AppPrefs.Instance.autoPowerOffMinutes = value;
+        }
+
         #endregion
 
         private void SetXInputDeviceStatus(ScpDirector.XInput_Device device)
@@ -699,6 +714,11 @@ namespace WiinUPro
             settingLowBatteryThreshold.IsEnabled =
                 AppPrefs.Instance.lowBatteryAlertMode == LowBatteryAlertMode.Percentage ||
                 AppPrefs.Instance.lowBatteryAlertMode == LowBatteryAlertMode.PercentageAndHardware;
+
+            // Auto Controller Power Off settings
+            settingAutoPowerOff.IsChecked = AppPrefs.Instance.autoPowerOffEnabled;
+            settingAutoPowerOffMinutes.Value = Math.Max(1, Math.Min(120, AppPrefs.Instance.autoPowerOffMinutes));
+            settingAutoPowerOffMinutes.IsEnabled = AppPrefs.Instance.autoPowerOffEnabled;
 
             Refresh();
         }

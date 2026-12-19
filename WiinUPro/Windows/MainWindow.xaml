@@ -6,7 +6,7 @@
         xmlns:tb="http://www.hardcodet.net/taskbar"
         xmlns:local="clr-namespace:WiinUPro"
         mc:Ignorable="d"
-        Title="WiinUPro" Height="520" Width="582" MinWidth="480" MinHeight="320" Icon="/WiinUPro;component/app.ico" Background="{StaticResource BackgroundMain}" 
+        Title="WiinUPro" Height="560" Width="620" MinWidth="580" MinHeight="360" Icon="/WiinUPro;component/app.ico" Background="{StaticResource BackgroundMain}" 
         Loaded="Window_Loaded" Closing="Window_Closing" StateChanged="Window_StateChanged">
     <Grid>
         <Grid.Resources>
@@ -69,29 +69,35 @@
                         </Grid>
                     </GroupBox>
                     <GroupBox x:Name="settingsGroup" Header="Settings" Margin="267,26,4,169.5" Style="{StaticResource GroupBoxStyle}" Uid="Settings_Group">
-                        <Grid>
-                            <CheckBox x:Name="settingAutoStart" Content="Auto Start" HorizontalAlignment="Left" Margin="10,10,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Click="settingAutoStart_Checked" Uid="Settings_Auto_Start"/>
-                            <CheckBox x:Name="settingStartMinimized" Content="Start Minimized" HorizontalAlignment="Left" Margin="10,30,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Click="settingStartMinimized_Checked" Uid="Settings_Minimized"/>
-                            <CheckBox x:Name="settingMinimizeOnClose" Content="Minimize To System Tray" HorizontalAlignment="Left" Margin="10,50,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Click="settingMinimizeOnClose_Checked" Uid="Settings_Minimize"
-                                      ToolTip="Minimizing the application will minimize it to the system tray."/>
-                            <CheckBox x:Name="settingExclusiveMode" Content="Use Exclusive Mode" HorizontalAlignment="Left" Margin="10,70,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Click="settingExclusiveMode_Checked" Uid="Settings_Exclusive"/>
-                            <CheckBox x:Name="settingToshibaMode" Content="Use Toshiba Mode" HorizontalAlignment="Left" Margin="10,90,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Click="settingToshibaMode_Checked" Uid="Settings_Toshiba"/>
-                            <CheckBox x:Name="settingSuppressLostConn" Content="Hide Connection Errors" HorizontalAlignment="Left" Margin="10,110,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Click="settingSuppressLostConn_Checked" Uid="Settings_Errors"/>
-                            <CheckBox x:Name="settingAutoAddXInputDevices" Content="Auto Add XInput Devices" HorizontalAlignment="Left" Margin="10,130,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Click="settingAutoAddXInputDevices_Checked" Uid="Settings_XInput"
-                                      ToolTip="Automatically connect emulated XInput Devices based on device rumble configurations."/>
-                            <CheckBox x:Name="settingProfileQueuing" Content="Profile Queuing" HorizontalAlignment="Left" Margin="10,150,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Click="settingProfileQueuing_Checked" IsEnabled="False" Uid="Settings_ProfileQ"
-                                      ToolTip="Profiles whose names end with &quot;_x[number]&quot; (for example &quot;Nunchuk_Xinput_IR_x1.wup&quot;) will be automatically switched between depending on the currently connected devices.&#x0a;The number should correspond with the selected rumble controller of the profile. This functionality is only available for Nintendo controllers."/>
-                            <ComboBox x:Name="settingLanguage" HorizontalAlignment="Left" Margin="10,170,0,0" VerticalAlignment="Top" Width="165" SelectionChanged="settingLanguage_SelectionChanged"/>
-                            <Label Content="Low Battery Alert" HorizontalAlignment="Left" Margin="6,196,0,0" VerticalAlignment="Top" Uid="Settings_Low_Battery_Alert"/>
-                            <ComboBox x:Name="settingLowBatteryAlert" HorizontalAlignment="Left" Margin="120,200,0,0" VerticalAlignment="Top" Width="165" SelectionChanged="settingLowBatteryAlert_SelectionChanged">
-                                <ComboBoxItem Content="Off" Uid="Settings_Low_Battery_Off"/>
-                                <ComboBoxItem Content="Percentage" Uid="Settings_Low_Battery_Percentage"/>
-                                <ComboBoxItem Content="Hardware" Uid="Settings_Low_Battery_Hardware"/>
-                                <ComboBoxItem Content="Percentage &amp; Hardware" Uid="Settings_Low_Battery_Both"/>
-                            </ComboBox>
-                            <Label Content="Threshold (%)" HorizontalAlignment="Left" Margin="6,226,0,0" VerticalAlignment="Top" Uid="Settings_Low_Battery_Threshold"/>
-                            <local:NumPicker x:Name="settingLowBatteryThreshold" HorizontalAlignment="Left" Margin="120,228,0,0" VerticalAlignment="Top" Min="1" Max="95" Value="20" OnValueUpdate="settingLowBatteryThreshold_Updated"/>
-                        </Grid>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <Grid Margin="0,0,4,6">
+                                <CheckBox x:Name="settingAutoStart" Content="Auto Start" HorizontalAlignment="Left" Margin="10,10,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Click="settingAutoStart_Checked" Uid="Settings_Auto_Start"/>
+                                <CheckBox x:Name="settingStartMinimized" Content="Start Minimized" HorizontalAlignment="Left" Margin="10,30,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Click="settingStartMinimized_Checked" Uid="Settings_Minimized"/>
+                                <CheckBox x:Name="settingMinimizeOnClose" Content="Minimize To System Tray" HorizontalAlignment="Left" Margin="10,50,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Click="settingMinimizeOnClose_Checked" Uid="Settings_Minimize"
+                                          ToolTip="Minimizing the application will minimize it to the system tray."/>
+                                <CheckBox x:Name="settingExclusiveMode" Content="Use Exclusive Mode" HorizontalAlignment="Left" Margin="10,70,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Click="settingExclusiveMode_Checked" Uid="Settings_Exclusive"/>
+                                <CheckBox x:Name="settingToshibaMode" Content="Use Toshiba Mode" HorizontalAlignment="Left" Margin="10,90,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Click="settingToshibaMode_Checked" Uid="Settings_Toshiba"/>
+                                <CheckBox x:Name="settingSuppressLostConn" Content="Hide Connection Errors" HorizontalAlignment="Left" Margin="10,110,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Click="settingSuppressLostConn_Checked" Uid="Settings_Errors"/>
+                                <CheckBox x:Name="settingAutoAddXInputDevices" Content="Auto Add XInput Devices" HorizontalAlignment="Left" Margin="10,130,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Click="settingAutoAddXInputDevices_Checked" Uid="Settings_XInput"
+                                          ToolTip="Automatically connect emulated XInput Devices based on device rumble configurations."/>
+                                <CheckBox x:Name="settingProfileQueuing" Content="Profile Queuing" HorizontalAlignment="Left" Margin="10,150,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Click="settingProfileQueuing_Checked" IsEnabled="False" Uid="Settings_ProfileQ"
+                                          ToolTip="Profiles whose names end with &quot;_x[number]&quot; (for example &quot;Nunchuk_Xinput_IR_x1.wup&quot;) will be automatically switched between depending on the currently connected devices.&#x0a;The number should correspond with the selected rumble controller of the profile. This functionality is only available for Nintendo controllers."/>
+                                <ComboBox x:Name="settingLanguage" HorizontalAlignment="Left" Margin="10,170,0,0" VerticalAlignment="Top" Width="165" SelectionChanged="settingLanguage_SelectionChanged"/>
+                                <Label Content="Low Battery Alert" HorizontalAlignment="Left" Margin="6,196,0,0" VerticalAlignment="Top" Uid="Settings_Low_Battery_Alert"/>
+                                <ComboBox x:Name="settingLowBatteryAlert" HorizontalAlignment="Left" Margin="120,200,0,0" VerticalAlignment="Top" Width="165" SelectionChanged="settingLowBatteryAlert_SelectionChanged">
+                                    <ComboBoxItem Content="Off" Uid="Settings_Low_Battery_Off"/>
+                                    <ComboBoxItem Content="Percentage" Uid="Settings_Low_Battery_Percentage"/>
+                                    <ComboBoxItem Content="Hardware" Uid="Settings_Low_Battery_Hardware"/>
+                                    <ComboBoxItem Content="Percentage &amp; Hardware" Uid="Settings_Low_Battery_Both"/>
+                                </ComboBox>
+                                <Label Content="Threshold (%)" HorizontalAlignment="Left" Margin="6,226,0,0" VerticalAlignment="Top" Uid="Settings_Low_Battery_Threshold"/>
+                                <local:NumPicker x:Name="settingLowBatteryThreshold" HorizontalAlignment="Left" Margin="120,228,0,0" VerticalAlignment="Top" Min="1" Max="95" Value="20" OnValueUpdate="settingLowBatteryThreshold_Updated"/>
+                                <CheckBox x:Name="settingAutoPowerOff" Content="Auto Controller Power Off" HorizontalAlignment="Left" Margin="10,256,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Click="settingAutoPowerOff_Checked" Uid="Settings_Auto_Power_Off"
+                                          ToolTip="Disconnect idle controllers automatically after the selected number of minutes without input."/>
+                                <Label Content="Idle Minutes" HorizontalAlignment="Left" Margin="6,278,0,0" VerticalAlignment="Top" Uid="Settings_Auto_Power_Off_Minutes"/>
+                                <local:NumPicker x:Name="settingAutoPowerOffMinutes" HorizontalAlignment="Left" Margin="120,280,0,0" VerticalAlignment="Top" Min="1" Max="120" Value="5" OnValueUpdate="settingAutoPowerOffMinutes_Updated"/>
+                            </Grid>
+                        </ScrollViewer>
                     </GroupBox>
                     <GroupBox x:Name="xinputGroup" Header="XInput Devices" Margin="267,0,4,7.5" Style="{StaticResource GroupBoxStyle}" Height="159" VerticalAlignment="Bottom" Uid="XInput_Group">
                         <Grid>

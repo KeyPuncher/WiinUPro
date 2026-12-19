@@ -48,6 +48,10 @@ namespace WiinUPro
         private System.Threading.Timer _rumbleTimer;
         private int _rumbleIntensity;
         private bool _rumbleDutyOn;
+        private DispatcherTimer _autoPowerOffTimer;
+        private DateTime _lastActivityUtc = DateTime.UtcNow;
+        private Dictionary<string, float> _lastActivitySnapshot = new Dictionary<string, float>();
+        private readonly object _activityLock = new object();
 
         // IR Sensor Bar position (true = Bar is below the TV, invert Y)
         private bool _IRBarBelow = false;
@@ -262,6 +266,16 @@ namespace WiinUPro
             if (_batteryTimer != null)
             {
                 _batteryTimer.Stop();
+            }
+
+            if (_autoPowerOffTimer != null)
+            {
+                _autoPowerOffTimer.Stop();
+            }
+
+            lock (_activityLock)
+            {
+                _lastActivitySnapshot.Clear();
             }
 
             if (_stream != null)
@@ -736,6 +750,40 @@ namespace WiinUPro
 
             _batteryTimer.Interval = TimeSpan.FromSeconds(2);
             _batteryTimer.Start();
+
+            lock (_activityLock)
+            {
+                _lastActivitySnapshot.Clear();
+                _lastActivityUtc = DateTime.UtcNow;
+            }
+
+            if (_autoPowerOffTimer == null)
+            {
+                _autoPowerOffTimer = new DispatcherTimer(DispatcherPriority.Background);
+                _autoPowerOffTimer.Interval = TimeSpan.FromSeconds(10);
+                _autoPowerOffTimer.Tick += (s, e) =>
+                {
+                    if (!_hasActiveConnection || !Connected || !AppPrefs.Instance.autoPowerOffEnabled)
+                    {
+                        _lastActivityUtc = DateTime.UtcNow;
+                        return;
+                    }
+
+                    int timeoutMinutes = Math.Max(1, AppPrefs.Instance.autoPowerOffMinutes);
+                    DateTime lastActive;
+                    lock (_activityLock)
+                    {
+                        lastActive = _lastActivityUtc;
+                    }
+
+                    if ((DateTime.UtcNow - lastActive).TotalMinutes >= timeoutMinutes)
+                    {
+                        Disconnect();
+                    }
+                };
+            }
+
+            _autoPowerOffTimer.Start();
         }
 
         private void _nintroller_Disconnected(object sender, DisconnectedEventArgs e)
@@ -773,8 +821,79 @@ namespace WiinUPro
             }));
         }
 
+        private static float GetActivityThreshold(string inputKey)
+        {
+            if (string.IsNullOrEmpty(inputKey))
+                return float.MaxValue;
+
+            if (inputKey.EndsWith("Connected", StringComparison.Ordinal))
+                return float.MaxValue;
+
+            if (inputKey.IndexOf("mpSpeed", StringComparison.OrdinalIgnoreCase) >= 0)
+                return 25f;
+
+            if (inputKey.IndexOf("mpAngle", StringComparison.OrdinalIgnoreCase) >= 0)
+                return 0.15f;
+
+            if (inputKey.IndexOf("Acc", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                inputKey.IndexOf("Tilt", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                inputKey.IndexOf("Pitch", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                inputKey.IndexOf("Roll", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                inputKey.IndexOf("Yaw", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                inputKey.IndexOf("Face", StringComparison.OrdinalIgnoreCase) >= 0)
+                return 0.20f;
+
+            if (inputKey.IndexOf("Joy", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                inputKey.IndexOf("C_", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                inputKey.IndexOf("IR", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                inputKey.IndexOf("LT", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                inputKey.IndexOf("RT", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                inputKey.IndexOf("Whammy", StringComparison.OrdinalIgnoreCase) >= 0)
+                return 0.10f;
+
+            return 0.5f;
+        }
+
+        private void TrackControllerActivity(INintrollerState state)
+        {
+            if (!AppPrefs.Instance.autoPowerOffEnabled)
+                return;
+
+            lock (_activityLock)
+            {
+                bool initial = _lastActivitySnapshot.Count == 0;
+                bool active = false;
+
+                foreach (var input in state)
+                {
+                    float threshold = GetActivityThreshold(input.Key);
+                    if (threshold == float.MaxValue)
+                        continue;
+
+                    if (initial || !_lastActivitySnapshot.TryGetValue(input.Key, out float prev))
+                    {
+                        _lastActivitySnapshot[input.Key] = input.Value;
+                        continue;
+                    }
+
+                    if (Math.Abs(input.Value - prev) > threshold)
+                    {
+                        _lastActivitySnapshot[input.Key] = input.Value;
+                        active = true;
+                    }
+                }
+
+                if (initial || active)
+                {
+                    _lastActivityUtc = DateTime.UtcNow;
+                }
+            }
+        }
+
         private void _nintroller_StateUpdate(object sender, NintrollerStateEventArgs e)
         {
+            TrackControllerActivity(e.state);
+
             // Use the input to apply assignments.
             // This should only be done if not modifying the assignments
             //_controller.ApplyInput(e.state);
