@@ -205,6 +205,8 @@ namespace WiinUSoft
                 deviceShapes.Add(wm_aRollNegClick,  Inputs.Wiimote.TILT_LEFT);
                 deviceShapes.Add(wm_aPitchClick,    Inputs.Wiimote.TILT_UP);
                 deviceShapes.Add(wm_aPitchNegClick, Inputs.Wiimote.TILT_DOWN);
+                deviceShapes.Add(wm_aFlipClick,     Inputs.Wiimote.FACE_UP);
+                deviceShapes.Add(wm_aFlipNegClick,  Inputs.Wiimote.FACE_DOWN);
                 deviceShapes.Add(wm_irRightClick,   Inputs.Wiimote.IR_RIGHT);
                 deviceShapes.Add(wm_irLeftClick,    Inputs.Wiimote.IR_LEFT);
                 deviceShapes.Add(wm_irUpClick,      Inputs.Wiimote.IR_UP);

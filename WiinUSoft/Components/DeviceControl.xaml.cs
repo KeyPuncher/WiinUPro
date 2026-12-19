@@ -481,6 +481,8 @@ namespace WiinUSoft
             holder.SetValue(Inputs.Wiimote.TILT_LEFT, wm.accelerometer.X < 0 ? wm.accelerometer.X : 0);
             holder.SetValue(Inputs.Wiimote.TILT_UP, wm.accelerometer.Y > 0 ? wm.accelerometer.Y : 0);
             holder.SetValue(Inputs.Wiimote.TILT_DOWN, wm.accelerometer.Y < 0 ? wm.accelerometer.Y : 0);
+            holder.SetValue(Inputs.Wiimote.FACE_UP, wm.accelerometer.Z > 0 ? wm.accelerometer.Z : 0);
+            holder.SetValue(Inputs.Wiimote.FACE_DOWN, wm.accelerometer.Z < 0 ? wm.accelerometer.Z : 0);
 
             holder.SetValue(Inputs.Wiimote.ACC_SHAKE_X, wm.accelerometer.X > 1.15);
             holder.SetValue(Inputs.Wiimote.ACC_SHAKE_Y, wm.accelerometer.Y > 1.15);

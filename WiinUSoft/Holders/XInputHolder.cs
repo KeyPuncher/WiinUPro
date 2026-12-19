@@ -108,6 +108,8 @@ namespace WiinUSoft.Holders
                     result.Add(Inputs.Wiimote.TILT_LEFT, "");
                     result.Add(Inputs.Wiimote.TILT_UP, "");
                     result.Add(Inputs.Wiimote.TILT_DOWN, "");
+                    result.Add(Inputs.Wiimote.FACE_UP, "");
+                    result.Add(Inputs.Wiimote.FACE_DOWN, "");
                     break;
 
                 case ControllerType.ClassicController:
