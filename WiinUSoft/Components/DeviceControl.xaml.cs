@@ -357,7 +357,7 @@ namespace WiinUSoft
 
                     holder.SetValue(Inputs.Nunchuk.ACC_SHAKE_X, nun.accelerometer.X > 1.15f);
                     holder.SetValue(Inputs.Nunchuk.ACC_SHAKE_Y, nun.accelerometer.Y > 1.15f);
-                    holder.SetValue(Inputs.Nunchuk.ACC_SHAKE_Z, nun.accelerometer.Z > 1.15f);
+                    holder.SetValue(Inputs.Nunchuk.ACC_SHAKE_Z, nun.accelerometer.Z < -1.15f || nun.accelerometer.Z > 1.45f);
                     #endregion
                     break;
 
@@ -484,7 +484,7 @@ namespace WiinUSoft
 
             holder.SetValue(Inputs.Wiimote.ACC_SHAKE_X, wm.accelerometer.X > 1.15);
             holder.SetValue(Inputs.Wiimote.ACC_SHAKE_Y, wm.accelerometer.Y > 1.15);
-            holder.SetValue(Inputs.Wiimote.ACC_SHAKE_Z, wm.accelerometer.Z > 1.15);
+            holder.SetValue(Inputs.Wiimote.ACC_SHAKE_Z, wm.accelerometer.Z < -1.15 || wm.accelerometer.Z > 1.45);
 
             if (snapIRpointer && !wm.irSensor.point1.visible && !wm.irSensor.point2.visible)
             {
