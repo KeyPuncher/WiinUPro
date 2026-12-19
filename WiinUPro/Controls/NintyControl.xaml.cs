@@ -460,10 +460,17 @@ namespace WiinUPro
                         break;
 
                     case App.CAL_WII_IR:
-                        IR ir;
-                        if (App.LoadFromFile<IR>(calibrationFile.Value, out ir))
+                        Windows.IRCalibration ir;
+                        if (App.LoadFromFile<Windows.IRCalibration>(calibrationFile.Value, out ir))
                         {
-                            wmCalibration.irSensor.deadArea = ir.deadArea;
+                            wmCalibration.irSensor.deadArea = ir.deadzone;
+                            wmCalibration.irSensor.leftBounds = ir.leftBounds;
+                            wmCalibration.irSensor.rightBounds = ir.rightBounds;
+                            wmCalibration.irSensor.topBounds = ir.topBounds;
+                            wmCalibration.irSensor.bottomBounds = ir.bottomBounds;
+                            wmCalibration.irSensor.offscreenBehavior = ir.offscreenBehavior;
+                            wmCalibration.irSensor.minimumVisiblePoints = ir.minVisiblePoints;
+                            _IRBarBelow = ir.sensorBarBelow;
                         }
                         break;
 
@@ -557,8 +564,11 @@ namespace WiinUPro
 
             if (_controller != null)
             {
-                if (_controller is WiiControl)
-                    ((WiiControl)_controller).ShowMotionPlusInitialization();
+                if (_controller is WiiControl wc)
+                {
+                    wc.IRBarBelow = _IRBarBelow;
+                    wc.ShowMotionPlusInitialization();
+                }
 
                 _controller.ChangeLEDs(_nintroller.Led1, _nintroller.Led2, _nintroller.Led3, _nintroller.Led4);
                 _controller.OnChangeLEDs += SetLeds;
@@ -792,7 +802,7 @@ namespace WiinUPro
                         float value = input.Value;
 
                         // Sensor Bar below the TV: the pointer behaves inverted vertically
-                        if (_IRBarBelow && input.Key == INPUT_NAMES.WIIMOTE.IR_Y)
+                        if (_IRBarBelow && (input.Key == INPUT_NAMES.WIIMOTE.IR_Y || input.Key == INPUT_NAMES.WIIMOTE.IR_Y_NoDZ))
                         {
                             value = -value;
                         }
