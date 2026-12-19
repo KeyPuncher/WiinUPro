@@ -1962,10 +1962,31 @@ namespace NintrollerLib
 
         private void StopReading(bool waitForRead)
         {
+            bool wasConnected;
             lock (_readingObj)
             {
+                wasConnected = _connected;
                 _reading = false;
                 _connected = false;
+            }
+
+            if (wasConnected && _stream != null && _currentType != ControllerType.Other)
+            {
+                try
+                {
+                    if (_irMode != IRCamMode.Off)
+                    {
+                        _irMode = IRCamMode.Off;
+                        DisableIR();
+                    }
+
+                    _rumbleBit = 0x00;
+                    SetReportType(InputReport.BtnsOnly, false);
+                }
+                catch (Exception ex)
+                {
+                    Log("Error resetting report type on disconnect: " + ex.Message);
+                }
             }
 
             // Wait for the pending read callback before closing the stream.
