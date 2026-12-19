@@ -194,11 +194,11 @@ namespace WiinUPro
                         upBtn.ToolTip = tooltip;
                         UpdateTooltipLine(center, tooltip, 0);
                         break;
-                    case "pov0L": 
+                    case "pov0W": 
                         leftBtn.ToolTip = tooltip;
                         UpdateTooltipLine(center, tooltip, 1); 
                         break;
-                    case "pov0R": 
+                    case "pov0E": 
                         rightBtn.ToolTip = tooltip;
                         UpdateTooltipLine(center, tooltip, 2); 
                         break;
@@ -235,11 +235,11 @@ namespace WiinUPro
             UpdateTooltipLine(leftStickButton, unsetText, 2);
             UpdateTooltipLine(leftStickButton, unsetText, 3);
             UpdateTooltipLine(leftStickButton, unsetText, 4);
-            UpdateTooltipLine(leftStickButton, unsetText, 0);
-            UpdateTooltipLine(leftStickButton, unsetText, 1);
-            UpdateTooltipLine(leftStickButton, unsetText, 2);
-            UpdateTooltipLine(leftStickButton, unsetText, 3);
-            UpdateTooltipLine(leftStickButton, unsetText, 4);
+            UpdateTooltipLine(rightStickButton, unsetText, 0);
+            UpdateTooltipLine(rightStickButton, unsetText, 1);
+            UpdateTooltipLine(rightStickButton, unsetText, 2);
+            UpdateTooltipLine(rightStickButton, unsetText, 3);
+            UpdateTooltipLine(rightStickButton, unsetText, 4);
             UpdateTooltipLine(center, unsetText, 0);
             UpdateTooltipLine(center, unsetText, 1);
             UpdateTooltipLine(center, unsetText, 2);
@@ -254,25 +254,33 @@ namespace WiinUPro
             switch(input)
             {
                 case "UP":
-                    if (_menuOwnerTag == "swpR")
+                    if (_menuOwnerTag == "pov")
+                        input = "pov0N";
+                    else if (_menuOwnerTag == "swpR")
                         input = "RotationY+";
                     else
                         input = "Y+";
                     break;
                 case "LEFT":
-                    if (_menuOwnerTag == "swpR")
+                    if (_menuOwnerTag == "pov")
+                        input = "pov0W";
+                    else if (_menuOwnerTag == "swpR")
                         input = "RotationX-";
                     else
                         input = "X-";
                     break;
                 case "RIGHT":
-                    if (_menuOwnerTag == "swpR")
+                    if (_menuOwnerTag == "pov")
+                        input = "pov0E";
+                    else if (_menuOwnerTag == "swpR")
                         input = "RotationX+";
                     else
                         input = "X+";
                     break;
                 case "DOWN":
-                    if (_menuOwnerTag == "swpR")
+                    if (_menuOwnerTag == "pov")
+                        input = "pov0S";
+                    else if (_menuOwnerTag == "swpR")
                         input = "RotationY-";
                     else
                         input = "Y-";
@@ -295,9 +303,9 @@ namespace WiinUPro
             if (_menuOwnerTag == "pov")
             {
                 dir[0] = "pov0N";
-                dir[1] = "pov0L";
-                dir[2] = "pov0R";
-                dir[3] = "pov0S";
+                dir[1] = "pov0S";
+                dir[2] = "pov0W";
+                dir[3] = "pov0E";
             }
             else if (_menuOwnerTag == "swpR")
             {
