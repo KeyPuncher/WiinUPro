@@ -586,33 +586,30 @@ namespace WiinUPro
                 case INPUT_NAMES.TAIKO_DRUM.RIM_RIGHT: takRimR.ToolTip = tooltip; break;
 
                 case INPUT_NAMES.TURNTABLE.LEFT_GREEN:
-                case INPUT_NAMES.TURNTABLE.RIGHT_GREEN: ttHitGreen.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.RIGHT_GREEN: ttBtnGreen.ToolTip = tooltip; break;
                 case INPUT_NAMES.TURNTABLE.LEFT_RED:
-                case INPUT_NAMES.TURNTABLE.RIGHT_RED: ttHitRed.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.RIGHT_RED: ttBtnRed.ToolTip = tooltip; break;
                 case INPUT_NAMES.TURNTABLE.LEFT_BLUE:
-                case INPUT_NAMES.TURNTABLE.RIGHT_BLUE: ttHitBlue.ToolTip = tooltip; break;
-                case INPUT_NAMES.TURNTABLE.EUPHORIA: ttHitEuphoria.ToolTip = tooltip; break;
-                case INPUT_NAMES.TURNTABLE.MINUS: ttHitMinus.ToolTip = tooltip; break;
-                case INPUT_NAMES.TURNTABLE.PLUS: ttHitPlus.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.RIGHT_BLUE: ttBtnBlue.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.EUPHORIA: ttBtnEuphoria.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.MINUS: ttBtnMinus.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.PLUS: ttBtnPlus.ToolTip = tooltip; break;
                 case INPUT_NAMES.TURNTABLE.LEFT_PLATTER_CCW:
-                case INPUT_NAMES.TURNTABLE.RIGHT_PLATTER_CCW: ttPlatterCCW.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.RIGHT_PLATTER_CCW: UpdateTooltipLine(ttPlatter, "CCW: " + tooltip, 0); break;
                 case INPUT_NAMES.TURNTABLE.LEFT_PLATTER_CW:
-                case INPUT_NAMES.TURNTABLE.RIGHT_PLATTER_CW:
+                case INPUT_NAMES.TURNTABLE.RIGHT_PLATTER_CW: UpdateTooltipLine(ttPlatter, "CW: " + tooltip, 1); break;
                 case INPUT_NAMES.TURNTABLE.LEFT_PLATTER:
-                case INPUT_NAMES.TURNTABLE.RIGHT_PLATTER:
-                    ttPlatterCW.ToolTip = tooltip;
-                    ttPlatter.ToolTip = tooltip;
-                    break;
-                case INPUT_NAMES.TURNTABLE.CROSSFADER_LEFT: ttHitCFL.ToolTip = tooltip; break;
-                case INPUT_NAMES.TURNTABLE.CROSSFADER_RIGHT: ttHitCFR.ToolTip = tooltip; break;
-                case INPUT_NAMES.TURNTABLE.CROSSFADER: ttCrossfader.ToolTip = tooltip; break;
-                case INPUT_NAMES.TURNTABLE.EFFECTS_DIAL:
-                case INPUT_NAMES.TURNTABLE.EFFECTS_DIAL_CW:
-                case INPUT_NAMES.TURNTABLE.EFFECTS_DIAL_CCW: ttDial.ToolTip = tooltip; break;
-                case INPUT_NAMES.TURNTABLE.UP:
-                case INPUT_NAMES.TURNTABLE.DOWN:
-                case INPUT_NAMES.TURNTABLE.LEFT:
-                case INPUT_NAMES.TURNTABLE.RIGHT: ttJoystick.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.RIGHT_PLATTER: UpdateTooltipLine(ttPlatter, "Axis: " + tooltip, 2); break;
+                case INPUT_NAMES.TURNTABLE.CROSSFADER_LEFT: UpdateTooltipLine(ttCrossfader, "Left: " + tooltip, 0); break;
+                case INPUT_NAMES.TURNTABLE.CROSSFADER_RIGHT: UpdateTooltipLine(ttCrossfader, "Right: " + tooltip, 1); break;
+                case INPUT_NAMES.TURNTABLE.CROSSFADER: UpdateTooltipLine(ttCrossfader, "Axis: " + tooltip, 2); break;
+                case INPUT_NAMES.TURNTABLE.EFFECTS_DIAL_CCW: UpdateTooltipLine(ttDial, "CCW: " + tooltip, 0); break;
+                case INPUT_NAMES.TURNTABLE.EFFECTS_DIAL_CW: UpdateTooltipLine(ttDial, "CW: " + tooltip, 1); break;
+                case INPUT_NAMES.TURNTABLE.EFFECTS_DIAL: UpdateTooltipLine(ttDial, "Axis: " + tooltip, 2); break;
+                case INPUT_NAMES.TURNTABLE.UP: UpdateTooltipLine(ttJoystick, tooltip, 0); break;
+                case INPUT_NAMES.TURNTABLE.LEFT: UpdateTooltipLine(ttJoystick, tooltip, 1); break;
+                case INPUT_NAMES.TURNTABLE.RIGHT: UpdateTooltipLine(ttJoystick, tooltip, 2); break;
+                case INPUT_NAMES.TURNTABLE.DOWN: UpdateTooltipLine(ttJoystick, tooltip, 3); break;
 
                 case INPUT_NAMES.MOTION_PLUS.RAW_X:
                 case INPUT_NAMES.MOTION_PLUS.SPEED_X:
@@ -766,20 +763,25 @@ namespace WiinUPro
             takR.ToolTip = unsetText;
             takRimL.ToolTip = unsetText;
             takRimR.ToolTip = unsetText;
-            ttHitGreen.ToolTip = unsetText;
-            ttHitRed.ToolTip = unsetText;
-            ttHitBlue.ToolTip = unsetText;
-            ttHitEuphoria.ToolTip = unsetText;
-            ttHitMinus.ToolTip = unsetText;
-            ttHitPlus.ToolTip = unsetText;
-            ttPlatter.ToolTip = unsetText;
-            ttPlatterCCW.ToolTip = unsetText;
-            ttPlatterCW.ToolTip = unsetText;
-            ttHitCFL.ToolTip = unsetText;
-            ttHitCFR.ToolTip = unsetText;
-            ttCrossfader.ToolTip = unsetText;
-            ttDial.ToolTip = unsetText;
-            ttJoystick.ToolTip = unsetText;
+            ttBtnGreen.ToolTip = unsetText;
+            ttBtnRed.ToolTip = unsetText;
+            ttBtnBlue.ToolTip = unsetText;
+            ttBtnEuphoria.ToolTip = unsetText;
+            ttBtnMinus.ToolTip = unsetText;
+            ttBtnPlus.ToolTip = unsetText;
+            UpdateTooltipLine(ttPlatter, "CCW: " + unsetText, 0);
+            UpdateTooltipLine(ttPlatter, "CW: " + unsetText, 1);
+            UpdateTooltipLine(ttPlatter, "Axis: " + unsetText, 2);
+            UpdateTooltipLine(ttCrossfader, "Left: " + unsetText, 0);
+            UpdateTooltipLine(ttCrossfader, "Right: " + unsetText, 1);
+            UpdateTooltipLine(ttCrossfader, "Axis: " + unsetText, 2);
+            UpdateTooltipLine(ttDial, "CCW: " + unsetText, 0);
+            UpdateTooltipLine(ttDial, "CW: " + unsetText, 1);
+            UpdateTooltipLine(ttDial, "Axis: " + unsetText, 2);
+            UpdateTooltipLine(ttJoystick, unsetText, 0);
+            UpdateTooltipLine(ttJoystick, unsetText, 1);
+            UpdateTooltipLine(ttJoystick, unsetText, 2);
+            UpdateTooltipLine(ttJoystick, unsetText, 3);
             viewGyroRow.ToolTip = unsetText;
         }
 
@@ -1258,6 +1260,67 @@ namespace WiinUPro
         {
             _menuOwnerTag = _menuOwnerTag.Replace("Joy", "");
             base.QuickAssignMouse_Click(sender, e);
+        }
+
+        private void OpenTurnTableAxisMenu(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            var tag = (sender as FrameworkElement)?.Tag as string;
+            if (string.IsNullOrEmpty(tag))
+                return;
+
+            var menu = new ContextMenu();
+            if (tag == "ttPlatter")
+            {
+                AddAxisMenuItem(menu, "Counter-Clockwise", INPUT_NAMES.TURNTABLE.LEFT_PLATTER_CCW);
+                AddAxisMenuItem(menu, "Clockwise", INPUT_NAMES.TURNTABLE.LEFT_PLATTER_CW);
+                AddAxisMenuItem(menu, "Full Axis (-1 to +1)", INPUT_NAMES.TURNTABLE.LEFT_PLATTER);
+                menu.Items.Add(new Separator());
+                AddAxisMenuClearItem(menu, new[] {
+                    INPUT_NAMES.TURNTABLE.LEFT_PLATTER_CCW,
+                    INPUT_NAMES.TURNTABLE.LEFT_PLATTER_CW,
+                    INPUT_NAMES.TURNTABLE.LEFT_PLATTER
+                });
+            }
+            else if (tag == "ttDial")
+            {
+                AddAxisMenuItem(menu, "Counter-Clockwise", INPUT_NAMES.TURNTABLE.EFFECTS_DIAL_CCW);
+                AddAxisMenuItem(menu, "Clockwise", INPUT_NAMES.TURNTABLE.EFFECTS_DIAL_CW);
+                AddAxisMenuItem(menu, "Absolute Position (0 to 1)", INPUT_NAMES.TURNTABLE.EFFECTS_DIAL);
+                menu.Items.Add(new Separator());
+                AddAxisMenuClearItem(menu, new[] {
+                    INPUT_NAMES.TURNTABLE.EFFECTS_DIAL_CCW,
+                    INPUT_NAMES.TURNTABLE.EFFECTS_DIAL_CW,
+                    INPUT_NAMES.TURNTABLE.EFFECTS_DIAL
+                });
+            }
+            else if (tag == "ttCF")
+            {
+                AddAxisMenuItem(menu, "Left", INPUT_NAMES.TURNTABLE.CROSSFADER_LEFT);
+                AddAxisMenuItem(menu, "Right", INPUT_NAMES.TURNTABLE.CROSSFADER_RIGHT);
+                AddAxisMenuItem(menu, "Full Axis (-1 to +1)", INPUT_NAMES.TURNTABLE.CROSSFADER);
+                menu.Items.Add(new Separator());
+                AddAxisMenuClearItem(menu, new[] {
+                    INPUT_NAMES.TURNTABLE.CROSSFADER_LEFT,
+                    INPUT_NAMES.TURNTABLE.CROSSFADER_RIGHT,
+                    INPUT_NAMES.TURNTABLE.CROSSFADER
+                });
+            }
+
+            menu.IsOpen = true;
+        }
+
+        private void AddAxisMenuItem(ContextMenu menu, string header, string inputName)
+        {
+            var item = new MenuItem { Header = header };
+            item.Click += (s, args) => CallEvent_OnInputSelected(inputName);
+            menu.Items.Add(item);
+        }
+
+        private void AddAxisMenuClearItem(ContextMenu menu, string[] inputNames)
+        {
+            var clear = new MenuItem { Header = Globalization.Translate("Context_Remove_All") };
+            clear.Click += (s, args) => CallEvent_OnRemoveInputs(inputNames);
+            menu.Items.Add(clear);
         }
 
         protected override void CalibrateInput(string inputName)

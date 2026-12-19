@@ -296,42 +296,31 @@
             <Canvas Width="900" Height="540" Background="Transparent">
                 <Grid>
                     <Image Source="/WiinUPro;component/Images/Controllers/Turntable/ttBase.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="900" Height="540"/>
-                    <!-- Platter (rotates with spin velocity) -->
-                    <Image x:Name="ttPlatter" Source="/WiinUPro;component/Images/Controllers/Turntable/ttPlatter.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="104,76,0,0" Width="332" Height="332" RenderTransformOrigin="0.5,0.5" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="ttLCW" ToolTip="UNSET">
+                    <!-- Platter (rotates with spin velocity; opens CW/CCW/Axis menu) -->
+                    <Image x:Name="ttPlatter" Source="/WiinUPro;component/Images/Controllers/Turntable/ttPlatter.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="104,76,0,0" Width="332" Height="332" RenderTransformOrigin="0.5,0.5" Opacity="0.85" Cursor="Hand" MouseEnter="Highlight" MouseLeave="Unhighlight" MouseLeftButtonUp="OpenTurnTableAxisMenu" MouseRightButtonUp="OpenTurnTableAxisMenu" Tag="ttPlatter" ToolTip="CCW: UNSET&#x0a;CW: UNSET&#x0a;Axis: UNSET">
                         <Image.RenderTransform>
                             <RotateTransform x:Name="ttPlatterRotate" Angle="0"/>
                         </Image.RenderTransform>
                     </Image>
-                    <!-- Platter Spin Left/Right Click Zones -->
-                    <Rectangle x:Name="ttPlatterCCW" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="104,130,0,0" Width="130" Height="220" Fill="Transparent" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="ttLCCW" ToolTip="UNSET"/>
-                    <Rectangle x:Name="ttPlatterCW" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="306,130,0,0" Width="130" Height="220" Fill="Transparent" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="ttLCW" ToolTip="UNSET"/>
-                    <!-- Platter Buttons -->
-                    <Image x:Name="ttBtnGreen" Source="/WiinUPro;component/Images/Controllers/Turntable/ttGreen.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="900" Height="540" Opacity="0" IsHitTestVisible="False"/>
-                    <Image x:Name="ttBtnRed" Source="/WiinUPro;component/Images/Controllers/Turntable/ttRed.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="900" Height="540" Opacity="0" IsHitTestVisible="False"/>
-                    <Image x:Name="ttBtnBlue" Source="/WiinUPro;component/Images/Controllers/Turntable/ttBlue.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="900" Height="540" Opacity="0" IsHitTestVisible="False"/>
-                    <Rectangle x:Name="ttHitGreen" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="156,408,0,0" Width="66" Height="44" RadiusX="18" RadiusY="18" Fill="Transparent" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="ttLG" ToolTip="UNSET"/>
-                    <Rectangle x:Name="ttHitRed" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="237,422,0,0" Width="66" Height="44" RadiusX="18" RadiusY="18" Fill="Transparent" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="ttLR" ToolTip="UNSET"/>
-                    <Rectangle x:Name="ttHitBlue" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="318,408,0,0" Width="66" Height="44" RadiusX="18" RadiusY="18" Fill="Transparent" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="ttLB" ToolTip="UNSET"/>
+                    <!-- Platter Buttons (hover directly illuminates artwork; click/right-click assigns) -->
+                    <Image x:Name="ttBtnGreen" Source="/WiinUPro;component/Images/Controllers/Turntable/ttGreen.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="900" Height="540" Opacity="0" Cursor="Hand" MouseEnter="Highlight" MouseLeave="Unhighlight" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="ttLG" ToolTip="UNSET"/>
+                    <Image x:Name="ttBtnRed" Source="/WiinUPro;component/Images/Controllers/Turntable/ttRed.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="900" Height="540" Opacity="0" Cursor="Hand" MouseEnter="Highlight" MouseLeave="Unhighlight" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="ttLR" ToolTip="UNSET"/>
+                    <Image x:Name="ttBtnBlue" Source="/WiinUPro;component/Images/Controllers/Turntable/ttBlue.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="900" Height="540" Opacity="0" Cursor="Hand" MouseEnter="Highlight" MouseLeave="Unhighlight" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="ttLB" ToolTip="UNSET"/>
                     <!-- Euphoria -->
-                    <Image x:Name="ttBtnEuphoria" Source="/WiinUPro;component/Images/Controllers/Turntable/ttEuphoria.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="900" Height="540" Opacity="0" IsHitTestVisible="False"/>
-                    <Rectangle x:Name="ttHitEuphoria" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="578,108,0,0" Width="178" Height="48" RadiusX="24" RadiusY="24" Fill="Transparent" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="ttE" ToolTip="UNSET"/>
+                    <Image x:Name="ttBtnEuphoria" Source="/WiinUPro;component/Images/Controllers/Turntable/ttEuphoria.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="900" Height="540" Opacity="0" Cursor="Hand" MouseEnter="Highlight" MouseLeave="Unhighlight" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="ttE" ToolTip="UNSET"/>
                     <!-- Minus / Plus -->
-                    <Image x:Name="ttBtnMinus" Source="/WiinUPro;component/Images/Controllers/Turntable/ttMinus.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="900" Height="540" Opacity="0" IsHitTestVisible="False"/>
-                    <Image x:Name="ttBtnPlus" Source="/WiinUPro;component/Images/Controllers/Turntable/ttPlus.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="900" Height="540" Opacity="0" IsHitTestVisible="False"/>
-                    <Ellipse x:Name="ttHitMinus" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="618,314,0,0" Width="38" Height="38" Fill="Transparent" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="ttMINUS" ToolTip="UNSET"/>
-                    <Ellipse x:Name="ttHitPlus" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="678,314,0,0" Width="38" Height="38" Fill="Transparent" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="ttPLUS" ToolTip="UNSET"/>
-                    <!-- Mini Joystick -->
-                    <Image x:Name="ttJoystick" Source="/WiinUPro;component/Images/Controllers/Turntable/ttJoystick.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="559,214,0,0" Width="52" Height="52" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="ttUP" ToolTip="UNSET"/>
-                    <!-- Effects Dial -->
-                    <Image x:Name="ttDial" Source="/WiinUPro;component/Images/Controllers/Turntable/ttDial.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="704,194,0,0" Width="92" Height="92" RenderTransformOrigin="0.5,0.5" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="ttDialCW" ToolTip="UNSET">
+                    <Image x:Name="ttBtnMinus" Source="/WiinUPro;component/Images/Controllers/Turntable/ttMinus.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="900" Height="540" Opacity="0" Cursor="Hand" MouseEnter="Highlight" MouseLeave="Unhighlight" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="ttMINUS" ToolTip="UNSET"/>
+                    <Image x:Name="ttBtnPlus" Source="/WiinUPro;component/Images/Controllers/Turntable/ttPlus.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="900" Height="540" Opacity="0" Cursor="Hand" MouseEnter="Highlight" MouseLeave="Unhighlight" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="ttPLUS" ToolTip="UNSET"/>
+                    <!-- Mini Joystick (full 4-way joystick menu) -->
+                    <Image x:Name="ttJoystick" Source="/WiinUPro;component/Images/Controllers/Turntable/ttJoystick.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="559,214,0,0" Width="52" Height="52" Opacity="0.85" Cursor="Hand" MouseEnter="Highlight" MouseLeave="Unhighlight" MouseLeftButtonUp="OpenJoystickMenu" MouseRightButtonUp="OpenJoystickMenu" Tag="tt" ToolTip="UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET"/>
+                    <!-- Effects Dial (CW/CCW/Axis menu) -->
+                    <Image x:Name="ttDial" Source="/WiinUPro;component/Images/Controllers/Turntable/ttDial.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="704,194,0,0" Width="92" Height="92" RenderTransformOrigin="0.5,0.5" Opacity="0.85" Cursor="Hand" MouseEnter="Highlight" MouseLeave="Unhighlight" MouseLeftButtonUp="OpenTurnTableAxisMenu" MouseRightButtonUp="OpenTurnTableAxisMenu" Tag="ttDial" ToolTip="CCW: UNSET&#x0a;CW: UNSET&#x0a;Axis: UNSET">
                         <Image.RenderTransform>
                             <RotateTransform x:Name="ttDialRotate" Angle="0"/>
                         </Image.RenderTransform>
                     </Image>
-                    <!-- Crossfader -->
-                    <Image x:Name="ttCrossfader" Source="/WiinUPro;component/Images/Controllers/Turntable/ttCrossfader.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="645,378,0,0" Width="44" Height="56" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="ttCFL" ToolTip="UNSET"/>
-                    <Rectangle x:Name="ttHitCFL" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="542,380,0,0" Width="105" Height="52" Fill="Transparent" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="ttCFL" ToolTip="UNSET"/>
-                    <Rectangle x:Name="ttHitCFR" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="687,380,0,0" Width="105" Height="52" Fill="Transparent" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="ttCFR" ToolTip="UNSET"/>
+                    <!-- Crossfader (Left/Right/Axis menu) -->
+                    <Image x:Name="ttCrossfader" Source="/WiinUPro;component/Images/Controllers/Turntable/ttCrossfader.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="645,378,0,0" Width="44" Height="56" Opacity="0.85" Cursor="Hand" MouseEnter="Highlight" MouseLeave="Unhighlight" MouseLeftButtonUp="OpenTurnTableAxisMenu" MouseRightButtonUp="OpenTurnTableAxisMenu" Tag="ttCF" ToolTip="Left: UNSET&#x0a;Right: UNSET&#x0a;Axis: UNSET"/>
                 </Grid>
             </Canvas>
         </Viewbox>
