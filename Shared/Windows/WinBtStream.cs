@@ -362,8 +362,23 @@ namespace Shared.Windows
 
             _closed = true;
             System.Diagnostics.Debug.WriteLine("Bluetooth HID closing: " + _hidPath);
-            fileStream?.Close();
-            fileHandle?.Close();
+            try
+            {
+                fileStream?.Close();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Bluetooth HID close warning: " + ex);
+            }
+
+            try
+            {
+                fileHandle?.Close();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Bluetooth HID handle close warning: " + ex);
+            }
         }
 
         public override IAsyncResult BeginRead(byte[] buffer, int offset, int count, AsyncCallback callback, object state)

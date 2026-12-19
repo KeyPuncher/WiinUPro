@@ -42,16 +42,13 @@ namespace WiinUPro
         private INintrollerState _pendingUiState;
         private int _uiDispatchPending;
         private long _lastUiDispatchTicks;
+        private bool _hasActiveConnection = false;
+        private DispatcherTimer _batteryTimer;
+        private bool _batteryAlarmOn = false;
 
         // IR Sensor Bar position (true = Bar is below the TV, invert Y)
         private bool _IRBarBelow = false;
-
-        // Periodic battery status polling
-        private System.Windows.Threading.DispatcherTimer _batteryTimer;
-
-        // Low battery alarm state (sound the alarm once, reset when battery recovers)
-        private bool _batteryAlarmOn = false;
-
+        
         // For Testing
         internal Shared.DummyDevice _dummy;
 
@@ -131,6 +128,7 @@ namespace WiinUPro
         public bool Connect()
         {
             bool success = false;
+            _hasActiveConnection = false;
 
             if (_info.DevicePath != null && _info.DevicePath.StartsWith("Dummy"))
             {
@@ -179,6 +177,7 @@ namespace WiinUPro
             _nintroller.ExtensionChange += _nintroller_ExtensionChange;
             _nintroller.LowBattery += _nintroller_LowBattery;
             _nintroller.BatteryChange += _nintroller_BatteryChange;
+            _nintroller.Disconnected += _nintroller_Disconnected;
 
             // TODO: Seems OpenConnection() can still succeed on toshiba w/o device connected
             if (_dummy != null || _stream.OpenConnection())
@@ -189,8 +188,18 @@ namespace WiinUPro
                 if (_nintroller.Type != ControllerType.Other)
                 {
                     _nintroller.GetStatus();
-                    _nintroller.SetPlayerLED(1);
+                    if (_nintroller.Connected)
+                        _nintroller.SetPlayerLED(1);
                 }
+
+                if (_dummy == null && !_nintroller.Connected)
+                {
+                    _nintroller.Disconnected -= _nintroller_Disconnected;
+                    Disconnect();
+                    return false;
+                }
+
+                _hasActiveConnection = true;
 
                 // We need a function we can await for the type to come back
                 // But the hint type may be present
@@ -232,6 +241,8 @@ namespace WiinUPro
 
         public void Disconnect()
         {
+            _hasActiveConnection = false;
+
             if (_nintroller == null)
                 return;
 
@@ -680,8 +691,12 @@ namespace WiinUPro
 
         private void _nintroller_Disconnected(object sender, DisconnectedEventArgs e)
         {
+            var disconnectedNintroller = sender as Nintroller;
             Dispatcher.BeginInvoke(new Action(() =>
             {
+                if (!_hasActiveConnection || !ReferenceEquals(disconnectedNintroller, _nintroller))
+                    return;
+
                 Disconnect();
 
                 if (!AppPrefs.Instance.suppressConnectionLost)
