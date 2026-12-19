@@ -73,6 +73,7 @@ namespace WiinUSoft
                     device.ExtensionChange += device_ExtensionChange;
                     device.StateUpdate += device_StateChange;
                     device.LowBattery += device_LowBattery;
+                    device.BatteryChange += device_BatteryChange;
                 }
             }
         }
@@ -322,6 +323,21 @@ namespace WiinUSoft
         void device_LowBattery(object sender, LowBatteryEventArgs e)
         {
             SetBatteryStatus(e.batteryLevel == BatteryStatus.Low || e.batteryLevel == BatteryStatus.VeryLow);
+        }
+
+        void device_BatteryChange(object sender, BatteryChangeEventArgs e)
+        {
+            Dispatcher.BeginInvoke(
+                System.Windows.Threading.DispatcherPriority.Background,
+                new Action(() =>
+                {
+                    int percent = Math.Max(0, Math.Min(100, e.percent));
+                    labelBattery.Content = percent + "%";
+                    labelBattery.Foreground = percent <= 20
+                        ? Brushes.Red
+                        : new SolidColorBrush(Color.FromRgb(0x22, 0x22, 0x22));
+                    labelBattery.Visibility = Visibility.Visible;
+                }));
         }
 
         void device_StateChange(object sender, NintrollerStateEventArgs e)
@@ -661,7 +677,7 @@ namespace WiinUSoft
             }
             else if (!isLow && lowBatteryFired)
             {
-                statusGradient = (GradientStop)FindResource("AntemBlue");
+                statusGradient.Color = (Color)FindResource("AntemBlue");
                 lowBatteryFired = false;
             }
         }
