@@ -103,13 +103,13 @@ namespace WiinUPro
 
                 if (_openJoyWindow != null)
                 {
-                    if (_calibrationTarget == "joy") _openJoyWindow.Update(activePort.joystick);
-                    else if (_calibrationTarget == "cStk") _openJoyWindow.Update(activePort.cStick);
+                    if (_calibrationTarget.EndsWith("joy")) _openJoyWindow.Update(activePort.joystick);
+                    else if (_calibrationTarget.EndsWith("cStk")) _openJoyWindow.Update(activePort.cStick);
                 }
                 else if (_openTrigWindow != null)
                 {
-                    if (_calibrationTarget == "L")  _openTrigWindow.Update(activePort.L);
-                    else if (_calibrationTarget == "R") _openTrigWindow.Update(activePort.R);
+                    if (_calibrationTarget.EndsWith("L"))  _openTrigWindow.Update(activePort.L);
+                    else if (_calibrationTarget.EndsWith("R")) _openTrigWindow.Update(activePort.R);
                 }
             }
         }
@@ -237,13 +237,13 @@ namespace WiinUPro
 
             if (cStick)
             {
-                _calibrationTarget = "cStk";
+                _calibrationTarget = _inputPrefix + "cStk";
                 nonCalibrated = Calibrations.None.GameCubeControllerRaw.cStick;
                 curCalibrated = controller.cStick;
             }
             else
             {
-                _calibrationTarget = "joy";
+                _calibrationTarget = _inputPrefix + "joy";
                 nonCalibrated = Calibrations.None.GameCubeControllerRaw.joystick;
                 curCalibrated = controller.joystick;
             }
@@ -290,13 +290,13 @@ namespace WiinUPro
 
             if (rightTrigger)
             {
-                _calibrationTarget = "R";
+                _calibrationTarget = _inputPrefix + "R";
                 nonCalibrated = Calibrations.None.GameCubeControllerRaw.R;
                 curCalibrated = controller.R;
             }
             else
             {
-                _calibrationTarget = "L";
+                _calibrationTarget = _inputPrefix + "L";
                 nonCalibrated = Calibrations.None.GameCubeControllerRaw.L;
                 curCalibrated = controller.L;
             }

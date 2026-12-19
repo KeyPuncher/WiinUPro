@@ -399,6 +399,14 @@ namespace WiinUPro
                     case App.CAL_PRO_LJOYSTICK:
                     case App.CAL_PRO_RJOYSTICK:
                     case App.CAL_GUT_JOYSTICK:
+                    case "1_joy":
+                    case "2_joy":
+                    case "3_joy":
+                    case "4_joy":
+                    case "1_cStk":
+                    case "2_cStk":
+                    case "3_cStk":
+                    case "4_cStk":
                         Joystick joystick;
                         if (App.LoadFromFile<Joystick>(calibrationFile.Value, out joystick))
                         {
@@ -410,18 +418,44 @@ namespace WiinUPro
                             else if (calibrationFile.Key == App.CAL_PRO_LJOYSTICK) proCalibration.LJoy = joystick;
                             else if (calibrationFile.Key == App.CAL_PRO_RJOYSTICK) proCalibration.RJoy = joystick;
                             else if (calibrationFile.Key == App.CAL_GUT_JOYSTICK) gutCalibration.joystick = joystick;
+                            else if (calibrationFile.Key == "1_joy") gcnCalibration.port1.joystick = joystick;
+                            else if (calibrationFile.Key == "2_joy") gcnCalibration.port2.joystick = joystick;
+                            else if (calibrationFile.Key == "3_joy") gcnCalibration.port3.joystick = joystick;
+                            else if (calibrationFile.Key == "4_joy") gcnCalibration.port4.joystick = joystick;
+                            else if (calibrationFile.Key == "1_cStk") gcnCalibration.port1.cStick = joystick;
+                            else if (calibrationFile.Key == "2_cStk") gcnCalibration.port2.cStick = joystick;
+                            else if (calibrationFile.Key == "3_cStk") gcnCalibration.port3.cStick = joystick;
+                            else if (calibrationFile.Key == "4_cStk") gcnCalibration.port4.cStick = joystick;
                         }
                         break;
 
                     case App.CAL_CC_LTRIGGER:
                     case App.CAL_CC_RTRIGGER:
                     case App.CAL_GUT_WHAMMY:
+                    case App.CAL_GCN_LTRIGGER:
+                    case App.CAL_GCN_RTRIGGER:
+                    case "1_L":
+                    case "2_L":
+                    case "3_L":
+                    case "4_L":
+                    case "1_R":
+                    case "2_R":
+                    case "3_R":
+                    case "4_R":
                         NintrollerLib.Trigger trigger;
                         if (App.LoadFromFile<NintrollerLib.Trigger>(calibrationFile.Value, out trigger))
                         {
                             if (calibrationFile.Key == App.CAL_CC_LTRIGGER) ccCalibration.L = trigger;
                             else if (calibrationFile.Key == App.CAL_CC_RTRIGGER) ccCalibration.R = trigger;
                             else if (calibrationFile.Key == App.CAL_GUT_WHAMMY) gutCalibration.whammyBar = trigger;
+                            else if (calibrationFile.Key == App.CAL_GCN_LTRIGGER || calibrationFile.Key == "1_L") gcnCalibration.port1.L = trigger;
+                            else if (calibrationFile.Key == "2_L") gcnCalibration.port2.L = trigger;
+                            else if (calibrationFile.Key == "3_L") gcnCalibration.port3.L = trigger;
+                            else if (calibrationFile.Key == "4_L") gcnCalibration.port4.L = trigger;
+                            else if (calibrationFile.Key == App.CAL_GCN_RTRIGGER || calibrationFile.Key == "1_R") gcnCalibration.port1.R = trigger;
+                            else if (calibrationFile.Key == "2_R") gcnCalibration.port2.R = trigger;
+                            else if (calibrationFile.Key == "3_R") gcnCalibration.port3.R = trigger;
+                            else if (calibrationFile.Key == "4_R") gcnCalibration.port4.R = trigger;
                         }
                         break;
 
@@ -515,6 +549,7 @@ namespace WiinUPro
                     {
                         _controller = new GameCubeControl(_info.DeviceID);
                         ((GameCubeControl)_controller).OnJoyCalibrated += _nintroller_JoystickCalibrated;
+                        ((GameCubeControl)_controller).OnTriggerCalibrated += _nintroller_TriggerCalibrated;
                         ((GameCubeControl)_controller).OnSelectedPortChanged += GameCubeSelectedPortChanged;
                     }
                     break;
@@ -845,6 +880,33 @@ namespace WiinUPro
                     else proCal.RJoy = calibration;
                     _nintroller.SetCalibration(proCal);
                     break;
+
+                case "1_joy":
+                case "2_joy":
+                case "3_joy":
+                case "4_joy":
+                case "1_cStk":
+                case "2_cStk":
+                case "3_cStk":
+                case "4_cStk":
+                    var gcnJoyCal = _nintroller.StoredCalibrations.GameCubeAdapterCalibration;
+                    if (gcnJoyCal.CalibrationEmpty)
+                    {
+                        gcnJoyCal.port1 = Calibrations.Defaults.GameCubeControllerDefault;
+                        gcnJoyCal.port2 = Calibrations.Defaults.GameCubeControllerDefault;
+                        gcnJoyCal.port3 = Calibrations.Defaults.GameCubeControllerDefault;
+                        gcnJoyCal.port4 = Calibrations.Defaults.GameCubeControllerDefault;
+                    }
+                    if (target == "1_joy") gcnJoyCal.port1.joystick = calibration;
+                    else if (target == "2_joy") gcnJoyCal.port2.joystick = calibration;
+                    else if (target == "3_joy") gcnJoyCal.port3.joystick = calibration;
+                    else if (target == "4_joy") gcnJoyCal.port4.joystick = calibration;
+                    else if (target == "1_cStk") gcnJoyCal.port1.cStick = calibration;
+                    else if (target == "2_cStk") gcnJoyCal.port2.cStick = calibration;
+                    else if (target == "3_cStk") gcnJoyCal.port3.cStick = calibration;
+                    else if (target == "4_cStk") gcnJoyCal.port4.cStick = calibration;
+                    _nintroller.SetCalibration(gcnJoyCal);
+                    break;
             }
 
             AppPrefs.Instance.PromptToSaveCalibration(_info.DevicePath, target, file);
@@ -864,6 +926,33 @@ namespace WiinUPro
                     var rCal = _nintroller.StoredCalibrations.ClassicCalibration;
                     rCal.R = calibration;
                     _nintroller.SetCalibration(rCal);
+                    break;
+
+                case "1_L":
+                case "2_L":
+                case "3_L":
+                case "4_L":
+                case "1_R":
+                case "2_R":
+                case "3_R":
+                case "4_R":
+                    var gcnTrigCal = _nintroller.StoredCalibrations.GameCubeAdapterCalibration;
+                    if (gcnTrigCal.CalibrationEmpty)
+                    {
+                        gcnTrigCal.port1 = Calibrations.Defaults.GameCubeControllerDefault;
+                        gcnTrigCal.port2 = Calibrations.Defaults.GameCubeControllerDefault;
+                        gcnTrigCal.port3 = Calibrations.Defaults.GameCubeControllerDefault;
+                        gcnTrigCal.port4 = Calibrations.Defaults.GameCubeControllerDefault;
+                    }
+                    if (target == "1_L") gcnTrigCal.port1.L = calibration;
+                    else if (target == "2_L") gcnTrigCal.port2.L = calibration;
+                    else if (target == "3_L") gcnTrigCal.port3.L = calibration;
+                    else if (target == "4_L") gcnTrigCal.port4.L = calibration;
+                    else if (target == "1_R") gcnTrigCal.port1.R = calibration;
+                    else if (target == "2_R") gcnTrigCal.port2.R = calibration;
+                    else if (target == "3_R") gcnTrigCal.port3.R = calibration;
+                    else if (target == "4_R") gcnTrigCal.port4.R = calibration;
+                    _nintroller.SetCalibration(gcnTrigCal);
                     break;
             }
 
