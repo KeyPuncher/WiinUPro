@@ -1,0 +1,34 @@
+<Window x:Class="WiinUSoft.XInputDebugWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="XInput Debug Output" Height="560" Width="320"
+        WindowStartupLocation="CenterScreen" ResizeMode="CanResizeWithGrip">
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <TextBlock x:Name="txtDevice" Grid.Row="0" Margin="0,0,0,6" FontWeight="Bold" Text="Debug Output (Virtual XInput)"/>
+        <DataGrid x:Name="gridOutputs" Grid.Row="1"
+                  AutoGenerateColumns="False" IsReadOnly="True"
+                  CanUserAddRows="False" CanUserDeleteRows="False"
+                  CanUserReorderColumns="False" CanUserSortColumns="False"
+                  HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Active}" Value="True">
+                            <Setter Property="Background" Value="#FFC8F0C8"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="XInput" Binding="{Binding Name}" Width="110"/>
+                <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="90"/>
+                <DataGridTextColumn Header="Raw" Binding="{Binding Raw}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Window>

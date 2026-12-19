@@ -44,6 +44,8 @@
                     <MenuItem x:Name="XOption2" Header="Xbox 360 Controller 2" Click="XOption_Click"/>
                     <MenuItem x:Name="XOption3" Header="Xbox 360 Controller 3" Click="XOption_Click"/>
                     <MenuItem x:Name="XOption4" Header="Xbox 360 Controller 4" Click="XOption_Click"/>
+                    <Separator x:Name="XOptionDebugSep" Visibility="Collapsed"/>
+                    <MenuItem x:Name="XOptionDebug" Header="Debug Output" Click="XOptionDebug_Click" Visibility="Collapsed"/>
                 </ContextMenu>
             </Button.ContextMenu>
             <Image x:Name="btnXinput_image" Source="../Images/xboxlogob64.png" Margin="1"></Image>

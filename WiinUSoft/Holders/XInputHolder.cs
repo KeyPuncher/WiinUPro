@@ -19,6 +19,10 @@ namespace WiinUSoft.Holders
         private bool connected;
         private int ID;
         private Dictionary<string, float> writeReport;
+#if DEBUG
+        public bool DebugOutput { get; private set; }
+        public event Action<XInputDebugSnapshot> DebugOutputUpdated;
+#endif
 
         public static Dictionary<string, string> GetDefaultMapping(ControllerType type)
         {
@@ -391,6 +395,48 @@ namespace WiinUSoft.Holders
             report[27] = GetRawTrigger(RT);
             #endregion
 
+#if DEBUG
+            if (DebugOutput)
+            {
+                var handler = DebugOutputUpdated;
+                if (handler != null)
+                {
+                    XInputDebugSnapshot snapshot = new XInputDebugSnapshot
+                    {
+                        A     = writeReport[Inputs.Xbox360.A]     > 0f,
+                        B     = writeReport[Inputs.Xbox360.B]     > 0f,
+                        X     = writeReport[Inputs.Xbox360.X]     > 0f,
+                        Y     = writeReport[Inputs.Xbox360.Y]     > 0f,
+                        Up    = writeReport[Inputs.Xbox360.UP]    > 0f,
+                        Down  = writeReport[Inputs.Xbox360.DOWN]  > 0f,
+                        Left  = writeReport[Inputs.Xbox360.LEFT]  > 0f,
+                        Right = writeReport[Inputs.Xbox360.RIGHT] > 0f,
+                        LB    = writeReport[Inputs.Xbox360.LB]    > 0f,
+                        RB    = writeReport[Inputs.Xbox360.RB]    > 0f,
+                        LS    = writeReport[Inputs.Xbox360.LS]    > 0f,
+                        RS    = writeReport[Inputs.Xbox360.RS]    > 0f,
+                        Start = writeReport[Inputs.Xbox360.START] > 0f,
+                        Back  = writeReport[Inputs.Xbox360.BACK]  > 0f,
+                        Guide = writeReport[Inputs.Xbox360.GUIDE] > 0f,
+                        LX    = LX,
+                        LY    = LY,
+                        RX    = RX,
+                        RY    = RY,
+                        LT    = LT,
+                        RT    = RT,
+                        RawLX = GetRawAxis(LX),
+                        RawLY = GetRawAxis(LY),
+                        RawRX = GetRawAxis(RX),
+                        RawRY = GetRawAxis(RY),
+                        RawLT = report[26],
+                        RawRT = report[27]
+                    };
+                    handler(snapshot);
+                }
+                return;
+            }
+#endif
+
             bus.Parse(report, parsed);
 
             if (bus.Report(parsed, rumble))
@@ -411,6 +457,15 @@ namespace WiinUSoft.Holders
         public override void Close()
         {
             Flags[Inputs.Flags.RUMBLE] = false;
+#if DEBUG
+            if (DebugOutput)
+            {
+                DebugOutput = false;
+                ID = 0;
+                connected = false;
+                return;
+            }
+#endif
             bus.Unplug(ID);
             
             if (ID > 0 && ID < 5)
@@ -453,6 +508,16 @@ namespace WiinUSoft.Holders
             connected = true;
             return true;
         }
+
+#if DEBUG
+        public bool ConnectDebugOutput()
+        {
+            DebugOutput = true;
+            ID = 0;
+            connected = true;
+            return true;
+        }
+#endif
 
         public bool RemoveXInput(int id)
         {

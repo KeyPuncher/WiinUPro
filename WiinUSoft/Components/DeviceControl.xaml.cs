@@ -45,6 +45,10 @@ namespace WiinUSoft
         internal bool           identifying = false;
         internal string         dName = "";
         internal System.Threading.Timer updateTimer;
+#if DEBUG
+        private bool useDebugOutput = false;
+        private XInputDebugWindow debugWindow;
+#endif
 
         // constance
         internal const int UPDATE_SPEED = 25;
@@ -170,6 +174,18 @@ namespace WiinUSoft
         {
             device?.StopReading();
             holder?.Close();
+#if DEBUG
+            useDebugOutput = false;
+            if (debugWindow != null)
+            {
+                var winToClose = debugWindow;
+                debugWindow = null;
+                Dispatcher.BeginInvoke(
+                    DispatcherPriority.Background,
+                    new Action(() => winToClose.Close())
+                );
+            }
+#endif
             lowBatteryFired = false;
             ConnectionState = DeviceState.Discovered;
             Dispatcher.BeginInvoke
@@ -224,9 +240,49 @@ namespace WiinUSoft
 
                     var xHolder = new Holders.XInputHolder(device.Type);
                     LoadProfile(properties.profile, xHolder);
+#if DEBUG
+                    if (useDebugOutput)
+                    {
+                        xHolder.ConnectDebugOutput();
+                        holder = xHolder;
+                        Dispatcher.BeginInvoke(
+                            DispatcherPriority.Normal,
+                            new Action(() =>
+                            {
+                                debugWindow = new XInputDebugWindow(dName);
+                                debugWindow.Closed += (s, args) =>
+                                {
+                                    if (debugWindow == s)
+                                    {
+                                        debugWindow = null;
+                                    }
+                                };
+                                debugWindow.Show();
+                            })
+                        );
+                        xHolder.DebugOutputUpdated += snapshot =>
+                        {
+                            var win = debugWindow;
+                            if (win != null)
+                            {
+                                win.Dispatcher.BeginInvoke(
+                                    DispatcherPriority.Background,
+                                    new Action(() => win.UpdateSnapshot(snapshot))
+                                );
+                            }
+                        };
+                    }
+                    else
+                    {
+                        xHolder.ConnectXInput(targetXDevice);
+                        holder = xHolder;
+                        device.SetPlayerLED(targetXDevice);
+                    }
+#else
                     xHolder.ConnectXInput(targetXDevice);
                     holder = xHolder;
                     device.SetPlayerLED(targetXDevice);
+#endif
                     updateTimer = new System.Threading.Timer(HolderUpdate, device, 1000, UPDATE_SPEED);
                     break;
 
@@ -733,6 +789,11 @@ namespace WiinUSoft
                 XOption2.IsEnabled = Holders.XInputHolder.availabe[1];
                 XOption3.IsEnabled = Holders.XInputHolder.availabe[2];
                 XOption4.IsEnabled = Holders.XInputHolder.availabe[3];
+#if DEBUG
+                XOptionDebugSep.Visibility = Visibility.Visible;
+                XOptionDebug.Visibility = Visibility.Visible;
+                XOptionDebug.IsEnabled = true;
+#endif
 
                 btnXinput.ContextMenu.PlacementTarget = btnXinput;
                 btnXinput.ContextMenu.IsOpen = true;
@@ -749,10 +810,28 @@ namespace WiinUSoft
                 int tmp = 0;
                 if (int.TryParse(((MenuItem)sender).Name.Replace("XOption", ""), out tmp))
                 {
+#if DEBUG
+                    useDebugOutput = false;
+#endif
                     targetXDevice = tmp;
                     ConnectionState = DeviceState.Connected_XInput;
                 }
             }
+        }
+
+        private void XOptionDebug_Click(object sender, RoutedEventArgs e)
+        {
+#if DEBUG
+            if ((device.DataStream as WinBtStream).OpenConnection() && device.DataStream.CanRead)
+            {
+                device.BeginReading();
+                device.GetStatus();
+
+                useDebugOutput = true;
+                targetXDevice = 0;
+                ConnectionState = DeviceState.Connected_XInput;
+            }
+#endif
         }
 
         private void typeOption_Click(object sender, RoutedEventArgs e)
