@@ -166,6 +166,13 @@ namespace Shared
                     State = takio;
                     break;
 
+                case ControllerType.TurnTable:
+                    var ttState = new TurnTable();
+                    ttState.SetCalibration(Calibrations.CalibrationPreset.Default);
+                    ttState.wiimote = GetCurrentWiimote();
+                    State = ttState;
+                    break;
+
                 case ControllerType.MotionPlus:
                     var mpState = new WiimotePlus();
                     mpState.SetCalibration(Calibrations.CalibrationPreset.Default);
@@ -688,8 +695,8 @@ namespace Shared
                 case ControllerType.MotionPlusNunchuk:
                 case ControllerType.Guitar:
                 case ControllerType.TaikoDrum:
+                case ControllerType.TurnTable:
                 //case ControllerType.Drums:
-                //case ControllerType.TurnTable:
                 //case ControllerType.DrawTablet:
                     buttons = ((IWiimoteExtension)State).wiimote.buttons;
                     break;
@@ -731,8 +738,8 @@ namespace Shared
                 case ControllerType.MotionPlusNunchuk:
                 case ControllerType.Guitar:
                 case ControllerType.TaikoDrum:
+                case ControllerType.TurnTable:
                 //case ControllerType.Drums:
-                //case ControllerType.TurnTable:
                 //case ControllerType.DrawTablet:
                     acc = ((IWiimoteExtension)State).wiimote.accelerometer;
                     break;
@@ -766,10 +773,10 @@ namespace Shared
                 case ControllerType.MotionPlus:
                 case ControllerType.MotionPlusCC:
                 case ControllerType.MotionPlusNunchuk:
+                case ControllerType.TurnTable:
                     //case ControllerType.Guitar:
                     //case ControllerType.TaikoDrum:
                     //case ControllerType.Drums:
-                    //case ControllerType.TurnTable:
                     //case ControllerType.DrawTablet:
                     ir = ((IWiimoteExtension)State).wiimote.irSensor;
                     break;
@@ -837,10 +844,10 @@ namespace Shared
                 case ControllerType.MotionPlus:
                 case ControllerType.MotionPlusCC:
                 case ControllerType.MotionPlusNunchuk:
+                case ControllerType.TurnTable:
                     //case ControllerType.Guitar:
                     //case ControllerType.TaikoDrum:
                     //case ControllerType.Drums:
-                    //case ControllerType.TurnTable:
                     //case ControllerType.DrawTablet:
                     ir = ((IWiimoteExtension)State).wiimote.irSensor;
                     break;
@@ -1106,6 +1113,33 @@ namespace Shared
                 buf[0] += (byte)(!tak.centerRight ? 0x10 : 0x00);
                 buf[0] += (byte)(!tak.rimLeft ? 0x20 : 0x00);
                 buf[0] += (byte)(!tak.centerLeft ? 0x40 : 0x00);
+            }
+            else if (DeviceType == ControllerType.TurnTable)
+            {
+                var tt = (TurnTable)State;
+
+                int rtt = tt.rawRightPlatter & 0x3F;
+                int ltt = tt.rawLeftPlatter & 0x3F;
+                int ed = tt.rawEffectsDial & 0x1F;
+                int cs = tt.rawCrossfader & 0x0F;
+
+                buf[0] = (byte)(((rtt & 0x18) << 3) | (tt.joystick.rawX & 0x3F));
+                buf[1] = (byte)(((rtt & 0x06) << 5) | (tt.joystick.rawY & 0x3F));
+                buf[2] = (byte)(((rtt & 0x01) << 7) | ((ed & 0x18) << 2) | (cs << 1) | ((rtt & 0x20) >> 5));
+                buf[3] = (byte)(((ed & 0x07) << 5) | (ltt & 0x1F));
+
+                buf[4] = (byte)((ltt & 0x20) >> 5);
+                if (!tt.LeftRed) buf[4] |= 0x20;
+                if (!tt.Minus) buf[4] |= 0x10;
+                if (!tt.Plus) buf[4] |= 0x04;
+                if (!tt.RightRed) buf[4] |= 0x02;
+
+                buf[5] = 0x00;
+                if (!tt.LeftBlue) buf[5] |= 0x80;
+                if (!tt.RightGreen) buf[5] |= 0x20;
+                if (!tt.Euphoria) buf[5] |= 0x10;
+                if (!tt.LeftGreen) buf[5] |= 0x08;
+                if (!tt.RightBlue) buf[5] |= 0x04;
             }
 
             return buf;
