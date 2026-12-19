@@ -1218,7 +1218,7 @@ namespace WiinUPro
                     CalibrateJoystick(Calibrations.None.ClassicControllerProRaw.LJoy, (_lastState as ClassicControllerPro?)?.LJoy);
                     break;
                 case App.CAL_CCP_RJOYSTICK:
-                    CalibrateJoystick(Calibrations.None.ClassicControllerProRaw.RJoy, (_lastState as ClassicControllerPro?)?.LJoy);
+                    CalibrateJoystick(Calibrations.None.ClassicControllerProRaw.RJoy, (_lastState as ClassicControllerPro?)?.RJoy);
                     break;
                 case App.CAL_GUT_JOYSTICK:
                     CalibrateJoystick(Calibrations.None.GuitarRaw.joystick, (_lastState as Guitar?)?.joystick);

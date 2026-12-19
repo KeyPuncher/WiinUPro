@@ -123,14 +123,14 @@ namespace WiinUPro.Windows
             // Apply Limits
             joy.maxX = (int)Math.Round((_default.maxX - _default.centerX) * (limitXPos.Value / 100d)) + _default.centerX;
             joy.minX = _default.centerX - (int)Math.Round((_default.centerX - _default.minX) * (limitXNeg.Value / 100d));
-            joy.maxY = (int)Math.Round((_default.maxY - _default.centerY) * (limitYPos.Value / 100d)) + _default.centerX;
+            joy.maxY = (int)Math.Round((_default.maxY - _default.centerY) * (limitYPos.Value / 100d)) + _default.centerY;
             joy.minY = _default.centerY - (int)Math.Round((_default.centerY - _default.minY) * (limitYNeg.Value / 100d));
             
             // Apply Deadzone (not symetrical)
             joy.deadXp =  (int)Math.Round((_default.maxX - _default.centerX) * (deadXPos.Value / 100d));
-            joy.deadXn = -(int)Math.Round((_default.maxX - _default.centerX) * (deadXNeg.Value / 100d));
+            joy.deadXn = -(int)Math.Round((_default.centerX - _default.minX) * (deadXNeg.Value / 100d));
             joy.deadYp =  (int)Math.Round((_default.maxY - _default.centerY) * (deadYPos.Value / 100d));
-            joy.deadYn = -(int)Math.Round((_default.maxY - _default.centerY) * (deadYNeg.Value / 100d));
+            joy.deadYn = -(int)Math.Round((_default.centerY - _default.minY) * (deadYNeg.Value / 100d));
             joy.Normalize();
 
             // Apply Anti Deadzone
@@ -165,7 +165,7 @@ namespace WiinUPro.Windows
             deadXPos.Value = (int)Math.Round(prevCalibration.deadXp / (double)(_default.maxX - _default.centerX) * 100d);
             deadXNeg.Value = -(int)Math.Round(prevCalibration.deadXn / (double)(_default.centerX - _default.minX) * 100d);
             deadYPos.Value = (int)Math.Round(prevCalibration.deadYp / (double)(_default.maxY - _default.centerY) * 100d);
-            deadYNeg.Value = -(int)Math.Round(prevCalibration.deadYn / (double)(_default.centerY - _default.minX) * 100d);
+            deadYNeg.Value = -(int)Math.Round(prevCalibration.deadYn / (double)(_default.centerY - _default.minY) * 100d);
             antiDeadzoneSlider.Value = Math.Round(prevCalibration.antiDeadzone * 10);
         }
 
@@ -179,9 +179,9 @@ namespace WiinUPro.Windows
             _joystick.maxY = (int)Math.Round((_default.maxY - _default.centerY) * (limitYPos.Value / 100d) + _default.centerY);
             _joystick.minY = (int)Math.Round(_default.centerY - (_default.centerY - _default.minY) * (limitYNeg.Value / 100d));
             _joystick.deadXp = (int)Math.Round((_default.maxX - _default.centerX) * (deadXPos.Value / 100d));
-            _joystick.deadXn = -(int)Math.Round((_default.maxX - _default.centerX) * (deadXNeg.Value / 100d));
+            _joystick.deadXn = -(int)Math.Round((_default.centerX - _default.minX) * (deadXNeg.Value / 100d));
             _joystick.deadYp = (int)Math.Round((_default.maxY - _default.centerY) * (deadYPos.Value / 100d));
-            _joystick.deadYn = -(int)Math.Round((_default.maxY - _default.centerY) * (deadYNeg.Value / 100d));
+            _joystick.deadYn = -(int)Math.Round((_default.centerY - _default.minY) * (deadYNeg.Value / 100d));
             _joystick.antiDeadzone = (float)antiDeadzoneSlider.Value / 10f;
         }
 
