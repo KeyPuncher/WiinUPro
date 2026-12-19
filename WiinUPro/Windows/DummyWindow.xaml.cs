@@ -22,6 +22,7 @@ namespace WiinUPro.Windows
         bool isPro { get { return Device.State is ProController; } }
         bool isGuitar { get { return Device.State is Guitar; } }
         bool isTaiko { get { return Device.State is TaikoDrum; } }
+        bool isTurnTable { get { return Device.State is TurnTable; } }
         bool isGCN { get { return Device.State is GameCubeAdapter; } }
         bool isWiiPlus { get { return Device.State is WiimotePlus; } }
 
@@ -74,6 +75,7 @@ namespace WiinUPro.Windows
                     groupTriggers.Visibility = Visibility.Hidden;
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Hidden;
+                    groupTurnTable.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
@@ -109,6 +111,7 @@ namespace WiinUPro.Windows
                     groupTriggers.Visibility = Visibility.Hidden;
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Hidden;
+                    groupTurnTable.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
@@ -147,6 +150,7 @@ namespace WiinUPro.Windows
                     groupTriggers.Visibility = Visibility.Visible;
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Hidden;
+                    groupTurnTable.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
@@ -181,6 +185,7 @@ namespace WiinUPro.Windows
                     groupTriggers.Visibility = Visibility.Hidden;
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Hidden;
+                    groupTurnTable.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
@@ -208,6 +213,7 @@ namespace WiinUPro.Windows
                     groupTriggers.Visibility = Visibility.Hidden;
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Hidden;
+                    groupTurnTable.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
@@ -240,6 +246,7 @@ namespace WiinUPro.Windows
                     groupTriggers.Visibility = Visibility.Hidden;
                     groupGuitar.Visibility = Visibility.Visible;
                     groupTaiko.Visibility = Visibility.Hidden;
+                    groupTurnTable.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
@@ -262,6 +269,32 @@ namespace WiinUPro.Windows
                     groupTriggers.Visibility = Visibility.Hidden;
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Visible;
+                    groupTurnTable.Visibility = Visibility.Hidden;
+                    groupGyro.Visibility = Visibility.Hidden;
+                    gcnGrid.Visibility = Visibility.Hidden;
+                    break;
+
+                case ControllerType.TurnTable:
+                    if (init || Device.State == null || !isTurnTable)
+                    {
+                        var ttWiiAcc = Calibrations.None.WiimoteRaw.accelerometer;
+                        ttWiiAcc.rawX = ttWiiAcc.centerX;
+                        ttWiiAcc.rawY = ttWiiAcc.centerY;
+                        ttWiiAcc.rawZ = ttWiiAcc.centerZ;
+                        var tt = new TurnTable();
+                        tt.SetCalibration(Calibrations.CalibrationPreset.Default);
+                        tt.wiimote = new Wiimote { accelerometer = ttWiiAcc };
+                        Device.State = tt;
+                    }
+                    groupCore.Visibility = Visibility.Visible;
+                    wiimoteGrid.Visibility = Visibility.Visible;
+                    groupNun.Visibility = Visibility.Hidden;
+                    groupPad.Visibility = Visibility.Hidden;
+                    groupSticks.Visibility = Visibility.Hidden;
+                    groupTriggers.Visibility = Visibility.Hidden;
+                    groupGuitar.Visibility = Visibility.Hidden;
+                    groupTaiko.Visibility = Visibility.Hidden;
+                    groupTurnTable.Visibility = Visibility.Visible;
                     groupGyro.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
@@ -290,6 +323,7 @@ namespace WiinUPro.Windows
                     groupTriggers.Visibility = Visibility.Hidden;
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Hidden;
+                    groupTurnTable.Visibility = Visibility.Hidden;
                     groupGyro.Visibility = Visibility.Visible;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
@@ -757,6 +791,10 @@ namespace WiinUPro.Windows
             {
                 Device.State = ChangeTaikoBoolean("tak" + baseBtn);
             }
+            else if (isTurnTable)
+            {
+                Device.State = ChangeTurnTableBoolean("tt" + baseBtn);
+            }
             else if (isGCN)
             {
                 Device.State = ChangeGCNBoolean("gcn" + baseBtn);
@@ -823,6 +861,14 @@ namespace WiinUPro.Windows
                 wm = ChangeWiiBoolean("w" + baseBtn, wm);
                 tak.wiimote = wm;
                 Device.State = tak;
+            }
+            else if (isTurnTable)
+            {
+                var tt = (TurnTable)Device.State;
+                var wm = tt.wiimote;
+                wm = ChangeWiiBoolean("w" + baseBtn, wm);
+                tt.wiimote = wm;
+                Device.State = tt;
             }
         }
         
@@ -923,6 +969,14 @@ namespace WiinUPro.Windows
                 wm = ChangeWiiAnalog("w" + analogInput, value, wm);
                 tak.wiimote = wm;
                 Device.State = tak;
+            }
+            else if (isTurnTable)
+            {
+                var tt = (TurnTable)Device.State;
+                var wm = tt.wiimote;
+                wm = ChangeWiiAnalog("w" + analogInput, value, wm);
+                tt.wiimote = wm;
+                Device.State = tt;
             }
         }
 
@@ -1284,6 +1338,69 @@ namespace WiinUPro.Windows
             }
 
             return tak;
+        }
+
+        private TurnTable ChangeTurnTableBoolean(string property)
+        {
+            TurnTable tt = (TurnTable)Device.State;
+
+            switch (property)
+            {
+                case INPUT_NAMES.TURNTABLE.LEFT_GREEN: tt.LeftGreen = !tt.LeftGreen; break;
+                case INPUT_NAMES.TURNTABLE.LEFT_RED: tt.LeftRed = !tt.LeftRed; break;
+                case INPUT_NAMES.TURNTABLE.LEFT_BLUE: tt.LeftBlue = !tt.LeftBlue; break;
+                case INPUT_NAMES.TURNTABLE.RIGHT_GREEN: tt.RightGreen = !tt.RightGreen; break;
+                case INPUT_NAMES.TURNTABLE.RIGHT_RED: tt.RightRed = !tt.RightRed; break;
+                case INPUT_NAMES.TURNTABLE.RIGHT_BLUE: tt.RightBlue = !tt.RightBlue; break;
+                case INPUT_NAMES.TURNTABLE.EUPHORIA: tt.Euphoria = !tt.Euphoria; break;
+                case INPUT_NAMES.TURNTABLE.MINUS: tt.Minus = !tt.Minus; break;
+                case INPUT_NAMES.TURNTABLE.PLUS: tt.Plus = !tt.Plus; break;
+            }
+
+            return tt;
+        }
+
+        private void TT_AnalogChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (Device == null || !isTurnTable)
+                return;
+
+            string tag = (sender as FrameworkElement)?.Tag as string;
+            if (string.IsNullOrEmpty(tag))
+                return;
+
+            TurnTable tt = (TurnTable)Device.State;
+            switch (tag)
+            {
+                case "L":
+                    tt.rawLeftPlatter = (int)Math.Round(e.NewValue);
+                    tt.leftPlatter = Math.Max(-1f, Math.Min(1f, tt.rawLeftPlatter / 31f));
+                    break;
+                case "CF":
+                    tt.rawCrossfader = (byte)Math.Round(e.NewValue);
+                    tt.crossfader = (tt.rawCrossfader - 7.5f) / 7.5f;
+                    break;
+                case "Dial":
+                    byte newDial = (byte)Math.Round(e.NewValue);
+                    int delta = newDial - tt.rawEffectsDial;
+                    if (delta > 16) delta -= 32;
+                    else if (delta < -16) delta += 32;
+                    tt.prevEffectsDial = tt.rawEffectsDial;
+                    tt.rawEffectsDial = newDial;
+                    tt.effectsDial = newDial / 31f;
+                    tt.effectsDialDelta = Math.Max(-1f, Math.Min(1f, delta / 4f));
+                    break;
+                case "JoyX":
+                    tt.joystick.rawX = (int)Math.Round(e.NewValue);
+                    tt.joystick.Normalize();
+                    break;
+                case "JoyY":
+                    tt.joystick.rawY = (int)Math.Round(e.NewValue);
+                    tt.joystick.Normalize();
+                    break;
+            }
+
+            Device.State = tt;
         }
 
         #endregion
