@@ -379,22 +379,29 @@ namespace WiinUSoft
             MoveSelector((Shape)sender, selectionDevice, guideDevice);
             currentSelection = s;
 
-            if (deviceShapes.ContainsKey(s) && map.ContainsKey(deviceShapes[s]))
+            if (deviceShapes.TryGetValue(s, out var inputName) 
+                && map.TryGetValue(inputName, out var outputName)
+                && mapShapes.TryGetValue(outputName, out var target))
             {
-                MoveSelector(mapShapes[map[deviceShapes[s]]], selectionMap, guideMap);
-                mapLabel.Content = mapShapes[map[deviceShapes[s]]].ToolTip;
+                MoveSelector(target, selectionMap, guideMap);
+                mapLabel.Content = target.ToolTip;
+            }
+            else
+            {
+                MoveSelector(x_noneClick, selectionMap, guideMap);
+                mapLabel.Content = string.Empty;
             }
         }
 
         private void map_MouseDown(object sender, MouseButtonEventArgs e)
         {
             Shape s = (Shape)sender;
-            mapLabel.Content = s.ToolTip;
-            MoveSelector((Shape)sender, selectionMap, guideMap);
 
-            if (deviceShapes.ContainsKey(currentSelection) && mapValues.ContainsKey(s) && map.ContainsKey(deviceShapes[currentSelection]))
+            if (deviceShapes.TryGetValue(currentSelection, out var inputName) && mapValues.TryGetValue(s, out var outputName))
             {
-                map[deviceShapes[currentSelection]] = mapValues[s];
+                map[inputName] = outputName;
+                mapLabel.Content = s.ToolTip;
+                MoveSelector((Shape)sender, selectionMap, guideMap);
             }
         }
 
