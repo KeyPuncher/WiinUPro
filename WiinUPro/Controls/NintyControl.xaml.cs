@@ -45,6 +45,9 @@ namespace WiinUPro
         private bool _hasActiveConnection = false;
         private DispatcherTimer _batteryTimer;
         private bool _batteryAlarmOn = false;
+        private System.Threading.Timer _rumbleTimer;
+        private int _rumbleIntensity;
+        private bool _rumbleDutyOn;
 
         // IR Sensor Bar position (true = Bar is below the TV, invert Y)
         private bool _IRBarBelow = false;
@@ -246,6 +249,7 @@ namespace WiinUPro
             if (_nintroller == null)
                 return;
 
+            StopRumbleTimer();
             _nintroller.RumbleEnabled = false;
             _nintroller.StopReading();
 
@@ -1317,16 +1321,66 @@ namespace WiinUPro
             }
         }
         
+        private void StopRumbleTimer()
+        {
+            if (_rumbleTimer != null)
+            {
+                _rumbleTimer.Dispose();
+                _rumbleTimer = null;
+            }
+            _rumbleDutyOn = false;
+        }
+
+        private void RumbleTimerCallback(object state)
+        {
+            if (_nintroller == null || !_hasActiveConnection)
+            {
+                StopRumbleTimer();
+                return;
+            }
+
+            int intensity = _rumbleIntensity;
+            if (intensity <= 0)
+            {
+                StopRumbleTimer();
+                _nintroller.RumbleEnabled = false;
+                return;
+            }
+
+            const int cycleMs = 60;
+            int onMs = Math.Max(10, Math.Min(cycleMs - 10, intensity * cycleMs / 255));
+            int offMs = cycleMs - onMs;
+
+            _rumbleDutyOn = !_rumbleDutyOn;
+            _nintroller.RumbleEnabled = _rumbleDutyOn;
+            _rumbleTimer?.Change(_rumbleDutyOn ? onMs : offMs, System.Threading.Timeout.Infinite);
+        }
+
         private void ApplyRumble(byte leftMotor, byte rightMotor)
         {
-            if (leftMotor == 0 && rightMotor == 0)
+            if (_nintroller == null)
+                return;
+
+            int intensity = Math.Max(leftMotor, rightMotor);
+            _rumbleIntensity = intensity;
+
+            if (intensity == 0)
             {
+                StopRumbleTimer();
                 _nintroller.RumbleEnabled = false;
             }
-            else
+            else if (intensity >= 245)
             {
-                // TODO: Handle soft rumble
+                StopRumbleTimer();
                 _nintroller.RumbleEnabled = true;
+            }
+            else if (_rumbleTimer == null)
+            {
+                const int cycleMs = 60;
+                int onMs = Math.Max(10, Math.Min(cycleMs - 10, intensity * cycleMs / 255));
+                _rumbleDutyOn = true;
+                _nintroller.RumbleEnabled = true;
+                _rumbleTimer = new System.Threading.Timer(RumbleTimerCallback, null, onMs, System.Threading.Timeout.Infinite);
             }
         }
         #endregion
