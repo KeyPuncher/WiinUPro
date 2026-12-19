@@ -226,6 +226,42 @@ namespace NintrollerLib
             public const string RIM_RIGHT = "takRimR";
         }
 
+        public static class TURNTABLE
+        {
+            public const string LEFT_GREEN = "ttLG";
+            public const string LEFT_RED = "ttLR";
+            public const string LEFT_BLUE = "ttLB";
+            public const string RIGHT_GREEN = "ttRG";
+            public const string RIGHT_RED = "ttRR";
+            public const string RIGHT_BLUE = "ttRB";
+
+            public const string EUPHORIA = "ttE";
+            public const string MINUS = "ttMINUS";
+            public const string PLUS = "ttPLUS";
+
+            public const string LEFT_PLATTER = "ttL";
+            public const string LEFT_PLATTER_CW = "ttLCW";
+            public const string LEFT_PLATTER_CCW = "ttLCCW";
+            public const string RIGHT_PLATTER = "ttR";
+            public const string RIGHT_PLATTER_CW = "ttRCW";
+            public const string RIGHT_PLATTER_CCW = "ttRCCW";
+
+            public const string CROSSFADER = "ttCF";
+            public const string CROSSFADER_LEFT = "ttCFL";
+            public const string CROSSFADER_RIGHT = "ttCFR";
+
+            public const string EFFECTS_DIAL = "ttDial";
+            public const string EFFECTS_DIAL_CW = "ttDialCW";
+            public const string EFFECTS_DIAL_CCW = "ttDialCCW";
+
+            public const string JOY_X = "ttJoyX";
+            public const string JOY_Y = "ttJoyY";
+            public const string UP = "ttUP";
+            public const string DOWN = "ttDOWN";
+            public const string LEFT = "ttLEFT";
+            public const string RIGHT = "ttRIGHT";
+        }
+
         public static class MOTION_PLUS
         {
             public const string PREFIX = "mp";

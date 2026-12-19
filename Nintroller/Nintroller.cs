@@ -532,12 +532,12 @@ namespace NintrollerLib
                 case ControllerType.ClassicControllerPro:
                 case ControllerType.MotionPlusCC:
                 case ControllerType.Guitar:
+                case ControllerType.TurnTable:
                     report = InputReport.BtnsAccExt;
                     break;
 
                 case ControllerType.Drums:
                 case ControllerType.TaikoDrum:
-                case ControllerType.TurnTable:
                 case ControllerType.DrawTablet:
                 case ControllerType.ProController:
                 case ControllerType.BalanceBoard:
@@ -1196,8 +1196,14 @@ namespace NintrollerLib
                                         }
                                         break;
 
-                                    case ControllerType.Drums:
                                     case ControllerType.TurnTable:
+                                        var tt = new TurnTable();
+                                        tt.SetCalibration(Calibrations.CalibrationPreset.Default);
+                                        _state = tt;
+                                        applyReport = InputReport.BtnsAccExt;
+                                        break;
+
+                                    case ControllerType.Drums:
                                         // TODO: More control types
                                         Log("Unsupported controller type");
                                         break;
@@ -2037,7 +2043,8 @@ namespace NintrollerLib
                 _currentType == ControllerType.NunchukB ||
                 _currentType == ControllerType.ClassicController ||
                 _currentType == ControllerType.ClassicControllerPro ||
-                _currentType == ControllerType.Guitar))
+                _currentType == ControllerType.Guitar ||
+                _currentType == ControllerType.TurnTable))
             {
                 _state.SetCalibration(wiimoteCalibration);
             }
