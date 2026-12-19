@@ -162,7 +162,7 @@ namespace NintrollerLib
 
         public void SetCalibration(string calibrationString)
         {
-            if (calibrationString.Count(c => c == '0') > 5)
+            if (string.IsNullOrEmpty(calibrationString) || !calibrationString.Any(c => c >= '1' && c <= '9'))
             {
                 // don't set empty calibrations
                 return;
