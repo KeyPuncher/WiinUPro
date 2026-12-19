@@ -72,6 +72,8 @@ namespace WiinUPro
         public bool minimizeToTray;
         public bool profileQueuing;
         public int language;
+        public LowBatteryAlertMode lowBatteryAlertMode = LowBatteryAlertMode.Percentage;
+        public int lowBatteryThreshold = 20;
 
         public static string ToFileName(string text)
         {
@@ -291,5 +293,13 @@ namespace WiinUPro
             void Resolve(IntPtr hwnd, int fFlags);
             void SetPath([MarshalAs(UnmanagedType.LPWStr)] string pszFile);
         }
+    }
+
+    public enum LowBatteryAlertMode
+    {
+        Off = 0,
+        Percentage = 1,
+        Hardware = 2,
+        PercentageAndHardware = 3
     }
 }

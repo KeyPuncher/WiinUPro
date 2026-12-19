@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:WiinUPro.Windows"
         xmlns:WiinUPro="clr-namespace:WiinUPro" x:Class="WiinUPro.Windows.IRCalibrationWindow"
         mc:Ignorable="d"
-        Title="IR Calibration" Height="578.205" Width="876.088" Loaded="Window_Loaded">
+        Title="IR Calibration" Height="640" Width="876.088" Loaded="Window_Loaded">
   <Window.Background>
     <StaticResource ResourceKey="BackgroundMain"/>
   </Window.Background>
@@ -98,6 +98,12 @@
             <ComboBoxItem Content="One" Uid="Calibration_IR_Points_One"/>
             <ComboBoxItem Content="Two" Uid="Calibration_IR_Points_Two"/>
           </ComboBox>
+        </Grid>
+      </GroupBox>
+      <GroupBox x:Name="groupSensorBar" Header="IR Sensor Bar" Margin="10,380,9.798,0" VerticalAlignment="Top" Height="78" Style="{StaticResource GroupBoxStyle}" Uid="Context_IR_Bar">
+        <Grid>
+          <RadioButton x:Name="radioBarAbove" Content="Above the TV" HorizontalAlignment="Left" Margin="10,10,0,0" VerticalAlignment="Top" GroupName="sensorBar" IsChecked="True" Style="{StaticResource RadioButtonStyle}" Checked="SensorBarChange" Uid="Context_IR_Bar_Up"/>
+          <RadioButton x:Name="radioBarBelow" Content="Below the TV" HorizontalAlignment="Left" Margin="10,30,0,0" VerticalAlignment="Top" GroupName="sensorBar" Style="{StaticResource RadioButtonStyle}" Checked="SensorBarChange" Uid="Context_IR_Bar_Down"/>
         </Grid>
       </GroupBox>
       <!--

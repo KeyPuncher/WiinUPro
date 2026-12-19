@@ -472,11 +472,6 @@ namespace WiinUPro
                     {
                         _nintroller.IRSensitivity = sen;
                     };
-                    ((WiiControl)_controller).OnChangeSensorBar += (isAbove) =>
-                    {
-                        // Above the TV = normal, Below the TV = invert the IR Y axis
-                        _IRBarBelow = !isAbove;
-                    };
                     ((WiiControl)_controller).OnJoystickCalibrated += _nintroller_JoystickCalibrated;
                     ((WiiControl)_controller).OnTriggerCalibrated += _nintroller_TriggerCalibrated;
                     ((WiiControl)_controller).OnIRCalibrated += _nintroller_IRCalibrated;
@@ -578,24 +573,39 @@ namespace WiinUPro
         #region Nintroller Events
         private void _nintroller_LowBattery(object sender, LowBatteryEventArgs e)
         {
-            // Indicate that this controller's battery is low
-            SoundBatteryAlarm();
+            var mode = AppPrefs.Instance.lowBatteryAlertMode;
+            if (mode == LowBatteryAlertMode.Hardware || mode == LowBatteryAlertMode.PercentageAndHardware)
+            {
+                SoundBatteryAlarm();
+            }
         }
 
         private void _nintroller_BatteryChange(object sender, BatteryChangeEventArgs e)
         {
-            if (_controller != null)
+            Dispatcher.BeginInvoke(new Action(() =>
             {
-                Dispatcher.BeginInvoke(new Action(() => _controller.SetBattery(e.percent)));
+                batteryLabel.Text = string.Format("{0}: {1}%", Globalization.Translate("Device_Battery"), e.percent);
+                batteryLabel.Foreground = e.percent <= AppPrefs.Instance.lowBatteryThreshold
+                    ? System.Windows.Media.Brushes.Red
+                    : (System.Windows.Media.Brush)FindResource("TextBody");
+            }));
+
+            var mode = AppPrefs.Instance.lowBatteryAlertMode;
+            if (mode != LowBatteryAlertMode.Percentage && mode != LowBatteryAlertMode.PercentageAndHardware)
+            {
+                _batteryAlarmOn = false;
+                return;
             }
 
+            int threshold = AppPrefs.Instance.lowBatteryThreshold;
+
             // Sound the alarm when the battery gets low, only once until it recovers
-            if (e.percent <= 20 && !_batteryAlarmOn)
+            if (e.percent <= threshold && !_batteryAlarmOn)
             {
                 _batteryAlarmOn = true;
                 SoundBatteryAlarm();
             }
-            else if (e.percent > 25)
+            else if (e.percent > threshold + 5)
             {
                 _batteryAlarmOn = false;
             }
@@ -624,12 +634,21 @@ namespace WiinUPro
 
         private void StartBatteryTimer()
         {
+            if (_dummy != null)
+            {
+                return;
+            }
+
             if (_batteryTimer == null)
             {
                 _batteryTimer = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Background);
-                _batteryTimer.Interval = TimeSpan.FromSeconds(30);
                 _batteryTimer.Tick += (s, e) =>
                 {
+                    if (_batteryTimer.Interval != TimeSpan.FromSeconds(30))
+                    {
+                        _batteryTimer.Interval = TimeSpan.FromSeconds(30);
+                    }
+
                     // Periodic status request keeps the battery level up to date
                     if (_nintroller != null)
                     {
@@ -638,6 +657,7 @@ namespace WiinUPro
                 };
             }
 
+            _batteryTimer.Interval = TimeSpan.FromSeconds(2);
             _batteryTimer.Start();
         }
 
@@ -829,6 +849,12 @@ namespace WiinUPro
             wmCal.irSensor.offscreenBehavior = calibration.offscreenBehavior;
             wmCal.irSensor.minimumVisiblePoints = calibration.minVisiblePoints;
             _nintroller.SetCalibration(wmCal);
+
+            _IRBarBelow = calibration.sensorBarBelow;
+            if (_controller is WiiControl wc)
+            {
+                wc.IRBarBelow = _IRBarBelow;
+            }
 
             AppPrefs.Instance.PromptToSaveCalibration(_info.DevicePath, App.CAL_WII_IR, file);
         }
@@ -1192,6 +1218,5 @@ namespace WiinUPro
         void ChangeLEDs(bool one, bool two, bool three, bool four);
         void SetInputTooltip(string inputName, string tooltip);
         void ClearTooltips();
-        void SetBattery(int percent);
     }
 }

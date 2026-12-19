@@ -25,7 +25,7 @@ namespace WiinUPro.Windows
             InitializeComponent();
         }
 
-        public IRCalibrationWindow(IR current, string filename = "") : this()
+        public IRCalibrationWindow(IR current, string filename = "", bool sensorBarBelow = false) : this()
         {
             FileName = filename;
 
@@ -35,8 +35,11 @@ namespace WiinUPro.Windows
             _irCalibration.bottomBounds = current.bottomBounds;
             _irCalibration.offscreenBehavior = current.offscreenBehavior;
             _irCalibration.minVisiblePoints = current.minimumVisiblePoints;
+            _irCalibration.sensorBarBelow = sensorBarBelow;
 
             minVisiblePoints.SelectedIndex = (int)_irCalibration.minVisiblePoints;
+            radioBarAbove.IsChecked = !sensorBarBelow;
+            radioBarBelow.IsChecked = sensorBarBelow;
 
             switch (current.offscreenBehavior)
             {
@@ -103,8 +106,9 @@ namespace WiinUPro.Windows
             visual.offscreenBehavior = (IRCamOffscreenBehavior)_irCalibration.offscreenBehavior;
             visual.Normalize();
 
+            float previewY = _irCalibration.sensorBarBelow ? -visual.Y : visual.Y;
             Canvas.SetLeft(output, (visual.X + 1)/2 * 1023 - output.Width / 2);
-            Canvas.SetTop(output, (-visual.Y + 1)/2 * 767 - output.Height / 2);
+            Canvas.SetTop(output, (-previewY + 1)/2 * 767 - output.Height / 2);
         }
         
         private void BoxUpdated(int ignore)
@@ -152,6 +156,13 @@ namespace WiinUPro.Windows
             {
                 _irCalibration.offscreenBehavior = IRCamOffscreenBehavior.UseLastPoint;
             }
+        }
+
+        private void SensorBarChange(object sender, RoutedEventArgs e)
+        {
+            if (!set) return;
+
+            _irCalibration.sensorBarBelow = radioBarBelow.IsChecked == true;
         }
 
         //private void jitterSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -203,6 +214,8 @@ namespace WiinUPro.Windows
                     boxHeight.Value = _irCalibration.deadzone.height;
                     boxX.Value = _irCalibration.deadzone.center_x;
                     boxY.Value = _irCalibration.deadzone.center_y;
+                    radioBarAbove.IsChecked = !_irCalibration.sensorBarBelow;
+                    radioBarBelow.IsChecked = _irCalibration.sensorBarBelow;
                 }
                 else
                 {
@@ -240,5 +253,6 @@ namespace WiinUPro.Windows
         public int leftBounds, rightBounds, topBounds, bottomBounds;
         public IRCamOffscreenBehavior offscreenBehavior;
         public IRCamMinimumVisiblePoints minVisiblePoints;
+        public bool sensorBarBelow;
     }
 }

@@ -12,6 +12,7 @@
             Add calibrate button
         -->
         <Button x:Name="btnDisconnect" Content="Disconnect" HorizontalAlignment="Left" Margin="9,30,0,0" VerticalAlignment="Top" Click="btnDisconnect_Click" Style="{StaticResource WarningButton}" Uid="Controller_Disconnect" MinWidth="75" Height="20"/>
+        <TextBlock x:Name="batteryLabel" Text="Battery: --%" HorizontalAlignment="Left" Margin="95,32,0,0" VerticalAlignment="Top" FontWeight="Bold" Foreground="{DynamicResource TextBody}"/>
         <Button x:Name="btnSave" Content="Save Profile" Margin="0,5,90,0" VerticalAlignment="Top" HorizontalAlignment="Right" Click="btnSave_Click" Style="{StaticResource AcceptButton}" Uid="Controller_Save_Profile" MinWidth="75" Height="20"/>
         <Button x:Name="btnLoad" Content="Load Profile" Margin="0,5,10,0" VerticalAlignment="Top" HorizontalAlignment="Right" Click="btnLoad_Click" Style="{StaticResource CautionButton}" Uid="Controller_Load_Profile" MinWidth="75" Height="20"/>
         <Button x:Name="btnAddRumble" Content="+/- Rumble" Margin="0,30,90,0" VerticalAlignment="Top" HorizontalAlignment="Right" Click="btnAddRumble_Click" Style="{StaticResource BasicButton}" Uid="Controller_Rumble" MinWidth="75" Height="20"/>

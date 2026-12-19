@@ -82,6 +82,15 @@
                             <CheckBox x:Name="settingProfileQueuing" Content="Profile Queuing" HorizontalAlignment="Left" Margin="10,150,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}" Click="settingProfileQueuing_Checked" IsEnabled="False" Uid="Settings_ProfileQ"
                                       ToolTip="Profiles whose names end with &quot;_x[number]&quot; (for example &quot;Nunchuk_Xinput_IR_x1.wup&quot;) will be automatically switched between depending on the currently connected devices.&#x0a;The number should correspond with the selected rumble controller of the profile. This functionality is only available for Nintendo controllers."/>
                             <ComboBox x:Name="settingLanguage" HorizontalAlignment="Left" Margin="10,170,0,0" VerticalAlignment="Top" Width="165" SelectionChanged="settingLanguage_SelectionChanged"/>
+                            <Label Content="Low Battery Alert" HorizontalAlignment="Left" Margin="6,196,0,0" VerticalAlignment="Top" Uid="Settings_Low_Battery_Alert"/>
+                            <ComboBox x:Name="settingLowBatteryAlert" HorizontalAlignment="Left" Margin="120,200,0,0" VerticalAlignment="Top" Width="165" SelectionChanged="settingLowBatteryAlert_SelectionChanged">
+                                <ComboBoxItem Content="Off" Uid="Settings_Low_Battery_Off"/>
+                                <ComboBoxItem Content="Percentage" Uid="Settings_Low_Battery_Percentage"/>
+                                <ComboBoxItem Content="Hardware" Uid="Settings_Low_Battery_Hardware"/>
+                                <ComboBoxItem Content="Percentage &amp; Hardware" Uid="Settings_Low_Battery_Both"/>
+                            </ComboBox>
+                            <Label Content="Threshold (%)" HorizontalAlignment="Left" Margin="6,226,0,0" VerticalAlignment="Top" Uid="Settings_Low_Battery_Threshold"/>
+                            <local:NumPicker x:Name="settingLowBatteryThreshold" HorizontalAlignment="Left" Margin="120,228,0,0" VerticalAlignment="Top" Min="1" Max="95" Value="20" OnValueUpdate="settingLowBatteryThreshold_Updated"/>
                         </Grid>
                     </GroupBox>
                     <GroupBox x:Name="xinputGroup" Header="XInput Devices" Margin="267,0,4,7.5" Style="{StaticResource GroupBoxStyle}" Height="159" VerticalAlignment="Bottom" Uid="XInput_Group">

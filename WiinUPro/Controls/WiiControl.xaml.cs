@@ -17,7 +17,7 @@ namespace WiinUPro
         public event Delegates.BoolArrDel OnChangeLEDs;
         public event Action<IRCamMode> OnChangeCameraMode;
         public event Action<IRCamSensitivity> OnChangeCameraSensitivty;
-        public event Action<bool> OnChangeSensorBar; // true = Above the TV, false = Below
+        public bool IRBarBelow { get; set; }
         public event Delegates.JoystickDel OnJoystickCalibrated;
         public event Delegates.TriggerDel OnTriggerCalibrated;
         public event Windows.IRCalibrationWindow.IRCalibrationDel OnIRCalibrated;
@@ -1033,37 +1033,6 @@ namespace WiinUPro
             }
         }
 
-        protected override void SetIRSensorPosition_Click(object sender, RoutedEventArgs e)
-        {
-            var item = sender as MenuItem;
-
-            if (item != null)
-            {
-                // The Tag holds the position so this works in any language
-                var tag = item.Tag as string;
-
-                if (tag == "Up")
-                {
-                    OnChangeSensorBar?.Invoke(true);
-                }
-                else if (tag == "Down")
-                {
-                    OnChangeSensorBar?.Invoke(false);
-                }
-            }
-        }
-
-        public override void SetBattery(int percent)
-        {
-            Dispatcher.BeginInvoke(new Action(() =>
-            {
-                batteryLabel.Text = string.Format("{0}: {1}%", Globalization.Translate("Device_Battery"), percent);
-                batteryLabel.Visibility = Visibility.Visible;
-                batteryLabel.Foreground = percent <= 20
-                    ? System.Windows.Media.Brushes.Red
-                    : (System.Windows.Media.Brush)FindResource("TextBody");
-            }));
-        }
         protected override void OpenJoystickMenu(object sender, MouseButtonEventArgs e)
         {
             base.OpenJoystickMenu(sender, e);
@@ -1225,7 +1194,7 @@ namespace WiinUPro
             if (_lastState is ClassicController) lastIR = ((ClassicController)_lastState).wiimote.irSensor;
             if (_lastState is ClassicControllerPro) lastIR = ((ClassicControllerPro)_lastState).wiimote.irSensor;
 
-            Windows.IRCalibrationWindow irCal = new Windows.IRCalibrationWindow(lastIR);
+            Windows.IRCalibrationWindow irCal = new Windows.IRCalibrationWindow(lastIR, "", IRBarBelow);
             _openIRWindow = irCal;
 
 #if DEBUG

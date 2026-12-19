@@ -827,7 +827,7 @@ namespace NintrollerLib
                             _batteryLow = lowBattery;
 
                             int batteryPercent = BatteryPercent;
-                            if (batteryPercent != _lastBatteryPercent)
+                            if (batteryPercent > 0 && batteryPercent != _lastBatteryPercent)
                             {
                                 _lastBatteryPercent = batteryPercent;
                                 BatteryChange(this, new BatteryChangeEventArgs(batteryPercent));

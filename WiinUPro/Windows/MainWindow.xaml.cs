@@ -426,6 +426,25 @@ namespace WiinUPro
             AppPrefs.Instance.profileQueuing = settingProfileQueuing.IsChecked ?? false;
         }
 
+        private void settingLowBatteryAlert_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (settingLowBatteryAlert.SelectedIndex < 0)
+                return;
+
+            var mode = (LowBatteryAlertMode)settingLowBatteryAlert.SelectedIndex;
+            AppPrefs.Instance.lowBatteryAlertMode = mode;
+            if (settingLowBatteryThreshold != null)
+            {
+                settingLowBatteryThreshold.IsEnabled =
+                    mode == LowBatteryAlertMode.Percentage || mode == LowBatteryAlertMode.PercentageAndHardware;
+            }
+        }
+
+        private void settingLowBatteryThreshold_Updated(int value)
+        {
+            AppPrefs.Instance.lowBatteryThreshold = value;
+        }
+
         #endregion
 
         private void SetXInputDeviceStatus(ScpDirector.XInput_Device device)
@@ -673,6 +692,13 @@ namespace WiinUPro
 
             // Check Profile Queuing
             settingProfileQueuing.IsChecked = AppPrefs.Instance.profileQueuing;
+
+            // Low Battery Alert settings
+            settingLowBatteryThreshold.Value = Math.Max(1, Math.Min(95, AppPrefs.Instance.lowBatteryThreshold));
+            settingLowBatteryAlert.SelectedIndex = (int)AppPrefs.Instance.lowBatteryAlertMode;
+            settingLowBatteryThreshold.IsEnabled =
+                AppPrefs.Instance.lowBatteryAlertMode == LowBatteryAlertMode.Percentage ||
+                AppPrefs.Instance.lowBatteryAlertMode == LowBatteryAlertMode.PercentageAndHardware;
 
             Refresh();
         }

@@ -95,17 +95,6 @@ namespace WiinUPro
             calibrationItem.Click += CalibrateInput_Click;
             _analogMenu.Items.Add(calibrationItem);
 
-            // Add IR Sensor Bar position menu item
-            // The Tag holds the position so the click handlers work in any language
-            var irBar = new MenuItem { Header = Globalization.Translate("Context_IR_Bar") };
-            {
-                irBar.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Bar_Up"), Tag = "Up" });
-                irBar.Items.Add(new MenuItem { Header = Globalization.Translate("Context_IR_Bar_Down"), Tag = "Down" });
-            }
-            foreach (var irBarItem in irBar.Items)
-                (irBarItem as MenuItem).Click += SetIRSensorPosition_Click;
-            _analogMenu.Items.Add(irBar);
-
             ContextMenu = _analogMenu;
             ContextMenuService.SetIsEnabled(this, false);
         }
@@ -128,11 +117,6 @@ namespace WiinUPro
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Visible;
-
-            if (_analogMenu.Items.Count > 14)
-            {
-                (_analogMenu.Items[14] as MenuItem).Visibility = Visibility.Collapsed;
-            }
         }
 
         protected void SetupAnalogMenuForDpad()
@@ -153,11 +137,6 @@ namespace WiinUPro
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
-
-            if (_analogMenu.Items.Count > 14)
-            {
-                (_analogMenu.Items[14] as MenuItem).Visibility = Visibility.Collapsed;
-            }
         }
 
         protected void SetupAnalogMenuForTrigger()
@@ -177,11 +156,6 @@ namespace WiinUPro
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Visible;
-
-            if (_analogMenu.Items.Count > 14)
-            {
-                (_analogMenu.Items[14] as MenuItem).Visibility = Visibility.Collapsed;
-            }
         }
 
         protected void SetupAnalogMenuForIRCam()
@@ -221,11 +195,6 @@ namespace WiinUPro
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Collapsed;
             (_analogMenu.Items[i++] as MenuItem).Visibility = Visibility.Visible;
-
-            if (_analogMenu.Items.Count > 14)
-            {
-                (_analogMenu.Items[14] as MenuItem).Visibility = Visibility.Collapsed;
-            }
         }
 
         protected void UpdateTooltipLine(FrameworkElement element, string update, int line)
@@ -515,16 +484,6 @@ namespace WiinUPro
         protected virtual void SetIRCamSensitivity_Click(object sender, RoutedEventArgs e)
         {
             // To be overriden in WiiControl.
-        }
-
-        protected virtual void SetIRSensorPosition_Click(object sender, RoutedEventArgs e)
-        {
-            // To be overriden in WiiControl.
-        }
-
-        public virtual void SetBattery(int percent)
-        {
-            // To be overriden when a controller's battery can be displayed.
         }
 
         protected virtual void CalibrateInput_Click(object sender, RoutedEventArgs e)
