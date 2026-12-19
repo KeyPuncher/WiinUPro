@@ -37,6 +37,7 @@ namespace WiinUPro
         protected Windows.AccelCalibrationWindow _openAccWindow;
         protected INintrollerState _lastState;
         private bool _motionPlusInitializationPending;
+        private double _ttPlatterAngle;
         private ContextMenu _gyroMenu;
         private ContextMenu _accelMenu;
         private MenuItem _gyroGesturesMenu;
@@ -85,6 +86,7 @@ namespace WiinUPro
                 if (viewClassicControllerPro.Visibility == Visibility.Visible) viewClassicControllerPro.Visibility = Visibility.Collapsed;
                 if (viewGuitar.Visibility == Visibility.Visible) viewGuitar.Visibility = Visibility.Collapsed;
                 if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
+                if (viewTurnTable.Visibility == Visibility.Visible) viewTurnTable.Visibility = Visibility.Collapsed;
                 viewGyroRow.Visibility = Visibility.Visible;
                 txtGyroStatus.Text = _motionPlusInitializationPending
                     ? "Motion Plus requires initialization"
@@ -106,6 +108,7 @@ namespace WiinUPro
                 if (viewClassicControllerPro.Visibility == Visibility.Visible) viewClassicControllerPro.Visibility = Visibility.Collapsed;
                 if (viewGuitar.Visibility == Visibility.Visible) viewGuitar.Visibility = Visibility.Collapsed;
                 if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
+                if (viewTurnTable.Visibility == Visibility.Visible) viewTurnTable.Visibility = Visibility.Collapsed;
                 if (viewGyroRow.Visibility != Visibility.Visible) viewGyroRow.Visibility = Visibility.Visible;
 
                 var mp = (WiimotePlus)state;
@@ -184,6 +187,7 @@ namespace WiinUPro
                 if (viewClassicControllerPro.Visibility == Visibility.Visible) viewClassicControllerPro.Visibility = Visibility.Collapsed;
                 if (viewGuitar.Visibility == Visibility.Visible) viewGuitar.Visibility = Visibility.Collapsed;
                 if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
+                if (viewTurnTable.Visibility == Visibility.Visible) viewTurnTable.Visibility = Visibility.Collapsed;
                 if (viewGyroRow.Visibility == Visibility.Visible) viewGyroRow.Visibility = Visibility.Collapsed;
 
                 var nun = (Nunchuk)state;
@@ -212,6 +216,7 @@ namespace WiinUPro
                 if (viewClassicControllerPro.Visibility == Visibility.Visible) viewClassicControllerPro.Visibility = Visibility.Collapsed;
                 if (viewGuitar.Visibility == Visibility.Visible) viewGuitar.Visibility = Visibility.Collapsed;
                 if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
+                if (viewTurnTable.Visibility == Visibility.Visible) viewTurnTable.Visibility = Visibility.Collapsed;
                 if (viewGyroRow.Visibility == Visibility.Visible) viewGyroRow.Visibility = Visibility.Collapsed;
 
                 var cc = (ClassicController)state;
@@ -254,6 +259,7 @@ namespace WiinUPro
                 if (viewClassicControllerPro.Visibility != Visibility.Visible) viewClassicControllerPro.Visibility = Visibility.Visible;
                 if (viewGuitar.Visibility == Visibility.Visible) viewGuitar.Visibility = Visibility.Collapsed;
                 if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
+                if (viewTurnTable.Visibility == Visibility.Visible) viewTurnTable.Visibility = Visibility.Collapsed;
                 if (viewGyroRow.Visibility == Visibility.Visible) viewGyroRow.Visibility = Visibility.Collapsed;
 
                 var ccp = (ClassicControllerPro)state;
@@ -291,6 +297,7 @@ namespace WiinUPro
                 if (viewClassicControllerPro.Visibility == Visibility.Visible) viewClassicControllerPro.Visibility = Visibility.Collapsed;
                 if (viewGuitar.Visibility != Visibility.Visible) viewGuitar.Visibility = Visibility.Visible;
                 if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
+                if (viewTurnTable.Visibility == Visibility.Visible) viewTurnTable.Visibility = Visibility.Collapsed;
                 if (viewGyroRow.Visibility == Visibility.Visible) viewGyroRow.Visibility = Visibility.Collapsed;
 
                 var gut = (Guitar)state;
@@ -330,6 +337,7 @@ namespace WiinUPro
                 if (viewClassicControllerPro.Visibility == Visibility.Visible) viewClassicControllerPro.Visibility = Visibility.Collapsed;
                 if (viewGuitar.Visibility == Visibility.Visible) viewGuitar.Visibility = Visibility.Collapsed;
                 if (viewTaikoDrum.Visibility != Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Visible;
+                if (viewTurnTable.Visibility == Visibility.Visible) viewTurnTable.Visibility = Visibility.Collapsed;
                 if (viewGyroRow.Visibility == Visibility.Visible) viewGyroRow.Visibility = Visibility.Collapsed;
 
                 var tak = (TaikoDrum)state;
@@ -339,6 +347,33 @@ namespace WiinUPro
                 takR.Fill = tak.centerRight ? System.Windows.Media.Brushes.Red : System.Windows.Media.Brushes.White;
                 takRimL.Stroke = tak.rimLeft ? System.Windows.Media.Brushes.Blue : System.Windows.Media.Brushes.White;
                 takRimR.Stroke = tak.rimRight ? System.Windows.Media.Brushes.Blue : System.Windows.Media.Brushes.White;
+            }
+            else if (state is TurnTable tt)
+            {
+                if (viewNunchuk.Visibility == Visibility.Visible) viewNunchuk.Visibility = Visibility.Collapsed;
+                if (viewClassicController.Visibility == Visibility.Visible) viewClassicController.Visibility = Visibility.Collapsed;
+                if (viewClassicControllerPro.Visibility == Visibility.Visible) viewClassicControllerPro.Visibility = Visibility.Collapsed;
+                if (viewGuitar.Visibility == Visibility.Visible) viewGuitar.Visibility = Visibility.Collapsed;
+                if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
+                if (viewTurnTable.Visibility != Visibility.Visible) viewTurnTable.Visibility = Visibility.Visible;
+                if (viewGyroRow.Visibility == Visibility.Visible) viewGyroRow.Visibility = Visibility.Collapsed;
+
+                UpdateWiimoteVisual(tt.wiimote);
+
+                Display(ttBtnGreen, tt.LeftGreen || tt.RightGreen);
+                Display(ttBtnRed, tt.LeftRed || tt.RightRed);
+                Display(ttBtnBlue, tt.LeftBlue || tt.RightBlue);
+                Display(ttBtnEuphoria, tt.Euphoria);
+                Display(ttBtnMinus, tt.Minus);
+                Display(ttBtnPlus, tt.Plus);
+
+                float platterSpeed = tt.leftPlatter != 0 ? tt.leftPlatter : tt.rightPlatter;
+                _ttPlatterAngle = (_ttPlatterAngle + platterSpeed * 12.0) % 360.0;
+                ttPlatterRotate.Angle = _ttPlatterAngle;
+                ttDialRotate.Angle = tt.effectsDial * 360.0;
+
+                ttCrossfader.Margin = new Thickness(645 + tt.crossfader * 95.0, 378, 0, 0);
+                ttJoystick.Margin = new Thickness(559 + tt.joystick.X * 18.0, 214 - tt.joystick.Y * 18.0, 0, 0);
             }
         }
 
@@ -550,6 +585,35 @@ namespace WiinUPro
                 case INPUT_NAMES.TAIKO_DRUM.RIM_LEFT: takRimL.ToolTip = tooltip; break;
                 case INPUT_NAMES.TAIKO_DRUM.RIM_RIGHT: takRimR.ToolTip = tooltip; break;
 
+                case INPUT_NAMES.TURNTABLE.LEFT_GREEN:
+                case INPUT_NAMES.TURNTABLE.RIGHT_GREEN: ttHitGreen.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.LEFT_RED:
+                case INPUT_NAMES.TURNTABLE.RIGHT_RED: ttHitRed.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.LEFT_BLUE:
+                case INPUT_NAMES.TURNTABLE.RIGHT_BLUE: ttHitBlue.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.EUPHORIA: ttHitEuphoria.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.MINUS: ttHitMinus.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.PLUS: ttHitPlus.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.LEFT_PLATTER_CCW:
+                case INPUT_NAMES.TURNTABLE.RIGHT_PLATTER_CCW: ttPlatterCCW.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.LEFT_PLATTER_CW:
+                case INPUT_NAMES.TURNTABLE.RIGHT_PLATTER_CW:
+                case INPUT_NAMES.TURNTABLE.LEFT_PLATTER:
+                case INPUT_NAMES.TURNTABLE.RIGHT_PLATTER:
+                    ttPlatterCW.ToolTip = tooltip;
+                    ttPlatter.ToolTip = tooltip;
+                    break;
+                case INPUT_NAMES.TURNTABLE.CROSSFADER_LEFT: ttHitCFL.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.CROSSFADER_RIGHT: ttHitCFR.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.CROSSFADER: ttCrossfader.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.EFFECTS_DIAL:
+                case INPUT_NAMES.TURNTABLE.EFFECTS_DIAL_CW:
+                case INPUT_NAMES.TURNTABLE.EFFECTS_DIAL_CCW: ttDial.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.UP:
+                case INPUT_NAMES.TURNTABLE.DOWN:
+                case INPUT_NAMES.TURNTABLE.LEFT:
+                case INPUT_NAMES.TURNTABLE.RIGHT: ttJoystick.ToolTip = tooltip; break;
+
                 case INPUT_NAMES.MOTION_PLUS.RAW_X:
                 case INPUT_NAMES.MOTION_PLUS.SPEED_X:
                 case INPUT_NAMES.MOTION_PLUS.SPEED_X_POS:
@@ -702,6 +766,20 @@ namespace WiinUPro
             takR.ToolTip = unsetText;
             takRimL.ToolTip = unsetText;
             takRimR.ToolTip = unsetText;
+            ttHitGreen.ToolTip = unsetText;
+            ttHitRed.ToolTip = unsetText;
+            ttHitBlue.ToolTip = unsetText;
+            ttHitEuphoria.ToolTip = unsetText;
+            ttHitMinus.ToolTip = unsetText;
+            ttHitPlus.ToolTip = unsetText;
+            ttPlatter.ToolTip = unsetText;
+            ttPlatterCCW.ToolTip = unsetText;
+            ttPlatterCW.ToolTip = unsetText;
+            ttHitCFL.ToolTip = unsetText;
+            ttHitCFR.ToolTip = unsetText;
+            ttCrossfader.ToolTip = unsetText;
+            ttDial.ToolTip = unsetText;
+            ttJoystick.ToolTip = unsetText;
             viewGyroRow.ToolTip = unsetText;
         }
 
@@ -1414,6 +1492,7 @@ namespace WiinUPro
             if (_lastState is ClassicControllerPro ccp) return ccp.wiimote.accelerometer;
             if (_lastState is Guitar gut) return gut.wiimote.accelerometer;
             if (_lastState is TaikoDrum td) return td.wiimote.accelerometer;
+            if (_lastState is TurnTable tt) return tt.wiimote.accelerometer;
             return null;
         }
 

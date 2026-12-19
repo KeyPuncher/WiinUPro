@@ -218,6 +218,11 @@ namespace WiinUPro
                     extIndex = 5;
                     break;
 
+                case ControllerType.TurnTable:
+                    deviceName = "DJ Hero Turntable";
+                    extIndex = 6;
+                    break;
+
                 case ControllerType.Other:
                     // TODO
                     deviceName = "GCN Adapter";

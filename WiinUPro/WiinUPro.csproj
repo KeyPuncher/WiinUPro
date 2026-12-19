@@ -632,6 +632,17 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Images\Controllers\Guitar\gWhammy.png" />
+    <Resource Include="Images\Controllers\Turntable\ttBase.png" />
+    <Resource Include="Images\Controllers\Turntable\ttBlue.png" />
+    <Resource Include="Images\Controllers\Turntable\ttCrossfader.png" />
+    <Resource Include="Images\Controllers\Turntable\ttDial.png" />
+    <Resource Include="Images\Controllers\Turntable\ttEuphoria.png" />
+    <Resource Include="Images\Controllers\Turntable\ttGreen.png" />
+    <Resource Include="Images\Controllers\Turntable\ttJoystick.png" />
+    <Resource Include="Images\Controllers\Turntable\ttMinus.png" />
+    <Resource Include="Images\Controllers\Turntable\ttPlatter.png" />
+    <Resource Include="Images\Controllers\Turntable\ttPlus.png" />
+    <Resource Include="Images\Controllers\Turntable\ttRed.png" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Hardcodet.NotifyIcon.Wpf">

@@ -547,6 +547,7 @@ namespace WiinUPro
                 case ControllerType.ClassicControllerPro:
                 case ControllerType.Guitar:
                 case ControllerType.TaikoDrum:
+                case ControllerType.TurnTable:
                     ResetAssignments();
                     _controller = new WiiControl(_info.DeviceID);
                     ((WiiControl)_controller).OnChangeCameraMode += (mode) =>
