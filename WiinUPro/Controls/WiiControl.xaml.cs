@@ -1345,7 +1345,7 @@ namespace WiinUPro
 
         private void AddAxisMenuClearItem(ContextMenu menu, string[] inputNames)
         {
-            var clear = new MenuItem { Header = Globalization.Translate("Context_Remove_All") };
+            var clear = new MenuItem { Header = Globalization.Translate("Context_Clear") };
             clear.Click += (s, args) => CallEvent_OnRemoveInputs(inputNames);
             menu.Items.Add(clear);
         }
