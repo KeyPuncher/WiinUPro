@@ -147,6 +147,7 @@ namespace WiinUPro
 
                     keyTurboCheck.IsChecked = (item as KeyboardAssignment).TurboEnabled;
                     keyTurboRate.Value = (item as KeyboardAssignment).TurboRate / 50;
+                    keyTurboScaleCheck.IsChecked = (item as KeyboardAssignment).TurboScaleWithInput;
                     keyInverseCheck.IsChecked = (item as KeyboardAssignment).InverseInput;                    
                 }
                 else if (item is MouseAssignment)
@@ -175,6 +176,7 @@ namespace WiinUPro
 
                     mButtonTurboCheck.IsChecked = (item as MouseButtonAssignment).TurboEnabled;
                     mButtonTurboRate.Value = (item as MouseButtonAssignment).TurboRate / 50;
+                    mButtonTurboScaleCheck.IsChecked = (item as MouseButtonAssignment).TurboScaleWithInput;
                     mButtonInverseCheck.IsChecked = (item as MouseButtonAssignment).InverseInput;
                 }
                 else if (item is MouseScrollAssignment)
@@ -214,6 +216,7 @@ namespace WiinUPro
 
                     xTurboCheck.IsChecked = (item as XInputButtonAssignment).TurboEnabled;
                     xTurboRate.Value = (item as XInputButtonAssignment).TurboRate / 50;
+                    xTurboScaleCheck.IsChecked = (item as XInputButtonAssignment).TurboScaleWithInput;
                     xInverseCheck.IsChecked = (item as XInputButtonAssignment).InverseInput;
 
                     // Remove once multiple xinput devices can be selected
@@ -903,6 +906,7 @@ namespace WiinUPro
                 {
                     TurboEnabled = keyTurboCheck.IsChecked ?? false,
                     TurboRate = (int)keyTurboRate.Value * 50,
+                    TurboScaleWithInput = keyTurboScaleCheck.IsChecked ?? false,
                     InverseInput = keyInverseCheck.IsChecked ?? false
                 });
             }
@@ -918,6 +922,7 @@ namespace WiinUPro
                 {
                     TurboEnabled = mButtonTurboCheck.IsChecked ?? false,
                     TurboRate = (int)mButtonTurboRate.Value * 50,
+                    TurboScaleWithInput = mButtonTurboScaleCheck.IsChecked ?? false,
                     InverseInput = mButtonInverseCheck.IsChecked ?? false
                 });
             }
@@ -937,6 +942,7 @@ namespace WiinUPro
                 {
                     TurboEnabled = xTurboCheck.IsChecked ?? false,
                     TurboRate = (int)xTurboRate.Value * 50,
+                    TurboScaleWithInput = xTurboScaleCheck.IsChecked ?? false,
                     InverseInput = xInverseCheck.IsChecked ?? false
                 });
             }

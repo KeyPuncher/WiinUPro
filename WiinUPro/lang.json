@@ -121,6 +121,7 @@
         "Input_Slow": [ "Slow", "Lento", "Lent", "Wolno", "Langsam" ],
         "Input_Turbo": [ "Turbo", "Turbo", "Turbo", "Turbo", "Turbo" ],
         "Input_Turbo_Rate": [ "Turbo Rate", "Velocidad de Turbo", "Vitesse du turbo", "Szybk. turbo", "Turborate" ],
+        "Input_Turbo_Scale": [ "Scale turbo with input", "Escalar turbo", "Turbo selon entrée", "Skaluj turbo", "Turbo mit Eingabe" ],
         "Input_Unset": [ "UNSET", "SIN ASIGNAR", "NON ASSIGNÉ", "Brak", "NICHT BELEGT" ],
         "Input_Window": [ "Inputs WIndow", "Ventana de Entradas", "Fenêtre d'entrées", "Okno wprowadzania", "Tasten zuweisen" ],
         "Input_X": [ "Xbox 360", "Xbox 360", "XBox 360", "Xbox 360", "Xbox 360" ],

@@ -15,6 +15,8 @@ namespace WiinUPro
         /// </summary>
         public bool TurboEnabled { get; set; }
 
+        public bool TurboScaleWithInput { get; set; }
+
         /// <summary>
         /// Turbo rate in milliseconds (0ms to 1000ms)
         /// </summary>
@@ -67,13 +69,16 @@ namespace WiinUPro
                 }
 
                 int now = DateTime.Now.Millisecond;
+                int effectiveRate = TurboScaleWithInput
+                    ? Math.Max(1, (int)Math.Round(TurboRate / Math.Max(0.1f, Math.Abs(value))))
+                    : TurboRate;
 
                 if (_lastApplied > now)
                 {
-                    _lastApplied = _lastApplied + TurboRate - 1000;
+                    _lastApplied = _lastApplied + effectiveRate - 1000;
                 }
 
-                if (now > _lastApplied + TurboRate)
+                if (now > _lastApplied + effectiveRate)
                 {
                     KeyboardDirector.Access.KeyPress(KeyCode);
                     _lastApplied = now;
@@ -111,6 +116,7 @@ namespace WiinUPro
             result &= Threshold == other.Threshold;
             result &= TurboEnabled == other.TurboEnabled;
             result &= TurboRate == other.TurboRate;
+            result &= TurboScaleWithInput == other.TurboScaleWithInput;
 
             return result;
         }

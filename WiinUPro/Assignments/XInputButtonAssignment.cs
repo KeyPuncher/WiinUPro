@@ -60,6 +60,8 @@ namespace WiinUPro
         /// <summary>
         /// Set to apply key simulation when input is not being applied
         /// </summary>
+        public bool TurboScaleWithInput { get; set; }
+
         public bool InverseInput { get; set; }
 
         private bool _turboEnabled = false;
@@ -99,7 +101,23 @@ namespace WiinUPro
                     return;
                 }
 
-                double tick = Math.Floor(_stopWatch.ElapsedMilliseconds / (double)TurboRate);
+                int effectiveRate = TurboScaleWithInput
+                    ? Math.Max(1, (int)Math.Round(TurboRate / Math.Max(0.1f, Math.Abs(value))))
+                    : TurboRate;
+
+                if (TurboScaleWithInput)
+                {
+                    long nowMs = _stopWatch.ElapsedMilliseconds;
+                    if (nowMs - _lastApplied >= effectiveRate)
+                    {
+                        _lastState = !_lastState;
+                        ScpDirector.Access.SetButton(Button, _lastState, Device);
+                        _lastApplied = nowMs;
+                    }
+                    return;
+                }
+
+                double tick = Math.Floor(_stopWatch.ElapsedMilliseconds / (double)effectiveRate);
 
                 if (tick > _lastApplied)
                 {
@@ -141,6 +159,7 @@ namespace WiinUPro
             result &= Threshold == other.Threshold;
             result &= TurboEnabled == other.TurboEnabled;
             result &= TurboRate == other.TurboRate;
+            result &= TurboScaleWithInput == other.TurboScaleWithInput;
 
             return result;
         }

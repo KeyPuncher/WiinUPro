@@ -1365,6 +1365,11 @@ namespace WiinUPro.Windows
             return tt;
         }
 
+        private void TT_StopPlatter_Click(object sender, RoutedEventArgs e)
+        {
+            ttPlatterSlider.Value = 0;
+        }
+
         private void TT_AnalogChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (Device == null || !isTurnTable)
