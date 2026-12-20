@@ -13,7 +13,15 @@ namespace NintrollerLib
         public bool Minus, Plus;
         public byte rawVelocity;
         public float velocity;
+        public float mediumThreshold;
+        public float hardThreshold;
         public Joystick joystick;
+
+        public float EffectiveMediumThreshold { get { return mediumThreshold > 0f ? mediumThreshold : 0.33f; } }
+        public float EffectiveHardThreshold { get { return hardThreshold > 0f ? hardThreshold : 0.66f; } }
+        public bool IsSoftHit { get { return velocity > 0f && velocity < EffectiveMediumThreshold; } }
+        public bool IsMediumHit { get { return velocity >= EffectiveMediumThreshold && velocity < EffectiveHardThreshold; } }
+        public bool IsHardHit { get { return velocity >= EffectiveHardThreshold; } }
 
         public void Update(byte[] data)
         {
@@ -70,11 +78,29 @@ namespace NintrollerLib
             switch (input)
             {
                 case INPUT_NAMES.DRUMS.RED: return Red ? 1 : 0;
+                case INPUT_NAMES.DRUMS.RED_SOFT: return Red && IsSoftHit ? 1 : 0;
+                case INPUT_NAMES.DRUMS.RED_MED: return Red && IsMediumHit ? 1 : 0;
+                case INPUT_NAMES.DRUMS.RED_HARD: return Red && IsHardHit ? 1 : 0;
                 case INPUT_NAMES.DRUMS.BLUE: return Blue ? 1 : 0;
+                case INPUT_NAMES.DRUMS.BLUE_SOFT: return Blue && IsSoftHit ? 1 : 0;
+                case INPUT_NAMES.DRUMS.BLUE_MED: return Blue && IsMediumHit ? 1 : 0;
+                case INPUT_NAMES.DRUMS.BLUE_HARD: return Blue && IsHardHit ? 1 : 0;
                 case INPUT_NAMES.DRUMS.GREEN: return Green ? 1 : 0;
+                case INPUT_NAMES.DRUMS.GREEN_SOFT: return Green && IsSoftHit ? 1 : 0;
+                case INPUT_NAMES.DRUMS.GREEN_MED: return Green && IsMediumHit ? 1 : 0;
+                case INPUT_NAMES.DRUMS.GREEN_HARD: return Green && IsHardHit ? 1 : 0;
                 case INPUT_NAMES.DRUMS.YELLOW: return Yellow ? 1 : 0;
+                case INPUT_NAMES.DRUMS.YELLOW_SOFT: return Yellow && IsSoftHit ? 1 : 0;
+                case INPUT_NAMES.DRUMS.YELLOW_MED: return Yellow && IsMediumHit ? 1 : 0;
+                case INPUT_NAMES.DRUMS.YELLOW_HARD: return Yellow && IsHardHit ? 1 : 0;
                 case INPUT_NAMES.DRUMS.ORANGE: return Orange ? 1 : 0;
+                case INPUT_NAMES.DRUMS.ORANGE_SOFT: return Orange && IsSoftHit ? 1 : 0;
+                case INPUT_NAMES.DRUMS.ORANGE_MED: return Orange && IsMediumHit ? 1 : 0;
+                case INPUT_NAMES.DRUMS.ORANGE_HARD: return Orange && IsHardHit ? 1 : 0;
                 case INPUT_NAMES.DRUMS.PEDAL: return Pedal ? 1 : 0;
+                case INPUT_NAMES.DRUMS.PEDAL_SOFT: return Pedal && IsSoftHit ? 1 : 0;
+                case INPUT_NAMES.DRUMS.PEDAL_MED: return Pedal && IsMediumHit ? 1 : 0;
+                case INPUT_NAMES.DRUMS.PEDAL_HARD: return Pedal && IsHardHit ? 1 : 0;
                 case INPUT_NAMES.DRUMS.MINUS: return Minus ? 1 : 0;
                 case INPUT_NAMES.DRUMS.PLUS: return Plus ? 1 : 0;
                 case INPUT_NAMES.DRUMS.VELOCITY: return velocity;
@@ -99,6 +125,9 @@ namespace NintrollerLib
             joystick.centerY = 32;
             joystick.minY = 0;
             joystick.maxY = 63;
+
+            if (mediumThreshold <= 0f) mediumThreshold = 0.33f;
+            if (hardThreshold <= 0f) hardThreshold = 0.66f;
 
             switch (preset)
             {
@@ -132,7 +161,10 @@ namespace NintrollerLib
 
             if (from.GetType() == typeof(Drums))
             {
-                joystick.Calibrate(((Drums)from).joystick);
+                var other = (Drums)from;
+                joystick.Calibrate(other.joystick);
+                if (other.mediumThreshold > 0f) mediumThreshold = other.mediumThreshold;
+                if (other.hardThreshold > 0f) hardThreshold = other.hardThreshold;
             }
             else if (from.GetType() == typeof(Wiimote))
             {
@@ -196,11 +228,29 @@ namespace NintrollerLib
         public IEnumerator<KeyValuePair<string, float>> GetEnumerator()
         {
             yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.RED, Red ? 1 : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.RED_SOFT, Red && IsSoftHit ? 1 : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.RED_MED, Red && IsMediumHit ? 1 : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.RED_HARD, Red && IsHardHit ? 1 : 0);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.BLUE, Blue ? 1 : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.BLUE_SOFT, Blue && IsSoftHit ? 1 : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.BLUE_MED, Blue && IsMediumHit ? 1 : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.BLUE_HARD, Blue && IsHardHit ? 1 : 0);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.GREEN, Green ? 1 : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.GREEN_SOFT, Green && IsSoftHit ? 1 : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.GREEN_MED, Green && IsMediumHit ? 1 : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.GREEN_HARD, Green && IsHardHit ? 1 : 0);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.YELLOW, Yellow ? 1 : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.YELLOW_SOFT, Yellow && IsSoftHit ? 1 : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.YELLOW_MED, Yellow && IsMediumHit ? 1 : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.YELLOW_HARD, Yellow && IsHardHit ? 1 : 0);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.ORANGE, Orange ? 1 : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.ORANGE_SOFT, Orange && IsSoftHit ? 1 : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.ORANGE_MED, Orange && IsMediumHit ? 1 : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.ORANGE_HARD, Orange && IsHardHit ? 1 : 0);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.PEDAL, Pedal ? 1 : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.PEDAL_SOFT, Pedal && IsSoftHit ? 1 : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.PEDAL_MED, Pedal && IsMediumHit ? 1 : 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.PEDAL_HARD, Pedal && IsHardHit ? 1 : 0);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.MINUS, Minus ? 1 : 0);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.PLUS, Plus ? 1 : 0);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.DRUMS.VELOCITY, velocity);

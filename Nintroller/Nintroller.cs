@@ -2176,6 +2176,19 @@ namespace NintrollerLib
                 _state.SetCalibration(gutCalibration);
             }
         }
+
+        /// <summary>
+        /// Sets the extension-wide velocity thresholds for Guitar Hero / Band Hero Drums.
+        /// </summary>
+        public void SetDrumsVelocityThresholds(float medium, float hard)
+        {
+            if (_state is Drums drm)
+            {
+                drm.mediumThreshold = Math.Max(0.01f, Math.Min(0.98f, medium));
+                drm.hardThreshold = Math.Max(drm.mediumThreshold + 0.01f, Math.Min(1f, hard));
+                _state = drm;
+            }
+        }
         /// <summary>
         /// Sets the calibrations for the GameCube Adapter
         /// </summary>

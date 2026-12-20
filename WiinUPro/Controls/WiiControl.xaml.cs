@@ -28,6 +28,7 @@ namespace WiinUPro
         public event Action<GyroResetMode?> OnGyroReset;
         public event Action OnGyroInitialize;
         public event Action OnGyroRezero;
+        public event Action<float, float> OnDrumsVelocityChanged;
 
         protected string _calibrationTarget;
         protected Windows.JoyCalibrationWindow _openJoyWindow;
@@ -643,12 +644,30 @@ namespace WiinUPro
                 case INPUT_NAMES.TURNTABLE.RIGHT: UpdateTooltipLine(ttJoystickHit, tooltip, 2); break;
                 case INPUT_NAMES.TURNTABLE.DOWN: UpdateTooltipLine(ttJoystickHit, tooltip, 3); break;
 
-                case INPUT_NAMES.DRUMS.YELLOW: drmHitYellow.ToolTip = tooltip; break;
-                case INPUT_NAMES.DRUMS.ORANGE: drmHitOrange.ToolTip = tooltip; break;
-                case INPUT_NAMES.DRUMS.RED: drmHitRed.ToolTip = tooltip; break;
-                case INPUT_NAMES.DRUMS.BLUE: drmHitBlue.ToolTip = tooltip; break;
-                case INPUT_NAMES.DRUMS.GREEN: drmHitGreen.ToolTip = tooltip; break;
-                case INPUT_NAMES.DRUMS.PEDAL: drmHitPedal.ToolTip = tooltip; break;
+                case INPUT_NAMES.DRUMS.YELLOW: UpdateTooltipLine(drmHitYellow, "Any: " + tooltip, 0); break;
+                case INPUT_NAMES.DRUMS.YELLOW_SOFT: UpdateTooltipLine(drmHitYellow, "Soft: " + tooltip, 1); break;
+                case INPUT_NAMES.DRUMS.YELLOW_MED: UpdateTooltipLine(drmHitYellow, "Med: " + tooltip, 2); break;
+                case INPUT_NAMES.DRUMS.YELLOW_HARD: UpdateTooltipLine(drmHitYellow, "Hard: " + tooltip, 3); break;
+                case INPUT_NAMES.DRUMS.ORANGE: UpdateTooltipLine(drmHitOrange, "Any: " + tooltip, 0); break;
+                case INPUT_NAMES.DRUMS.ORANGE_SOFT: UpdateTooltipLine(drmHitOrange, "Soft: " + tooltip, 1); break;
+                case INPUT_NAMES.DRUMS.ORANGE_MED: UpdateTooltipLine(drmHitOrange, "Med: " + tooltip, 2); break;
+                case INPUT_NAMES.DRUMS.ORANGE_HARD: UpdateTooltipLine(drmHitOrange, "Hard: " + tooltip, 3); break;
+                case INPUT_NAMES.DRUMS.RED: UpdateTooltipLine(drmHitRed, "Any: " + tooltip, 0); break;
+                case INPUT_NAMES.DRUMS.RED_SOFT: UpdateTooltipLine(drmHitRed, "Soft: " + tooltip, 1); break;
+                case INPUT_NAMES.DRUMS.RED_MED: UpdateTooltipLine(drmHitRed, "Med: " + tooltip, 2); break;
+                case INPUT_NAMES.DRUMS.RED_HARD: UpdateTooltipLine(drmHitRed, "Hard: " + tooltip, 3); break;
+                case INPUT_NAMES.DRUMS.BLUE: UpdateTooltipLine(drmHitBlue, "Any: " + tooltip, 0); break;
+                case INPUT_NAMES.DRUMS.BLUE_SOFT: UpdateTooltipLine(drmHitBlue, "Soft: " + tooltip, 1); break;
+                case INPUT_NAMES.DRUMS.BLUE_MED: UpdateTooltipLine(drmHitBlue, "Med: " + tooltip, 2); break;
+                case INPUT_NAMES.DRUMS.BLUE_HARD: UpdateTooltipLine(drmHitBlue, "Hard: " + tooltip, 3); break;
+                case INPUT_NAMES.DRUMS.GREEN: UpdateTooltipLine(drmHitGreen, "Any: " + tooltip, 0); break;
+                case INPUT_NAMES.DRUMS.GREEN_SOFT: UpdateTooltipLine(drmHitGreen, "Soft: " + tooltip, 1); break;
+                case INPUT_NAMES.DRUMS.GREEN_MED: UpdateTooltipLine(drmHitGreen, "Med: " + tooltip, 2); break;
+                case INPUT_NAMES.DRUMS.GREEN_HARD: UpdateTooltipLine(drmHitGreen, "Hard: " + tooltip, 3); break;
+                case INPUT_NAMES.DRUMS.PEDAL: UpdateTooltipLine(drmHitPedal, "Any: " + tooltip, 0); break;
+                case INPUT_NAMES.DRUMS.PEDAL_SOFT: UpdateTooltipLine(drmHitPedal, "Soft: " + tooltip, 1); break;
+                case INPUT_NAMES.DRUMS.PEDAL_MED: UpdateTooltipLine(drmHitPedal, "Med: " + tooltip, 2); break;
+                case INPUT_NAMES.DRUMS.PEDAL_HARD: UpdateTooltipLine(drmHitPedal, "Hard: " + tooltip, 3); break;
                 case INPUT_NAMES.DRUMS.MINUS: drmHitMinus.ToolTip = tooltip; break;
                 case INPUT_NAMES.DRUMS.PLUS: drmHitPlus.ToolTip = tooltip; break;
                 case INPUT_NAMES.DRUMS.UP: UpdateTooltipLine(drmJoystickHit, tooltip, 0); break;
@@ -827,12 +846,13 @@ namespace WiinUPro
             UpdateTooltipLine(ttJoystickHit, unsetText, 1);
             UpdateTooltipLine(ttJoystickHit, unsetText, 2);
             UpdateTooltipLine(ttJoystickHit, unsetText, 3);
-            drmHitYellow.ToolTip = unsetText;
-            drmHitOrange.ToolTip = unsetText;
-            drmHitRed.ToolTip = unsetText;
-            drmHitBlue.ToolTip = unsetText;
-            drmHitGreen.ToolTip = unsetText;
-            drmHitPedal.ToolTip = unsetText;
+            foreach (var pad in new FrameworkElement[] { drmHitYellow, drmHitOrange, drmHitRed, drmHitBlue, drmHitGreen, drmHitPedal })
+            {
+                UpdateTooltipLine(pad, "Any: " + unsetText, 0);
+                UpdateTooltipLine(pad, "Soft: " + unsetText, 1);
+                UpdateTooltipLine(pad, "Med: " + unsetText, 2);
+                UpdateTooltipLine(pad, "Hard: " + unsetText, 3);
+            }
             drmHitMinus.ToolTip = unsetText;
             drmHitPlus.ToolTip = unsetText;
             UpdateTooltipLine(drmJoystickHit, unsetText, 0);
@@ -1361,6 +1381,50 @@ namespace WiinUPro
         {
             var glow = GetDrumsGlowElement(sender);
             if (glow != null) HighlightElement(glow, false);
+        }
+
+        private void OpenDrumsPadMenu(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            var tag = (sender as FrameworkElement)?.Tag as string;
+            if (string.IsNullOrEmpty(tag))
+                return;
+
+            var menu = new ContextMenu();
+            AddAxisMenuItem(menu, "Any Hit", tag);
+            AddAxisMenuItem(menu, "Soft Hit", tag + "_Soft");
+            AddAxisMenuItem(menu, "Medium Hit", tag + "_Med");
+            AddAxisMenuItem(menu, "Hard Hit", tag + "_Hard");
+            menu.Items.Add(new Separator());
+            AddAxisMenuClearItem(menu, new[] { tag, tag + "_Soft", tag + "_Med", tag + "_Hard" });
+            menu.IsOpen = true;
+        }
+
+        private void DRM_VelocitySliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (drmVelMedSlider == null || drmVelHardSlider == null)
+                return;
+
+            int med = (int)Math.Round(drmVelMedSlider.Value);
+            int hard = (int)Math.Round(drmVelHardSlider.Value);
+
+            if (med >= hard)
+            {
+                if (sender == drmVelMedSlider)
+                {
+                    hard = Math.Min(127, med + 1);
+                    drmVelHardSlider.Value = hard;
+                }
+                else
+                {
+                    med = Math.Max(1, hard - 1);
+                    drmVelMedSlider.Value = med;
+                }
+            }
+
+            if (drmVelMedLabel != null) drmVelMedLabel.Text = med.ToString();
+            if (drmVelHardLabel != null) drmVelHardLabel.Text = hard.ToString();
+
+            OnDrumsVelocityChanged?.Invoke(med / 127f, hard / 127f);
         }
 
         private void TT_ButtonEnter(object sender, System.Windows.Input.MouseEventArgs e)

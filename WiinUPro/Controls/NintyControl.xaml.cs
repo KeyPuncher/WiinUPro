@@ -569,6 +569,7 @@ namespace WiinUPro
                     ((WiiControl)_controller).OnGyroReset += HandleGyroReset;
                     ((WiiControl)_controller).OnGyroInitialize += _nintroller.InitializeMotionPlus;
                     ((WiiControl)_controller).OnGyroRezero += _nintroller.RezeroMotionPlus;
+                    ((WiiControl)_controller).OnDrumsVelocityChanged += _nintroller.SetDrumsVelocityThresholds;
                     break;
 
                 case ControllerType.Other:

@@ -229,11 +229,35 @@ namespace NintrollerLib
         public static class DRUMS
         {
             public const string RED = "drmR";
+            public const string RED_SOFT = "drmR_Soft";
+            public const string RED_MED = "drmR_Med";
+            public const string RED_HARD = "drmR_Hard";
+
             public const string BLUE = "drmB";
+            public const string BLUE_SOFT = "drmB_Soft";
+            public const string BLUE_MED = "drmB_Med";
+            public const string BLUE_HARD = "drmB_Hard";
+
             public const string GREEN = "drmG";
+            public const string GREEN_SOFT = "drmG_Soft";
+            public const string GREEN_MED = "drmG_Med";
+            public const string GREEN_HARD = "drmG_Hard";
+
             public const string YELLOW = "drmY";
+            public const string YELLOW_SOFT = "drmY_Soft";
+            public const string YELLOW_MED = "drmY_Med";
+            public const string YELLOW_HARD = "drmY_Hard";
+
             public const string ORANGE = "drmO";
+            public const string ORANGE_SOFT = "drmO_Soft";
+            public const string ORANGE_MED = "drmO_Med";
+            public const string ORANGE_HARD = "drmO_Hard";
+
             public const string PEDAL = "drmP";
+            public const string PEDAL_SOFT = "drmP_Soft";
+            public const string PEDAL_MED = "drmP_Med";
+            public const string PEDAL_HARD = "drmP_Hard";
+
             public const string MINUS = "drmMINUS";
             public const string PLUS = "drmPLUS";
             public const string VELOCITY = "drmVel";
