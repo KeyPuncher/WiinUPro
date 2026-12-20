@@ -668,20 +668,20 @@
                 {
                     rawX    = 127,
                     centerX = 127,
-                    minX    = 79 + 32,
-                    maxX    = 175 - 32,
+                    minX    = 79,
+                    maxX    = 175,
                     deadX   = 4,
 
                     rawY    = 127,
                     centerY = 127,
-                    minY    = 79 + 32,
-                    maxY    = 175 - 32,
+                    minY    = 79,
+                    maxY    = 175,
                     deadY   = 4,
 
                     rawZ    = 127,
                     centerZ = 127,
-                    minZ    = 79 + 32,
-                    maxZ    = 175 - 32,
+                    minZ    = 79,
+                    maxZ    = 175,
                     deadZ   = 4
                 },
 
@@ -709,18 +709,18 @@
                     {
                         rawX    = 127,
                         centerX = 127,
-                        minX    = 79 + 32,
-                        maxX    = 175 - 32,
+                        minX    = 79,
+                        maxX    = 175,
                         deadX   = 4,
                         rawY    = 127,
                         centerY = 127,
-                        minY    = 79 + 32,
-                        maxY    = 175 - 32,
+                        minY    = 79,
+                        maxY    = 175,
                         deadY   = 4,
                         rawZ    = 127,
                         centerZ = 127,
-                        minZ    = 79 + 32,
-                        maxZ    = 175 - 32,
+                        minZ    = 79,
+                        maxZ    = 175,
                         deadZ   = 4
                     },
                     irSensor = new IR()
@@ -764,20 +764,20 @@
                 {
                     rawX    = 127,
                     centerX = 127,
-                    minX    = 79 + 32,
-                    maxX    = 175 - 32,
+                    minX    = 79,
+                    maxX    = 175,
                     deadX   = 4,
 
                     rawY    = 127,
                     centerY = 127,
-                    minY    = 79 + 32,
-                    maxY    = 175 - 32,
+                    minY    = 79,
+                    maxY    = 175,
                     deadY   = 4,
 
                     rawZ    = 127,
                     centerZ = 127,
-                    minZ    = 79 + 32,
-                    maxZ    = 175 - 32,
+                    minZ    = 79,
+                    maxZ    = 175,
                     deadZ   = 4
                 }
             };
@@ -975,18 +975,18 @@
                 accelerometer = new Accelerometer()
                 {
                     centerX = 127,
-                    minX    = 83 + 32,
-                    maxX    = 171 - 32,
+                    minX    = 83,
+                    maxX    = 171,
                     deadX   = 8,
 
                     centerY = 127,
-                    minY    = 83 + 32,
-                    maxY    = 171 - 32,
+                    minY    = 83,
+                    maxY    = 171,
                     deadY   = 8,
 
                     centerZ = 127,
-                    minZ    = 83 + 32,
-                    maxZ    = 171 - 32,
+                    minZ    = 83,
+                    maxZ    = 171,
                     deadZ   = 8
                 },
 
@@ -1026,18 +1026,18 @@
                 accelerometer = new Accelerometer()
                 {
                     centerX = 127,
-                    minX    = 75 + 32,
-                    maxX    = 179 - 32,
+                    minX    = 75,
+                    maxX    = 179,
                     deadX   = 8,
 
                     centerY = 127,
-                    minY    = 75 + 32,
-                    maxY    = 179 - 32,
+                    minY    = 75,
+                    maxY    = 179,
                     deadY   = 8,
 
                     centerZ = 127,
-                    minZ    = 75 + 32,
-                    maxZ    = 179 - 32,
+                    minZ    = 75,
+                    maxZ    = 179,
                     deadZ   = 8
                 }
             };
@@ -1183,16 +1183,16 @@
                     accelerometer = new Accelerometer()
                     {
                         centerX = 127,
-                        minX = 83 + 32,
-                        maxX = 171 - 32,
+                        minX = 83,
+                        maxX = 171,
                         deadX = 8,
                         centerY = 127,
-                        minY = 83 + 32,
-                        maxY = 171 - 32,
+                        minY = 83,
+                        maxY = 171,
                         deadY = 8,
                         centerZ = 127,
-                        minZ = 83 + 32,
-                        maxZ = 171 - 32,
+                        minZ = 83,
+                        maxZ = 171,
                         deadZ = 8
                     }
                 },
@@ -1244,18 +1244,18 @@
                 accelerometer = new Accelerometer()
                 {
                     centerX = 127,
-                    minX    = 91 + 32,
-                    maxX    = 163 - 32,
+                    minX    = 91,
+                    maxX    = 163,
                     deadX   = 12,
 
                     centerY = 127,
-                    minY    = 91 + 32,
-                    maxY    = 163 - 32,
+                    minY    = 91,
+                    maxY    = 163,
                     deadY   = 12,
 
                     centerZ = 127,
-                    minZ    = 91 + 32,
-                    maxZ    = 163 - 32,
+                    minZ    = 91,
+                    maxZ    = 163,
                     deadZ   = 12
                 },
 
@@ -1282,18 +1282,18 @@
                     accelerometer = new Accelerometer()
                     {
                         centerX = 127,
-                        minX    = 91 + 32,
-                        maxX    = 163 - 32,
+                        minX    = 91,
+                        maxX    = 163,
                         deadX   = 12,
 
                         centerY = 127,
-                        minY    = 91 + 32,
-                        maxY    = 163 - 32,
+                        minY    = 91,
+                        maxY    = 163,
                         deadY   = 12,
 
                         centerZ = 127,
-                        minZ    = 91 + 32,
-                        maxZ    = 163 - 32,
+                        minZ    = 91,
+                        maxZ    = 163,
                         deadZ   = 12
                     },
 
@@ -1335,18 +1335,18 @@
                 accelerometer = new Accelerometer()
                 {
                     centerX = 127,
-                    minX    = 91 + 32,
-                    maxX    = 163 - 32,
+                    minX    = 91,
+                    maxX    = 163,
                     deadX   = 12,
 
                     centerY = 127,
-                    minY    = 91 + 32,
-                    maxY    = 163 - 32,
+                    minY    = 91,
+                    maxY    = 163,
                     deadY   = 12,
 
                     centerZ = 127,
-                    minZ    = 91 + 32,
-                    maxZ    = 163 - 32,
+                    minZ    = 91,
+                    maxZ    = 163,
                     deadZ   = 12
                 }
             };

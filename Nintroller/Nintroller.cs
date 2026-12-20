@@ -1666,7 +1666,7 @@ namespace NintrollerLib
                 range = center - min;
             }
 
-            if (range == 0) return 0;
+            if (range <= 0) return 0;
 
             return actual / range;
         }
@@ -1694,7 +1694,7 @@ namespace NintrollerLib
                 }
             }
 
-            if (range == 0)
+            if (range <= 0)
                 return 0f;
 
             return actual / range;
@@ -1723,7 +1723,7 @@ namespace NintrollerLib
                 }
             }
 
-            if (range == 0)
+            if (range <= 0)
                 return 0f;
 
             return actual / range;
@@ -1974,6 +1974,7 @@ namespace NintrollerLib
                 wasConnected = _connected;
                 _reading = false;
                 _connected = false;
+                _lastBatteryPercent = -1;
             }
 
             if (wasConnected && _stream != null && _currentType != ControllerType.Other)

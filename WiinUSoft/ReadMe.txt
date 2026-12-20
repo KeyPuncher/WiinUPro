@@ -1,5 +1,5 @@
 ======================
-WiinUSoft 3.5
+WiinUSoft 3.6
 ======================
 
  WiinUSoft is a program that allows you to use your Nintendo
@@ -19,6 +19,9 @@ Requirements
  - The SCP Service Driver must be installed. Use /SCP_Driver/ScpDriver.exe to install it.
    You only need the "Configure Service" installed, you do not need to install its Bluetooth Driver.
 
+ - Microsoft Packs
+   Visual C++ Redistributable for Visual Studio 2012 Update 4: https://www.microsoft.com/en-us/download/details.aspx?id=30679
+   Visual C++ 2010 Service Pack 1 Redistributable: https://www.microsoft.com/en-us/download/details.aspx?id=26999
 
 ======================
 Supported Controllers
@@ -40,6 +43,14 @@ Supported Controllers
 ======================
 Change Log
 ======================
+
+ = version 3.6 =
+ - Added Z axis flip assignment.
+ - Battery percentage display (updated when main window visible).
+ - Fixed stock calibration settings.
+ - Fixed Z axis shaking detection.
+ - Fixed configuration mapping.
+ - Connection reliability improvements.
 
  = version 3.5 =
  - Fixed Wiimote input not being processed when Nunchuk is plugged in.

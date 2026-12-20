@@ -15,7 +15,8 @@ Find the latest *WiinUPro* or *WiinUSoft* Release.
 Expand Assets.
 Then download either the \_setup.exe or .zip file.
 
-**Note**: Also requires [Visual C++ Redistributable for Visual Studio 2012 Update 4](https://www.microsoft.com/en-us/download/details.aspx?id=30679)
+**Note**: Also requires [Visual C++ Redistributable for Visual Studio 2012 Update 4](https://www.microsoft.com/en-us/download/details.aspx?id=30679). 
+On Windows 11 install [Microsoft Visual C++ 2010 Service Pack 1 Redistributable](https://www.microsoft.com/en-us/download/details.aspx?id=26999) to solve missing `msvcr100.dll` / `msvcp100.dll`.
 
 # I'm lost, where should I start from?
 WiinUPro and WiinUSoft are provided in two forms: zip (portable) and exe (installer).

@@ -45,6 +45,11 @@ namespace WiinUSoft
         internal bool           identifying = false;
         internal string         dName = "";
         internal System.Threading.Timer updateTimer;
+        private DateTime lastBatteryRequestUtc = DateTime.MinValue;
+#if DEBUG
+        private bool useDebugOutput = false;
+        private XInputDebugWindow debugWindow;
+#endif
 
         // constance
         internal const int UPDATE_SPEED = 25;
@@ -69,6 +74,11 @@ namespace WiinUSoft
                     device.ExtensionChange += device_ExtensionChange;
                     device.StateUpdate += device_StateChange;
                     device.LowBattery += device_LowBattery;
+                    device.BatteryChange += device_BatteryChange;
+                    if (device.BatteryPercent > 0)
+                    {
+                        UpdateBatteryLabel(device.BatteryPercent);
+                    }
                 }
             }
         }
@@ -168,8 +178,28 @@ namespace WiinUSoft
 
         public void Detatch()
         {
+            lastBatteryRequestUtc = DateTime.MinValue;
             device?.StopReading();
             holder?.Close();
+            Dispatcher.BeginInvoke(
+                System.Windows.Threading.DispatcherPriority.Background,
+                new Action(() =>
+                {
+                    labelBattery.Content = "--%";
+                    labelBattery.Foreground = new SolidColorBrush(Color.FromRgb(0x66, 0x66, 0x66));
+                }));
+#if DEBUG
+            useDebugOutput = false;
+            if (debugWindow != null)
+            {
+                var winToClose = debugWindow;
+                debugWindow = null;
+                Dispatcher.BeginInvoke(
+                    DispatcherPriority.Background,
+                    new Action(() => winToClose.Close())
+                );
+            }
+#endif
             lowBatteryFired = false;
             ConnectionState = DeviceState.Discovered;
             Dispatcher.BeginInvoke
@@ -224,9 +254,49 @@ namespace WiinUSoft
 
                     var xHolder = new Holders.XInputHolder(device.Type);
                     LoadProfile(properties.profile, xHolder);
+#if DEBUG
+                    if (useDebugOutput)
+                    {
+                        xHolder.ConnectDebugOutput();
+                        holder = xHolder;
+                        Dispatcher.BeginInvoke(
+                            DispatcherPriority.Normal,
+                            new Action(() =>
+                            {
+                                debugWindow = new XInputDebugWindow(dName);
+                                debugWindow.Closed += (s, args) =>
+                                {
+                                    if (debugWindow == s)
+                                    {
+                                        debugWindow = null;
+                                    }
+                                };
+                                debugWindow.Show();
+                            })
+                        );
+                        xHolder.DebugOutputUpdated += snapshot =>
+                        {
+                            var win = debugWindow;
+                            if (win != null)
+                            {
+                                win.Dispatcher.BeginInvoke(
+                                    DispatcherPriority.Background,
+                                    new Action(() => win.UpdateSnapshot(snapshot))
+                                );
+                            }
+                        };
+                    }
+                    else
+                    {
+                        xHolder.ConnectXInput(targetXDevice);
+                        holder = xHolder;
+                        device.SetPlayerLED(targetXDevice);
+                    }
+#else
                     xHolder.ConnectXInput(targetXDevice);
                     holder = xHolder;
                     device.SetPlayerLED(targetXDevice);
+#endif
                     updateTimer = new System.Threading.Timer(HolderUpdate, device, 1000, UPDATE_SPEED);
                     break;
 
@@ -254,6 +324,11 @@ namespace WiinUSoft
             }
 
             this.DeviceType = e.controllerType;
+            if (device != null && device.BatteryPercent > 0)
+            {
+                UpdateBatteryLabel(device.BatteryPercent);
+            }
+            RequestBatteryStatusIfStale(TimeSpan.Zero);
             Application.Current.Dispatcher.BeginInvoke(
                 DispatcherPriority.Background,
                 new Action(() => {
@@ -266,6 +341,37 @@ namespace WiinUSoft
         void device_LowBattery(object sender, LowBatteryEventArgs e)
         {
             SetBatteryStatus(e.batteryLevel == BatteryStatus.Low || e.batteryLevel == BatteryStatus.VeryLow);
+        }
+
+        public void RequestBatteryStatusIfStale(TimeSpan minInterval)
+        {
+            if (device == null || !device.Connected)
+                return;
+
+            if (DateTime.UtcNow - lastBatteryRequestUtc < minInterval)
+                return;
+
+            lastBatteryRequestUtc = DateTime.UtcNow;
+            device.GetStatus();
+        }
+
+        private void UpdateBatteryLabel(int rawPercent)
+        {
+            Dispatcher.BeginInvoke(
+                System.Windows.Threading.DispatcherPriority.Background,
+                new Action(() =>
+                {
+                    int percent = Math.Max(0, Math.Min(100, rawPercent));
+                    labelBattery.Content = percent + "%";
+                    labelBattery.Foreground = percent <= 20
+                        ? Brushes.Red
+                        : new SolidColorBrush(Color.FromRgb(0x22, 0x22, 0x22));
+                }));
+        }
+
+        void device_BatteryChange(object sender, BatteryChangeEventArgs e)
+        {
+            UpdateBatteryLabel(e.percent);
         }
 
         void device_StateChange(object sender, NintrollerStateEventArgs e)
@@ -481,6 +587,8 @@ namespace WiinUSoft
             holder.SetValue(Inputs.Wiimote.TILT_LEFT, wm.accelerometer.X < 0 ? wm.accelerometer.X : 0);
             holder.SetValue(Inputs.Wiimote.TILT_UP, wm.accelerometer.Y > 0 ? wm.accelerometer.Y : 0);
             holder.SetValue(Inputs.Wiimote.TILT_DOWN, wm.accelerometer.Y < 0 ? wm.accelerometer.Y : 0);
+            holder.SetValue(Inputs.Wiimote.FACE_UP, wm.accelerometer.Z > 0 ? wm.accelerometer.Z : 0);
+            holder.SetValue(Inputs.Wiimote.FACE_DOWN, wm.accelerometer.Z < 0 ? wm.accelerometer.Z : 0);
 
             holder.SetValue(Inputs.Wiimote.ACC_SHAKE_X, wm.accelerometer.X > 1.15);
             holder.SetValue(Inputs.Wiimote.ACC_SHAKE_Y, wm.accelerometer.Y > 1.15);
@@ -603,7 +711,7 @@ namespace WiinUSoft
             }
             else if (!isLow && lowBatteryFired)
             {
-                statusGradient = (GradientStop)FindResource("AntemBlue");
+                statusGradient.Color = (Color)FindResource("AntemBlue");
                 lowBatteryFired = false;
             }
         }
@@ -731,6 +839,11 @@ namespace WiinUSoft
                 XOption2.IsEnabled = Holders.XInputHolder.availabe[1];
                 XOption3.IsEnabled = Holders.XInputHolder.availabe[2];
                 XOption4.IsEnabled = Holders.XInputHolder.availabe[3];
+#if DEBUG
+                XOptionDebugSep.Visibility = Visibility.Visible;
+                XOptionDebug.Visibility = Visibility.Visible;
+                XOptionDebug.IsEnabled = true;
+#endif
 
                 btnXinput.ContextMenu.PlacementTarget = btnXinput;
                 btnXinput.ContextMenu.IsOpen = true;
@@ -747,10 +860,28 @@ namespace WiinUSoft
                 int tmp = 0;
                 if (int.TryParse(((MenuItem)sender).Name.Replace("XOption", ""), out tmp))
                 {
+#if DEBUG
+                    useDebugOutput = false;
+#endif
                     targetXDevice = tmp;
                     ConnectionState = DeviceState.Connected_XInput;
                 }
             }
+        }
+
+        private void XOptionDebug_Click(object sender, RoutedEventArgs e)
+        {
+#if DEBUG
+            if ((device.DataStream as WinBtStream).OpenConnection() && device.DataStream.CanRead)
+            {
+                device.BeginReading();
+                device.GetStatus();
+
+                useDebugOutput = true;
+                targetXDevice = 0;
+                ConnectionState = DeviceState.Connected_XInput;
+            }
+#endif
         }
 
         private void typeOption_Click(object sender, RoutedEventArgs e)

@@ -30,7 +30,8 @@
                 </ContextMenu>
             </Image.ContextMenu>
         </Image>
-        <Label x:Name="labelName" Content="Unknown Device" HorizontalAlignment="Left" Margin="100,8,0,0" VerticalAlignment="Top" Width="160" FontSize="14" Height="26" FontStyle="Italic"/>
+        <Label x:Name="labelName" Content="Unknown Device" HorizontalAlignment="Left" Margin="100,8,0,0" VerticalAlignment="Top" Width="122" FontSize="14" Height="26" FontStyle="Italic"/>
+        <Label x:Name="labelBattery" Content="--%" HorizontalAlignment="Right" Margin="0,10,12,0" VerticalAlignment="Top" FontSize="11" FontWeight="SemiBold" Foreground="#FF666666" Visibility="Visible" ToolTip="Battery Level"/>
         <Button x:Name="btnIdentify" HorizontalAlignment="Left" Margin="100,36,0,0" VerticalAlignment="Top" Width="38" Height="38" BorderBrush="{DynamicResource BrushAntemBlue}" BorderThickness="2" FontSize="11" ToolTip="Identify" Background="{DynamicResource ButonFillBrush1}" Click="btnIdentify_Click">
             <Image Source="../Images/IDicon3.png"/>
         </Button>
@@ -44,6 +45,8 @@
                     <MenuItem x:Name="XOption2" Header="Xbox 360 Controller 2" Click="XOption_Click"/>
                     <MenuItem x:Name="XOption3" Header="Xbox 360 Controller 3" Click="XOption_Click"/>
                     <MenuItem x:Name="XOption4" Header="Xbox 360 Controller 4" Click="XOption_Click"/>
+                    <Separator x:Name="XOptionDebugSep" Visibility="Collapsed"/>
+                    <MenuItem x:Name="XOptionDebug" Header="Debug Output" Click="XOptionDebug_Click" Visibility="Collapsed"/>
                 </ContextMenu>
             </Button.ContextMenu>
             <Image x:Name="btnXinput_image" Source="../Images/xboxlogob64.png" Margin="1"></Image>
