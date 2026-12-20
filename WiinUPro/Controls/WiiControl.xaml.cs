@@ -595,21 +595,21 @@ namespace WiinUPro
                 case INPUT_NAMES.TURNTABLE.MINUS: ttBtnMinus.ToolTip = tooltip; break;
                 case INPUT_NAMES.TURNTABLE.PLUS: ttBtnPlus.ToolTip = tooltip; break;
                 case INPUT_NAMES.TURNTABLE.LEFT_PLATTER_CCW:
-                case INPUT_NAMES.TURNTABLE.RIGHT_PLATTER_CCW: UpdateTooltipLine(ttPlatter, "CCW: " + tooltip, 0); break;
+                case INPUT_NAMES.TURNTABLE.RIGHT_PLATTER_CCW: UpdateTooltipLine(ttPlatterHit, "CCW: " + tooltip, 0); break;
                 case INPUT_NAMES.TURNTABLE.LEFT_PLATTER_CW:
-                case INPUT_NAMES.TURNTABLE.RIGHT_PLATTER_CW: UpdateTooltipLine(ttPlatter, "CW: " + tooltip, 1); break;
+                case INPUT_NAMES.TURNTABLE.RIGHT_PLATTER_CW: UpdateTooltipLine(ttPlatterHit, "CW: " + tooltip, 1); break;
                 case INPUT_NAMES.TURNTABLE.LEFT_PLATTER:
-                case INPUT_NAMES.TURNTABLE.RIGHT_PLATTER: UpdateTooltipLine(ttPlatter, "Axis: " + tooltip, 2); break;
-                case INPUT_NAMES.TURNTABLE.CROSSFADER_LEFT: UpdateTooltipLine(ttCrossfader, "Left: " + tooltip, 0); break;
-                case INPUT_NAMES.TURNTABLE.CROSSFADER_RIGHT: UpdateTooltipLine(ttCrossfader, "Right: " + tooltip, 1); break;
-                case INPUT_NAMES.TURNTABLE.CROSSFADER: UpdateTooltipLine(ttCrossfader, "Axis: " + tooltip, 2); break;
-                case INPUT_NAMES.TURNTABLE.EFFECTS_DIAL_CCW: UpdateTooltipLine(ttDial, "CCW: " + tooltip, 0); break;
-                case INPUT_NAMES.TURNTABLE.EFFECTS_DIAL_CW: UpdateTooltipLine(ttDial, "CW: " + tooltip, 1); break;
-                case INPUT_NAMES.TURNTABLE.EFFECTS_DIAL: UpdateTooltipLine(ttDial, "Axis: " + tooltip, 2); break;
-                case INPUT_NAMES.TURNTABLE.UP: UpdateTooltipLine(ttJoystick, tooltip, 0); break;
-                case INPUT_NAMES.TURNTABLE.LEFT: UpdateTooltipLine(ttJoystick, tooltip, 1); break;
-                case INPUT_NAMES.TURNTABLE.RIGHT: UpdateTooltipLine(ttJoystick, tooltip, 2); break;
-                case INPUT_NAMES.TURNTABLE.DOWN: UpdateTooltipLine(ttJoystick, tooltip, 3); break;
+                case INPUT_NAMES.TURNTABLE.RIGHT_PLATTER: UpdateTooltipLine(ttPlatterHit, "Axis: " + tooltip, 2); break;
+                case INPUT_NAMES.TURNTABLE.CROSSFADER_LEFT: UpdateTooltipLine(ttCrossfaderHit, "Left: " + tooltip, 0); break;
+                case INPUT_NAMES.TURNTABLE.CROSSFADER_RIGHT: UpdateTooltipLine(ttCrossfaderHit, "Right: " + tooltip, 1); break;
+                case INPUT_NAMES.TURNTABLE.CROSSFADER: UpdateTooltipLine(ttCrossfaderHit, "Axis: " + tooltip, 2); break;
+                case INPUT_NAMES.TURNTABLE.EFFECTS_DIAL_CCW: UpdateTooltipLine(ttDialHit, "CCW: " + tooltip, 0); break;
+                case INPUT_NAMES.TURNTABLE.EFFECTS_DIAL_CW: UpdateTooltipLine(ttDialHit, "CW: " + tooltip, 1); break;
+                case INPUT_NAMES.TURNTABLE.EFFECTS_DIAL: UpdateTooltipLine(ttDialHit, "Axis: " + tooltip, 2); break;
+                case INPUT_NAMES.TURNTABLE.UP: UpdateTooltipLine(ttJoystickHit, tooltip, 0); break;
+                case INPUT_NAMES.TURNTABLE.LEFT: UpdateTooltipLine(ttJoystickHit, tooltip, 1); break;
+                case INPUT_NAMES.TURNTABLE.RIGHT: UpdateTooltipLine(ttJoystickHit, tooltip, 2); break;
+                case INPUT_NAMES.TURNTABLE.DOWN: UpdateTooltipLine(ttJoystickHit, tooltip, 3); break;
 
                 case INPUT_NAMES.MOTION_PLUS.RAW_X:
                 case INPUT_NAMES.MOTION_PLUS.SPEED_X:
@@ -769,19 +769,19 @@ namespace WiinUPro
             ttBtnEuphoria.ToolTip = unsetText;
             ttBtnMinus.ToolTip = unsetText;
             ttBtnPlus.ToolTip = unsetText;
-            UpdateTooltipLine(ttPlatter, "CCW: " + unsetText, 0);
-            UpdateTooltipLine(ttPlatter, "CW: " + unsetText, 1);
-            UpdateTooltipLine(ttPlatter, "Axis: " + unsetText, 2);
-            UpdateTooltipLine(ttCrossfader, "Left: " + unsetText, 0);
-            UpdateTooltipLine(ttCrossfader, "Right: " + unsetText, 1);
-            UpdateTooltipLine(ttCrossfader, "Axis: " + unsetText, 2);
-            UpdateTooltipLine(ttDial, "CCW: " + unsetText, 0);
-            UpdateTooltipLine(ttDial, "CW: " + unsetText, 1);
-            UpdateTooltipLine(ttDial, "Axis: " + unsetText, 2);
-            UpdateTooltipLine(ttJoystick, unsetText, 0);
-            UpdateTooltipLine(ttJoystick, unsetText, 1);
-            UpdateTooltipLine(ttJoystick, unsetText, 2);
-            UpdateTooltipLine(ttJoystick, unsetText, 3);
+            UpdateTooltipLine(ttPlatterHit, "CCW: " + unsetText, 0);
+            UpdateTooltipLine(ttPlatterHit, "CW: " + unsetText, 1);
+            UpdateTooltipLine(ttPlatterHit, "Axis: " + unsetText, 2);
+            UpdateTooltipLine(ttCrossfaderHit, "Left: " + unsetText, 0);
+            UpdateTooltipLine(ttCrossfaderHit, "Right: " + unsetText, 1);
+            UpdateTooltipLine(ttCrossfaderHit, "Axis: " + unsetText, 2);
+            UpdateTooltipLine(ttDialHit, "CCW: " + unsetText, 0);
+            UpdateTooltipLine(ttDialHit, "CW: " + unsetText, 1);
+            UpdateTooltipLine(ttDialHit, "Axis: " + unsetText, 2);
+            UpdateTooltipLine(ttJoystickHit, unsetText, 0);
+            UpdateTooltipLine(ttJoystickHit, unsetText, 1);
+            UpdateTooltipLine(ttJoystickHit, unsetText, 2);
+            UpdateTooltipLine(ttJoystickHit, unsetText, 3);
             viewGyroRow.ToolTip = unsetText;
         }
 

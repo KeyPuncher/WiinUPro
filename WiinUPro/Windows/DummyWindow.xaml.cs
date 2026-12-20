@@ -283,6 +283,11 @@ namespace WiinUPro.Windows
                         ttWiiAcc.rawZ = ttWiiAcc.centerZ;
                         var tt = new TurnTable();
                         tt.SetCalibration(Calibrations.CalibrationPreset.Default);
+                        tt.joystick.rawX = tt.joystick.centerX;
+                        tt.joystick.rawY = tt.joystick.centerY;
+                        tt.joystick.Normalize();
+                        tt.rawCrossfader = 8;
+                        tt.crossfader = (tt.rawCrossfader - 7.5f) / 7.5f;
                         tt.wiimote = new Wiimote { accelerometer = ttWiiAcc };
                         Device.State = tt;
                     }

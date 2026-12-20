@@ -169,6 +169,11 @@ namespace Shared
                 case ControllerType.TurnTable:
                     var ttState = new TurnTable();
                     ttState.SetCalibration(Calibrations.CalibrationPreset.Default);
+                    ttState.joystick.rawX = ttState.joystick.centerX;
+                    ttState.joystick.rawY = ttState.joystick.centerY;
+                    ttState.joystick.Normalize();
+                    ttState.rawCrossfader = 8;
+                    ttState.crossfader = (ttState.rawCrossfader - 7.5f) / 7.5f;
                     ttState.wiimote = GetCurrentWiimote();
                     State = ttState;
                     break;

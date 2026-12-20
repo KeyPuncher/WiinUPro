@@ -65,7 +65,7 @@ namespace NintrollerLib
                 crossfader = (rawCrossfader - 7.5f) / 7.5f;
 
                 byte newDial = (byte)(((b2 & 0x60) >> 2) | ((b3 & 0xE0) >> 5));
-                int delta = newDial - prevEffectsDial;
+                int delta = newDial - rawEffectsDial;
                 if (delta > 16) delta -= 32;
                 else if (delta < -16) delta += 32;
                 prevEffectsDial = rawEffectsDial;
