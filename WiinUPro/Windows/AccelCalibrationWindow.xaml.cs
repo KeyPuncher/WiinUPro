@@ -25,7 +25,10 @@ namespace WiinUPro.Windows
         public AccelCalibrationWindow(Accelerometer defaultCal, Accelerometer prevCalibration, string title = "Accelerometer Calibration", string filename = "")
         {
             _defaultCalibration = defaultCal;
-            _calibration = prevCalibration;
+            bool isEmpty = prevCalibration.minX == 0 && prevCalibration.centerX == 0 && prevCalibration.maxX == 0 &&
+                           prevCalibration.minY == 0 && prevCalibration.centerY == 0 && prevCalibration.maxY == 0 &&
+                           prevCalibration.minZ == 0 && prevCalibration.centerZ == 0 && prevCalibration.maxZ == 0;
+            _calibration = isEmpty ? defaultCal : prevCalibration;
             FileName = filename;
 
             InitializeComponent();
@@ -65,7 +68,7 @@ namespace WiinUPro.Windows
             preview.Normalize();
 
             gaugeLiveX.Value = preview.X;
-            gaugeLiveY.Value = preview.Y;
+            gaugeLiveY.Value = -preview.Y;
             gaugeLiveZ.Value = preview.Z;
             lblLiveX.Text = $"Norm: {preview.X:F2}  |  Raw: {value.rawX}";
             lblLiveY.Text = $"Norm: {preview.Y:F2}  |  Raw: {value.rawY}";
@@ -77,6 +80,8 @@ namespace WiinUPro.Windows
             _isLoadingUI = true;
             try
             {
+                ResetSliderBounds();
+
                 sliderMinX.Value = ClampByte(cal.minX);
                 sliderCenterX.Value = ClampByte(cal.centerX);
                 sliderMaxX.Value = ClampByte(cal.maxX);
@@ -92,12 +97,61 @@ namespace WiinUPro.Windows
                 sliderMaxZ.Value = ClampByte(cal.maxZ);
                 sliderDeadZ.Value = Math.Max(0, Math.Min(40, cal.deadZ));
 
+                UpdateSliderBounds();
                 UpdateAxisLabels();
             }
             finally
             {
                 _isLoadingUI = false;
             }
+        }
+
+        private void ResetSliderBounds()
+        {
+            sliderMinX.Minimum = 0; sliderMinX.Maximum = 255;
+            sliderCenterX.Minimum = 0; sliderCenterX.Maximum = 255;
+            sliderMaxX.Minimum = 0; sliderMaxX.Maximum = 255;
+            sliderDeadX.Minimum = 0; sliderDeadX.Maximum = 40;
+
+            sliderMinY.Minimum = 0; sliderMinY.Maximum = 255;
+            sliderCenterY.Minimum = 0; sliderCenterY.Maximum = 255;
+            sliderMaxY.Minimum = 0; sliderMaxY.Maximum = 255;
+            sliderDeadY.Minimum = 0; sliderDeadY.Maximum = 40;
+
+            sliderMinZ.Minimum = 0; sliderMinZ.Maximum = 255;
+            sliderCenterZ.Minimum = 0; sliderCenterZ.Maximum = 255;
+            sliderMaxZ.Minimum = 0; sliderMaxZ.Maximum = 255;
+            sliderDeadZ.Minimum = 0; sliderDeadZ.Maximum = 40;
+        }
+
+        private void UpdateSliderBounds()
+        {
+            UpdateAxisBounds(sliderMinX, sliderCenterX, sliderMaxX, sliderDeadX);
+            UpdateAxisBounds(sliderMinY, sliderCenterY, sliderMaxY, sliderDeadY);
+            UpdateAxisBounds(sliderMinZ, sliderCenterZ, sliderMaxZ, sliderDeadZ);
+        }
+
+        private static void UpdateAxisBounds(System.Windows.Controls.Slider sMin, System.Windows.Controls.Slider sCenter, System.Windows.Controls.Slider sMax, System.Windows.Controls.Slider sDead)
+        {
+            int min = (int)sMin.Value;
+            int center = (int)sCenter.Value;
+            int max = (int)sMax.Value;
+            int dead = (int)sDead.Value;
+
+            int minMax = Math.Max(0, center - dead - 1);
+            int centerMin = Math.Min(255, min + dead + 1);
+            int centerMax = Math.Max(centerMin, max - dead - 1);
+            int maxMin = Math.Min(255, center + dead + 1);
+            int deadMax = Math.Max(0, Math.Min(40, Math.Min(center - min, max - center) - 1));
+
+            sMin.Minimum = 0;
+            sMin.Maximum = minMax;
+            sCenter.Minimum = centerMin;
+            sCenter.Maximum = centerMax;
+            sMax.Minimum = maxMin;
+            sMax.Maximum = 255;
+            sDead.Minimum = 0;
+            sDead.Maximum = deadMax;
         }
 
         private static int ClampByte(int val)
@@ -144,8 +198,22 @@ namespace WiinUPro.Windows
         private void AxisSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (!IsInitialized) return;
-            UpdateAxisLabels();
-            if (_isLoadingUI) return;
+            if (_isLoadingUI)
+            {
+                UpdateAxisLabels();
+                return;
+            }
+
+            _isLoadingUI = true;
+            try
+            {
+                UpdateSliderBounds();
+                UpdateAxisLabels();
+            }
+            finally
+            {
+                _isLoadingUI = false;
+            }
 
             ReadFromUI();
             LiveCalibrationPreviewChanged?.Invoke(_calibration);

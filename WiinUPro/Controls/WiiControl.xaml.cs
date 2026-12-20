@@ -992,7 +992,7 @@ namespace WiinUPro
             irPoint4.Visibility = wiimote.irSensor.point4.visible ? Visibility.Visible : Visibility.Collapsed;
 
             gaugeAccelX.Value = wiimote.accelerometer.X;
-            gaugeAccelY.Value = wiimote.accelerometer.Y;
+            gaugeAccelY.Value = -wiimote.accelerometer.Y;
             gaugeAccelZ.Value = wiimote.accelerometer.Z;
 
             if (_openAccWindow != null && _calibrationTarget == App.CAL_WII_ACC)
@@ -1793,7 +1793,11 @@ namespace WiinUPro
 
         private void CalibrateAccelerometer(string target, Accelerometer defaultCal, Accelerometer? currentCal, string title)
         {
-            Accelerometer initialCal = currentCal ?? defaultCal;
+            bool isEmpty = !currentCal.HasValue ||
+                (currentCal.Value.minX == 0 && currentCal.Value.centerX == 0 && currentCal.Value.maxX == 0 &&
+                 currentCal.Value.minY == 0 && currentCal.Value.centerY == 0 && currentCal.Value.maxY == 0 &&
+                 currentCal.Value.minZ == 0 && currentCal.Value.centerZ == 0 && currentCal.Value.maxZ == 0);
+            Accelerometer initialCal = isEmpty ? defaultCal : currentCal.Value;
             var accCal = new Windows.AccelCalibrationWindow(defaultCal, initialCal, title);
             accCal.LiveCalibrationPreviewChanged += cal => OnAccPreviewCalibrated?.Invoke(cal, target);
             _openAccWindow = accCal;

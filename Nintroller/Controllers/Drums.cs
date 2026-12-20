@@ -117,7 +117,9 @@ namespace NintrollerLib
 
         public void SetCalibration(Calibrations.CalibrationPreset preset)
         {
-            wiimote.SetCalibration(preset);
+            var wm = wiimote;
+            wm.SetCalibration(preset);
+            wiimote = wm;
 
             joystick.centerX = 32;
             joystick.minX = 0;
@@ -168,7 +170,9 @@ namespace NintrollerLib
             }
             else if (from.GetType() == typeof(Wiimote))
             {
-                wiimote.SetCalibration(from);
+                var wm = wiimote;
+                wm.SetCalibration(from);
+                wiimote = wm;
             }
         }
 

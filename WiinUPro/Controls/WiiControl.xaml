@@ -34,7 +34,7 @@
                         <Ellipse x:Name="irPoint4" Fill="{StaticResource IRSensorPoint}" Height="5" Canvas.Left="0" StrokeThickness="0" Canvas.Top="0" Width="5" Visibility="Hidden"/>
                     </Canvas>
                     <!-- Accelerometer -->
-                    <Border x:Name="wAccelArea" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="212,262,0,0" Width="176" Height="306"
+                    <Border x:Name="wAccelArea" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="196,262,0,0" Width="176" Height="306"
                             Background="#01000000" CornerRadius="6" Tag="wTILT"
                             MouseLeftButtonUp="OpenAccelerometerMenu" MouseRightButtonUp="OpenAccelerometerMenu"
                             ToolTip="UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET">
@@ -333,8 +333,41 @@
             </Canvas>
         </Viewbox>
         <Viewbox x:Name="viewDrums" Width="700" Visibility="Collapsed">
-            <Canvas Width="800" Height="640" Background="Transparent">
-                <Grid>
+            <Canvas Width="800" Height="790" Background="Transparent">
+                <!-- Extension-wide Velocity Thresholds (above drum kit, matching app styles) -->
+                <Border Canvas.Left="100" Canvas.Top="10" Width="600"
+                        Background="#33000000" BorderBrush="{StaticResource Outline}" BorderThickness="2" CornerRadius="8" Padding="20,14">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,12">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="Load" Style="{StaticResource BasicButton}" FontSize="18" FontWeight="SemiBold" Height="36" MinWidth="92" Padding="14,0" Margin="0,0,10,0" Click="DRM_LoadVelocity_Click"/>
+                                <Button Content="Save" Style="{StaticResource BasicButton}" FontSize="18" FontWeight="SemiBold" Height="36" MinWidth="92" Padding="14,0" Click="DRM_SaveVelocity_Click"/>
+                            </StackPanel>
+                            <TextBlock Text="Velocity Thresholds" Foreground="#FFEBF1F1" FontWeight="Bold" FontSize="24" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="72"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="52"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Med:" Foreground="#FFEBF1F1" FontWeight="SemiBold" FontSize="20" VerticalAlignment="Center"/>
+                            <Slider Grid.Column="1" x:Name="drmVelMedSlider" Style="{StaticResource BasicSliderStyle}" Minimum="1" Maximum="125" Value="42" TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" VerticalAlignment="Center" ValueChanged="DRM_VelocitySliderChanged"/>
+                            <TextBlock Grid.Column="2" x:Name="drmVelMedLabel" Text="42" Foreground="#FFFFFFFF" FontWeight="Bold" FontSize="20" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="72"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="52"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Hard:" Foreground="#FFEBF1F1" FontWeight="SemiBold" FontSize="20" VerticalAlignment="Center"/>
+                            <Slider Grid.Column="1" x:Name="drmVelHardSlider" Style="{StaticResource BasicSliderStyle}" Minimum="2" Maximum="127" Value="84" TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" VerticalAlignment="Center" ValueChanged="DRM_VelocitySliderChanged"/>
+                            <TextBlock Grid.Column="2" x:Name="drmVelHardLabel" Text="84" Foreground="#FFFFFFFF" FontWeight="Bold" FontSize="20" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <Grid Canvas.Top="140">
                     <Image Source="/WiinUPro;component/Images/Controllers/Drums/drumsBase.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="800" Height="640" IsHitTestVisible="False"/>
                     <!-- Non-hit-testable glow artwork overlays -->
                     <Image x:Name="drmBtnYellow" Source="/WiinUPro;component/Images/Controllers/Drums/drumsYellow.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="800" Height="640" Opacity="0" IsHitTestVisible="False"/>
@@ -351,32 +384,12 @@
                     <Ellipse x:Name="drmHitRed" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="82,237,0,0" Width="176" Height="176" Fill="Transparent" MouseEnter="DRM_ButtonEnter" MouseLeave="DRM_ButtonLeave" MouseLeftButtonUp="OpenDrumsPadMenu" MouseRightButtonUp="OpenDrumsPadMenu" Tag="drmR" ToolTip="Any: UNSET&#x0a;Soft: UNSET&#x0a;Med: UNSET&#x0a;Hard: UNSET"/>
                     <Ellipse x:Name="drmHitBlue" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="312,207,0,0" Width="176" Height="176" Fill="Transparent" MouseEnter="DRM_ButtonEnter" MouseLeave="DRM_ButtonLeave" MouseLeftButtonUp="OpenDrumsPadMenu" MouseRightButtonUp="OpenDrumsPadMenu" Tag="drmB" ToolTip="Any: UNSET&#x0a;Soft: UNSET&#x0a;Med: UNSET&#x0a;Hard: UNSET"/>
                     <Ellipse x:Name="drmHitGreen" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="542,237,0,0" Width="176" Height="176" Fill="Transparent" MouseEnter="DRM_ButtonEnter" MouseLeave="DRM_ButtonLeave" MouseLeftButtonUp="OpenDrumsPadMenu" MouseRightButtonUp="OpenDrumsPadMenu" Tag="drmG" ToolTip="Any: UNSET&#x0a;Soft: UNSET&#x0a;Med: UNSET&#x0a;Hard: UNSET"/>
-                    <Rectangle x:Name="drmHitPedal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="286,568,0,0" Width="228" Height="56" RadiusX="18" RadiusY="18" Fill="Transparent" MouseEnter="DRM_ButtonEnter" MouseLeave="DRM_ButtonLeave" MouseLeftButtonUp="OpenDrumsPadMenu" MouseRightButtonUp="OpenDrumsPadMenu" Tag="drmP" ToolTip="Any: UNSET&#x0a;Soft: UNSET&#x0a;Med: UNSET&#x0a;Hard: UNSET"/>
+                    <Rectangle x:Name="drmHitPedal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="593,444,0,0" Width="74" Height="172" RadiusX="20" RadiusY="20" Fill="Transparent" MouseEnter="DRM_ButtonEnter" MouseLeave="DRM_ButtonLeave" MouseLeftButtonUp="OpenDrumsPadMenu" MouseRightButtonUp="OpenDrumsPadMenu" Tag="drmP" ToolTip="Any: UNSET&#x0a;Soft: UNSET&#x0a;Med: UNSET&#x0a;Hard: UNSET"/>
                     <Ellipse x:Name="drmHitMinus" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="414,483,0,0" Width="30" Height="30" Fill="Transparent" MouseEnter="DRM_ButtonEnter" MouseLeave="DRM_ButtonLeave" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="drmMINUS" ToolTip="UNSET"/>
                     <Ellipse x:Name="drmHitPlus" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="454,483,0,0" Width="30" Height="30" Fill="Transparent" MouseEnter="DRM_ButtonEnter" MouseLeave="DRM_ButtonLeave" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="drmPLUS" ToolTip="UNSET"/>
                     <!-- Mini Joystick (full 72x72 well hit area + 4-way joystick menu) -->
                     <Image x:Name="drmJoystick" Source="/WiinUPro;component/Images/Controllers/Drums/drumsJoystick.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="331,474,0,0" Width="48" Height="48" IsHitTestVisible="False"/>
                     <Ellipse x:Name="drmJoystickHit" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="319,462,0,0" Width="72" Height="72" Fill="White" Opacity="0" MouseEnter="Highlight" MouseLeave="Unhighlight" MouseLeftButtonUp="OpenJoystickMenu" MouseRightButtonUp="OpenJoystickMenu" Tag="drm" ToolTip="UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET"/>
-                    <!-- Extension-wide Velocity Thresholds (large, readable panel + Save to calibration) -->
-                    <Border Background="#DD1A1F26" BorderBrush="#FF64748B" BorderThickness="2" CornerRadius="10" Padding="16,12" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-260,360,0,0" Width="340">
-                        <StackPanel>
-                            <TextBlock Text="Velocity Thresholds" Foreground="#FFF1F5F9" FontWeight="Bold" FontSize="20" Margin="0,0,0,10"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <TextBlock Text="Med:" Foreground="#FFE2E8F0" FontSize="17" Width="56" VerticalAlignment="Center"/>
-                                <Slider x:Name="drmVelMedSlider" Width="195" Minimum="1" Maximum="125" Value="42" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="DRM_VelocitySliderChanged"/>
-                                <TextBlock x:Name="drmVelMedLabel" Text="42" Foreground="#FFFFFFFF" FontWeight="SemiBold" FontSize="17" Margin="10,0,0,0" Width="40" VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <TextBlock Text="Hard:" Foreground="#FFE2E8F0" FontSize="17" Width="56" VerticalAlignment="Center"/>
-                                <Slider x:Name="drmVelHardSlider" Width="195" Minimum="2" Maximum="127" Value="84" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="DRM_VelocitySliderChanged"/>
-                                <TextBlock x:Name="drmVelHardLabel" Text="84" Foreground="#FFFFFFFF" FontWeight="SemiBold" FontSize="17" Margin="10,0,0,0" Width="40" VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <Button Content="Save..." FontSize="15" Padding="14,4" Margin="0,0,8,0" Click="DRM_SaveVelocity_Click"/>
-                                <Button Content="Load..." FontSize="15" Padding="14,4" Click="DRM_LoadVelocity_Click"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
                 </Grid>
             </Canvas>
         </Viewbox>
