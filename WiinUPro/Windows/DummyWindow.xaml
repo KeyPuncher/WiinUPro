@@ -48,6 +48,7 @@
                 <ComboBoxItem Content="Taiko Drum"/>
                 <ComboBoxItem Content="Motion Plus"/>
                 <ComboBoxItem Content="Turn Table"/>
+                <ComboBoxItem Content="Drums"/>
             </ComboBox>
             <GroupBox HorizontalAlignment="Left" Height="84" Header="Infrared" Margin="10,305,0,0" VerticalAlignment="Top" Width="468">
                 <Grid>
@@ -222,6 +223,24 @@
                 <Slider HorizontalAlignment="Left" Margin="88,144,0,0" VerticalAlignment="Top" Width="154" Minimum="0" Maximum="63" Value="32" ValueChanged="TT_AnalogChanged" Tag="JoyX"/>
                 <Label Content="Stick Y" HorizontalAlignment="Left" Margin="4,174,0,0" VerticalAlignment="Top"/>
                 <Slider HorizontalAlignment="Left" Margin="88,178,0,0" VerticalAlignment="Top" Width="154" Minimum="0" Maximum="63" Value="32" ValueChanged="TT_AnalogChanged" Tag="JoyY"/>
+            </Grid>
+        </GroupBox>
+        <GroupBox x:Name="groupDrums" Header="GHWT Drums" HorizontalAlignment="Left" Margin="155,10,0,0" VerticalAlignment="Top" Height="220" Width="260" Visibility="Hidden">
+            <Grid Margin="2">
+                <Button Content="Y" HorizontalAlignment="Left" Margin="44,6,0,0" VerticalAlignment="Top" Width="38" Height="26" Click="button_Click" Tag="Y"/>
+                <Button Content="O" HorizontalAlignment="Left" Margin="158,6,0,0" VerticalAlignment="Top" Width="38" Height="26" Click="button_Click" Tag="O"/>
+                <Button Content="R" HorizontalAlignment="Left" Margin="12,38,0,0" VerticalAlignment="Top" Width="38" Height="26" Click="button_Click" Tag="R"/>
+                <Button Content="B" HorizontalAlignment="Left" Margin="101,38,0,0" VerticalAlignment="Top" Width="38" Height="26" Click="button_Click" Tag="B"/>
+                <Button Content="G" HorizontalAlignment="Left" Margin="190,38,0,0" VerticalAlignment="Top" Width="38" Height="26" Click="button_Click" Tag="G"/>
+                <Button Content="Pedal" HorizontalAlignment="Left" Margin="12,72,0,0" VerticalAlignment="Top" Width="80" Height="24" Click="button_Click" Tag="P"/>
+                <Button Content="-" HorizontalAlignment="Left" Margin="116,72,0,0" VerticalAlignment="Top" Width="32" Height="24" Click="button_Click" Tag="MINUS"/>
+                <Button Content="+" HorizontalAlignment="Left" Margin="158,72,0,0" VerticalAlignment="Top" Width="32" Height="24" Click="button_Click" Tag="PLUS"/>
+                <Label Content="Velocity" HorizontalAlignment="Left" Margin="4,104,0,0" VerticalAlignment="Top"/>
+                <Slider HorizontalAlignment="Left" Margin="80,108,0,0" VerticalAlignment="Top" Width="156" Minimum="0" Maximum="127" Value="100" ValueChanged="DRM_AnalogChanged" Tag="Vel"/>
+                <Label Content="Stick X" HorizontalAlignment="Left" Margin="4,132,0,0" VerticalAlignment="Top"/>
+                <Slider HorizontalAlignment="Left" Margin="80,136,0,0" VerticalAlignment="Top" Width="156" Minimum="0" Maximum="63" Value="32" ValueChanged="DRM_AnalogChanged" Tag="JoyX"/>
+                <Label Content="Stick Y" HorizontalAlignment="Left" Margin="4,160,0,0" VerticalAlignment="Top"/>
+                <Slider HorizontalAlignment="Left" Margin="80,164,0,0" VerticalAlignment="Top" Width="156" Minimum="0" Maximum="63" Value="32" ValueChanged="DRM_AnalogChanged" Tag="JoyY"/>
             </Grid>
         </GroupBox>
         <GroupBox x:Name="groupGyro" Header="Gyroscope" HorizontalAlignment="Left" Margin="155,119,0,0" VerticalAlignment="Top" Height="191" Width="320" Visibility="Hidden">

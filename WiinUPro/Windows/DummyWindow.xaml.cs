@@ -23,6 +23,7 @@ namespace WiinUPro.Windows
         bool isGuitar { get { return Device.State is Guitar; } }
         bool isTaiko { get { return Device.State is TaikoDrum; } }
         bool isTurnTable { get { return Device.State is TurnTable; } }
+        bool isDrums { get { return Device.State is Drums; } }
         bool isGCN { get { return Device.State is GameCubeAdapter; } }
         bool isWiiPlus { get { return Device.State is WiimotePlus; } }
 
@@ -76,6 +77,7 @@ namespace WiinUPro.Windows
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Hidden;
                     groupTurnTable.Visibility = Visibility.Hidden;
+                    groupDrums.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
@@ -112,6 +114,7 @@ namespace WiinUPro.Windows
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Hidden;
                     groupTurnTable.Visibility = Visibility.Hidden;
+                    groupDrums.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
@@ -151,6 +154,7 @@ namespace WiinUPro.Windows
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Hidden;
                     groupTurnTable.Visibility = Visibility.Hidden;
+                    groupDrums.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
@@ -186,6 +190,7 @@ namespace WiinUPro.Windows
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Hidden;
                     groupTurnTable.Visibility = Visibility.Hidden;
+                    groupDrums.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
@@ -214,6 +219,7 @@ namespace WiinUPro.Windows
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Hidden;
                     groupTurnTable.Visibility = Visibility.Hidden;
+                    groupDrums.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
@@ -247,6 +253,7 @@ namespace WiinUPro.Windows
                     groupGuitar.Visibility = Visibility.Visible;
                     groupTaiko.Visibility = Visibility.Hidden;
                     groupTurnTable.Visibility = Visibility.Hidden;
+                    groupDrums.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
@@ -270,6 +277,7 @@ namespace WiinUPro.Windows
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Visible;
                     groupTurnTable.Visibility = Visibility.Hidden;
+                    groupDrums.Visibility = Visibility.Hidden;
                     groupGyro.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
@@ -300,6 +308,36 @@ namespace WiinUPro.Windows
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Hidden;
                     groupTurnTable.Visibility = Visibility.Visible;
+                    groupDrums.Visibility = Visibility.Hidden;
+                    groupGyro.Visibility = Visibility.Hidden;
+                    gcnGrid.Visibility = Visibility.Hidden;
+                    break;
+
+                case ControllerType.Drums:
+                    if (init || Device.State == null || !isDrums)
+                    {
+                        var drmWiiAcc = Calibrations.None.WiimoteRaw.accelerometer;
+                        drmWiiAcc.rawX = drmWiiAcc.centerX;
+                        drmWiiAcc.rawY = drmWiiAcc.centerY;
+                        drmWiiAcc.rawZ = drmWiiAcc.centerZ;
+                        var drm = new Drums();
+                        drm.SetCalibration(Calibrations.CalibrationPreset.Default);
+                        drm.joystick.rawX = drm.joystick.centerX;
+                        drm.joystick.rawY = drm.joystick.centerY;
+                        drm.joystick.Normalize();
+                        drm.wiimote = new Wiimote { accelerometer = drmWiiAcc };
+                        Device.State = drm;
+                    }
+                    groupCore.Visibility = Visibility.Visible;
+                    wiimoteGrid.Visibility = Visibility.Visible;
+                    groupNun.Visibility = Visibility.Hidden;
+                    groupPad.Visibility = Visibility.Hidden;
+                    groupSticks.Visibility = Visibility.Hidden;
+                    groupTriggers.Visibility = Visibility.Hidden;
+                    groupGuitar.Visibility = Visibility.Hidden;
+                    groupTaiko.Visibility = Visibility.Hidden;
+                    groupTurnTable.Visibility = Visibility.Hidden;
+                    groupDrums.Visibility = Visibility.Visible;
                     groupGyro.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
@@ -329,6 +367,7 @@ namespace WiinUPro.Windows
                     groupGuitar.Visibility = Visibility.Hidden;
                     groupTaiko.Visibility = Visibility.Hidden;
                     groupTurnTable.Visibility = Visibility.Hidden;
+                    groupDrums.Visibility = Visibility.Hidden;
                     groupGyro.Visibility = Visibility.Visible;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
@@ -800,6 +839,10 @@ namespace WiinUPro.Windows
             {
                 Device.State = ChangeTurnTableBoolean("tt" + baseBtn);
             }
+            else if (isDrums)
+            {
+                Device.State = ChangeDrumsBoolean("drm" + baseBtn);
+            }
             else if (isGCN)
             {
                 Device.State = ChangeGCNBoolean("gcn" + baseBtn);
@@ -874,6 +917,14 @@ namespace WiinUPro.Windows
                 wm = ChangeWiiBoolean("w" + baseBtn, wm);
                 tt.wiimote = wm;
                 Device.State = tt;
+            }
+            else if (isDrums)
+            {
+                var drm = (Drums)Device.State;
+                var wm = drm.wiimote;
+                wm = ChangeWiiBoolean("w" + baseBtn, wm);
+                drm.wiimote = wm;
+                Device.State = drm;
             }
         }
         
@@ -982,6 +1033,14 @@ namespace WiinUPro.Windows
                 wm = ChangeWiiAnalog("w" + analogInput, value, wm);
                 tt.wiimote = wm;
                 Device.State = tt;
+            }
+            else if (isDrums)
+            {
+                var drm = (Drums)Device.State;
+                var wm = drm.wiimote;
+                wm = ChangeWiiAnalog("w" + analogInput, value, wm);
+                drm.wiimote = wm;
+                Device.State = drm;
             }
         }
 
@@ -1363,6 +1422,54 @@ namespace WiinUPro.Windows
             }
 
             return tt;
+        }
+
+        private Drums ChangeDrumsBoolean(string property)
+        {
+            Drums drm = (Drums)Device.State;
+
+            switch (property)
+            {
+                case INPUT_NAMES.DRUMS.RED: drm.Red = !drm.Red; break;
+                case INPUT_NAMES.DRUMS.BLUE: drm.Blue = !drm.Blue; break;
+                case INPUT_NAMES.DRUMS.GREEN: drm.Green = !drm.Green; break;
+                case INPUT_NAMES.DRUMS.YELLOW: drm.Yellow = !drm.Yellow; break;
+                case INPUT_NAMES.DRUMS.ORANGE: drm.Orange = !drm.Orange; break;
+                case INPUT_NAMES.DRUMS.PEDAL: drm.Pedal = !drm.Pedal; break;
+                case INPUT_NAMES.DRUMS.MINUS: drm.Minus = !drm.Minus; break;
+                case INPUT_NAMES.DRUMS.PLUS: drm.Plus = !drm.Plus; break;
+            }
+
+            return drm;
+        }
+
+        private void DRM_AnalogChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (Device == null || !isDrums)
+                return;
+
+            string tag = (sender as FrameworkElement)?.Tag as string;
+            if (string.IsNullOrEmpty(tag))
+                return;
+
+            Drums drm = (Drums)Device.State;
+            switch (tag)
+            {
+                case "Vel":
+                    drm.rawVelocity = (byte)Math.Round(e.NewValue);
+                    drm.velocity = drm.rawVelocity / 127f;
+                    break;
+                case "JoyX":
+                    drm.joystick.rawX = (int)Math.Round(e.NewValue);
+                    drm.joystick.Normalize();
+                    break;
+                case "JoyY":
+                    drm.joystick.rawY = (int)Math.Round(e.NewValue);
+                    drm.joystick.Normalize();
+                    break;
+            }
+
+            Device.State = drm;
         }
 
         private void TT_StopPlatter_Click(object sender, RoutedEventArgs e)
