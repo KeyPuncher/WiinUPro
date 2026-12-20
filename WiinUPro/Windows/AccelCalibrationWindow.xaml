@@ -116,7 +116,7 @@
                                 <TextBlock x:Name="lblMinX" Text="Min: 95" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
-                                        <Grid Margin="6,0">
+                                        <Grid>
                                             <Rectangle x:Name="invMinXLeft" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Left" Width="0"/>
                                             <Rectangle x:Name="invMinXRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
@@ -128,7 +128,7 @@
                                 <TextBlock x:Name="lblCenterX" Text="Center: 127" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
-                                        <Grid Margin="6,0">
+                                        <Grid>
                                             <Rectangle x:Name="invCenterXLeft" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Left" Width="0"/>
                                             <Rectangle x:Name="invCenterXRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
@@ -140,7 +140,7 @@
                                 <TextBlock x:Name="lblMaxX" Text="Max: 159" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
-                                        <Grid Margin="6,0">
+                                        <Grid>
                                             <Rectangle x:Name="invMaxXLeft" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Left" Width="0"/>
                                             <Rectangle x:Name="invMaxXRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
@@ -152,7 +152,7 @@
                                 <TextBlock x:Name="lblDeadX" Text="Deadzone: 0" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
-                                        <Grid Margin="6,0">
+                                        <Grid>
                                             <Rectangle x:Name="invDeadXRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
                                     </Border>
@@ -178,7 +178,7 @@
                                 <TextBlock x:Name="lblMinY" Text="Min: 95" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
-                                        <Grid Margin="6,0">
+                                        <Grid>
                                             <Rectangle x:Name="invMinYLeft" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Left" Width="0"/>
                                             <Rectangle x:Name="invMinYRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
@@ -190,7 +190,7 @@
                                 <TextBlock x:Name="lblCenterY" Text="Center: 127" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
-                                        <Grid Margin="6,0">
+                                        <Grid>
                                             <Rectangle x:Name="invCenterYLeft" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Left" Width="0"/>
                                             <Rectangle x:Name="invCenterYRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
@@ -202,7 +202,7 @@
                                 <TextBlock x:Name="lblMaxY" Text="Max: 159" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
-                                        <Grid Margin="6,0">
+                                        <Grid>
                                             <Rectangle x:Name="invMaxYLeft" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Left" Width="0"/>
                                             <Rectangle x:Name="invMaxYRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
@@ -214,7 +214,7 @@
                                 <TextBlock x:Name="lblDeadY" Text="Deadzone: 0" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
-                                        <Grid Margin="6,0">
+                                        <Grid>
                                             <Rectangle x:Name="invDeadYRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
                                     </Border>
@@ -240,7 +240,7 @@
                                 <TextBlock x:Name="lblMinZ" Text="Min: 95" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
-                                        <Grid Margin="6,0">
+                                        <Grid>
                                             <Rectangle x:Name="invMinZLeft" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Left" Width="0"/>
                                             <Rectangle x:Name="invMinZRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
@@ -252,7 +252,7 @@
                                 <TextBlock x:Name="lblCenterZ" Text="Center: 127" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
-                                        <Grid Margin="6,0">
+                                        <Grid>
                                             <Rectangle x:Name="invCenterZLeft" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Left" Width="0"/>
                                             <Rectangle x:Name="invCenterZRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
@@ -264,7 +264,7 @@
                                 <TextBlock x:Name="lblMaxZ" Text="Max: 159" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
-                                        <Grid Margin="6,0">
+                                        <Grid>
                                             <Rectangle x:Name="invMaxZLeft" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Left" Width="0"/>
                                             <Rectangle x:Name="invMaxZRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
@@ -276,7 +276,7 @@
                                 <TextBlock x:Name="lblDeadZ" Text="Deadzone: 0" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
-                                        <Grid Margin="6,0">
+                                        <Grid>
                                             <Rectangle x:Name="invDeadZRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
                                     </Border>

@@ -159,10 +159,17 @@ namespace WiinUPro.Windows
             System.Windows.Shapes.Rectangle rightOverlay)
         {
             double trackWidth = Math.Max(0, slider.ActualWidth - 14.0);
+            double fullWidth = Math.Max(0, slider.ActualWidth - 2.0);
             if (leftOverlay != null)
-                leftOverlay.Width = Math.Max(0, Math.Min(trackWidth, (validMin / fullMax) * trackWidth));
+            {
+                double w = validMin > 0 ? Math.Min(fullWidth, (validMin / fullMax) * trackWidth + 6.0) : 0;
+                leftOverlay.Width = Math.Max(0, w);
+            }
             if (rightOverlay != null)
-                rightOverlay.Width = Math.Max(0, Math.Min(trackWidth, ((fullMax - validMax) / fullMax) * trackWidth));
+            {
+                double w = validMax < fullMax ? Math.Min(fullWidth, ((fullMax - validMax) / fullMax) * trackWidth + 6.0) : 0;
+                rightOverlay.Width = Math.Max(0, w);
+            }
         }
 
         private static void ClampSliderToValidRange(object sender,
