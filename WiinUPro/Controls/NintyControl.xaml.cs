@@ -557,6 +557,7 @@ namespace WiinUPro
                 case ControllerType.ClassicControllerPro:
                 case ControllerType.Guitar:
                 case ControllerType.Drums:
+                case ControllerType.DrawTablet:
                 case ControllerType.TaikoDrum:
                 case ControllerType.TurnTable:
                     ResetAssignments();

@@ -96,6 +96,7 @@ namespace WiinUPro
                 if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
                 if (viewTurnTable.Visibility == Visibility.Visible) viewTurnTable.Visibility = Visibility.Collapsed;
                 if (viewDrums.Visibility == Visibility.Visible) viewDrums.Visibility = Visibility.Collapsed;
+                if (viewDrawTablet.Visibility == Visibility.Visible) viewDrawTablet.Visibility = Visibility.Collapsed;
                 viewGyroRow.Visibility = Visibility.Visible;
                 txtGyroStatus.Text = _motionPlusInitializationPending
                     ? "Motion Plus requires initialization"
@@ -119,6 +120,7 @@ namespace WiinUPro
                 if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
                 if (viewTurnTable.Visibility == Visibility.Visible) viewTurnTable.Visibility = Visibility.Collapsed;
                 if (viewDrums.Visibility == Visibility.Visible) viewDrums.Visibility = Visibility.Collapsed;
+                if (viewDrawTablet.Visibility == Visibility.Visible) viewDrawTablet.Visibility = Visibility.Collapsed;
                 if (viewGyroRow.Visibility != Visibility.Visible) viewGyroRow.Visibility = Visibility.Visible;
 
                 var mp = (WiimotePlus)state;
@@ -199,6 +201,7 @@ namespace WiinUPro
                 if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
                 if (viewTurnTable.Visibility == Visibility.Visible) viewTurnTable.Visibility = Visibility.Collapsed;
                 if (viewDrums.Visibility == Visibility.Visible) viewDrums.Visibility = Visibility.Collapsed;
+                if (viewDrawTablet.Visibility == Visibility.Visible) viewDrawTablet.Visibility = Visibility.Collapsed;
                 if (viewGyroRow.Visibility == Visibility.Visible) viewGyroRow.Visibility = Visibility.Collapsed;
 
                 var nun = (Nunchuk)state;
@@ -229,6 +232,7 @@ namespace WiinUPro
                 if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
                 if (viewTurnTable.Visibility == Visibility.Visible) viewTurnTable.Visibility = Visibility.Collapsed;
                 if (viewDrums.Visibility == Visibility.Visible) viewDrums.Visibility = Visibility.Collapsed;
+                if (viewDrawTablet.Visibility == Visibility.Visible) viewDrawTablet.Visibility = Visibility.Collapsed;
                 if (viewGyroRow.Visibility == Visibility.Visible) viewGyroRow.Visibility = Visibility.Collapsed;
 
                 var cc = (ClassicController)state;
@@ -273,6 +277,7 @@ namespace WiinUPro
                 if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
                 if (viewTurnTable.Visibility == Visibility.Visible) viewTurnTable.Visibility = Visibility.Collapsed;
                 if (viewDrums.Visibility == Visibility.Visible) viewDrums.Visibility = Visibility.Collapsed;
+                if (viewDrawTablet.Visibility == Visibility.Visible) viewDrawTablet.Visibility = Visibility.Collapsed;
                 if (viewGyroRow.Visibility == Visibility.Visible) viewGyroRow.Visibility = Visibility.Collapsed;
 
                 var ccp = (ClassicControllerPro)state;
@@ -312,6 +317,7 @@ namespace WiinUPro
                 if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
                 if (viewTurnTable.Visibility == Visibility.Visible) viewTurnTable.Visibility = Visibility.Collapsed;
                 if (viewDrums.Visibility == Visibility.Visible) viewDrums.Visibility = Visibility.Collapsed;
+                if (viewDrawTablet.Visibility == Visibility.Visible) viewDrawTablet.Visibility = Visibility.Collapsed;
                 if (viewGyroRow.Visibility == Visibility.Visible) viewGyroRow.Visibility = Visibility.Collapsed;
 
                 var gut = (Guitar)state;
@@ -353,6 +359,7 @@ namespace WiinUPro
                 if (viewTaikoDrum.Visibility != Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Visible;
                 if (viewTurnTable.Visibility == Visibility.Visible) viewTurnTable.Visibility = Visibility.Collapsed;
                 if (viewDrums.Visibility == Visibility.Visible) viewDrums.Visibility = Visibility.Collapsed;
+                if (viewDrawTablet.Visibility == Visibility.Visible) viewDrawTablet.Visibility = Visibility.Collapsed;
                 if (viewGyroRow.Visibility == Visibility.Visible) viewGyroRow.Visibility = Visibility.Collapsed;
 
                 var tak = (TaikoDrum)state;
@@ -372,6 +379,7 @@ namespace WiinUPro
                 if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
                 if (viewTurnTable.Visibility != Visibility.Visible) viewTurnTable.Visibility = Visibility.Visible;
                 if (viewDrums.Visibility == Visibility.Visible) viewDrums.Visibility = Visibility.Collapsed;
+                if (viewDrawTablet.Visibility == Visibility.Visible) viewDrawTablet.Visibility = Visibility.Collapsed;
                 if (viewGyroRow.Visibility == Visibility.Visible) viewGyroRow.Visibility = Visibility.Collapsed;
 
                 UpdateWiimoteVisual(tt.wiimote);
@@ -400,6 +408,7 @@ namespace WiinUPro
                 if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
                 if (viewTurnTable.Visibility == Visibility.Visible) viewTurnTable.Visibility = Visibility.Collapsed;
                 if (viewDrums.Visibility != Visibility.Visible) viewDrums.Visibility = Visibility.Visible;
+                if (viewDrawTablet.Visibility == Visibility.Visible) viewDrawTablet.Visibility = Visibility.Collapsed;
                 if (viewGyroRow.Visibility == Visibility.Visible) viewGyroRow.Visibility = Visibility.Collapsed;
 
                 UpdateWiimoteVisual(drm.wiimote);
@@ -414,6 +423,29 @@ namespace WiinUPro
                 Display(drmBtnPlus, drm.Plus);
 
                 drmJoystick.Margin = new Thickness(331 + drm.joystick.X * 16.0, 474 - drm.joystick.Y * 16.0, 0, 0);
+            }
+            else if (state is DrawTablet dt)
+            {
+                if (viewNunchuk.Visibility == Visibility.Visible) viewNunchuk.Visibility = Visibility.Collapsed;
+                if (viewClassicController.Visibility == Visibility.Visible) viewClassicController.Visibility = Visibility.Collapsed;
+                if (viewClassicControllerPro.Visibility == Visibility.Visible) viewClassicControllerPro.Visibility = Visibility.Collapsed;
+                if (viewGuitar.Visibility == Visibility.Visible) viewGuitar.Visibility = Visibility.Collapsed;
+                if (viewTaikoDrum.Visibility == Visibility.Visible) viewTaikoDrum.Visibility = Visibility.Collapsed;
+                if (viewTurnTable.Visibility == Visibility.Visible) viewTurnTable.Visibility = Visibility.Collapsed;
+                if (viewDrums.Visibility == Visibility.Visible) viewDrums.Visibility = Visibility.Collapsed;
+                if (viewDrawTablet.Visibility != Visibility.Visible) viewDrawTablet.Visibility = Visibility.Visible;
+                if (viewGyroRow.Visibility == Visibility.Visible) viewGyroRow.Visibility = Visibility.Collapsed;
+
+                UpdateWiimoteVisual(dt.wiimote);
+
+                Display(dtGlowTip, dt.Tip);
+                Display(dtGlowBtn1, dt.Btn1);
+                Display(dtGlowBtn2, dt.Btn2);
+
+                double px = 80.0 + (Math.Max(0, Math.Min(4095, dt.rawX)) / 4095.0) * 640.0 - 14.0;
+                double py = 100.0 + (Math.Max(0, Math.Min(4095, dt.rawY)) / 4095.0) * 400.0 - 14.0;
+                dtCursor.Margin = new Thickness(px, py, 0, 0);
+                dtCoordLabel.Text = $"X: {dt.rawX}  Y: {dt.rawY}  P: {dt.rawPressure}";
             }
         }
 
@@ -621,6 +653,12 @@ namespace WiinUPro
                 case INPUT_NAMES.GUITAR.DOWN: UpdateTooltipLine(gStick, tooltip, 3); break;
 
                 case INPUT_NAMES.TAIKO_DRUM.CENTER_LEFT: takL.ToolTip = tooltip; break;
+                case INPUT_NAMES.DRAW_TABLET.X: UpdateTooltipLine(dtPadArea, tooltip, 0); break;
+                case INPUT_NAMES.DRAW_TABLET.Y: UpdateTooltipLine(dtPadArea, tooltip, 1); break;
+                case INPUT_NAMES.DRAW_TABLET.PRESSURE: UpdateTooltipLine(dtPadArea, tooltip, 2); break;
+                case INPUT_NAMES.DRAW_TABLET.TIP: dtHitTip.ToolTip = tooltip; break;
+                case INPUT_NAMES.DRAW_TABLET.BTN1: dtHitBtn1.ToolTip = tooltip; break;
+                case INPUT_NAMES.DRAW_TABLET.BTN2: dtHitBtn2.ToolTip = tooltip; break;
                 case INPUT_NAMES.TAIKO_DRUM.CENTER_RIGHT: takR.ToolTip = tooltip; break;
                 case INPUT_NAMES.TAIKO_DRUM.RIM_LEFT: takRimL.ToolTip = tooltip; break;
                 case INPUT_NAMES.TAIKO_DRUM.RIM_RIGHT: takRimR.ToolTip = tooltip; break;
@@ -1390,6 +1428,38 @@ namespace WiinUPro
             if (glow != null) HighlightElement(glow, false);
         }
 
+        private FrameworkElement GetDrawTabletGlowElement(object sender)
+        {
+            if (sender == dtHitTip) return dtGlowTip;
+            if (sender == dtHitBtn1) return dtGlowBtn1;
+            if (sender == dtHitBtn2) return dtGlowBtn2;
+            return null;
+        }
+
+        private void DT_ButtonEnter(object sender, System.Windows.Input.MouseEventArgs e)
+        {
+            var glow = GetDrawTabletGlowElement(sender);
+            if (glow != null) HighlightElement(glow, true);
+        }
+
+        private void DT_ButtonLeave(object sender, System.Windows.Input.MouseEventArgs e)
+        {
+            var glow = GetDrawTabletGlowElement(sender);
+            if (glow != null) HighlightElement(glow, false);
+        }
+
+        private void OpenTabletMenu(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            var menu = new ContextMenu();
+            AddAxisMenuItem(menu, "X Axis (Pen X)", INPUT_NAMES.DRAW_TABLET.X);
+            AddAxisMenuItem(menu, "Y Axis (Pen Y)", INPUT_NAMES.DRAW_TABLET.Y);
+            AddAxisMenuItem(menu, "Pressure", INPUT_NAMES.DRAW_TABLET.PRESSURE);
+            menu.Items.Add(new Separator());
+            AddAxisMenuClearItem(menu, new[] { INPUT_NAMES.DRAW_TABLET.X, INPUT_NAMES.DRAW_TABLET.Y, INPUT_NAMES.DRAW_TABLET.PRESSURE });
+            menu.IsOpen = true;
+            e.Handled = true;
+        }
+
         private void OpenDrumsPadMenu(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
             var tag = (sender as FrameworkElement)?.Tag as string;
@@ -1788,6 +1858,7 @@ namespace WiinUPro
             if (_lastState is TaikoDrum td) return td.wiimote.accelerometer;
             if (_lastState is TurnTable tt) return tt.wiimote.accelerometer;
             if (_lastState is Drums drm) return drm.wiimote.accelerometer;
+            if (_lastState is DrawTablet dt) return dt.wiimote.accelerometer;
             return null;
         }
 

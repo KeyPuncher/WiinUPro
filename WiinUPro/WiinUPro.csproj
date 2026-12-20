@@ -653,6 +653,11 @@
     <Resource Include="Images\Controllers\Drums\drumsPlus.png" />
     <Resource Include="Images\Controllers\Drums\drumsRed.png" />
     <Resource Include="Images\Controllers\Drums\drumsYellow.png" />
+    <Resource Include="Images\Controllers\DrawTablet\tabletBase.png" />
+    <Resource Include="Images\Controllers\DrawTablet\tabletTip.png" />
+    <Resource Include="Images\Controllers\DrawTablet\tabletBtn1.png" />
+    <Resource Include="Images\Controllers\DrawTablet\tabletBtn2.png" />
+    <Resource Include="Images\Controllers\DrawTablet\tabletCursor.png" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Hardcodet.NotifyIcon.Wpf">

@@ -49,6 +49,7 @@
                 <ComboBoxItem Content="Motion Plus"/>
                 <ComboBoxItem Content="Turn Table"/>
                 <ComboBoxItem Content="Drums"/>
+                <ComboBoxItem Content="Draw Tablet"/>
             </ComboBox>
             <GroupBox HorizontalAlignment="Left" Height="84" Header="Infrared" Margin="10,305,0,0" VerticalAlignment="Top" Width="468">
                 <Grid>
@@ -241,6 +242,19 @@
                 <Slider HorizontalAlignment="Left" Margin="80,136,0,0" VerticalAlignment="Top" Width="156" Minimum="0" Maximum="63" Value="32" ValueChanged="DRM_AnalogChanged" Tag="JoyX"/>
                 <Label Content="Stick Y" HorizontalAlignment="Left" Margin="4,160,0,0" VerticalAlignment="Top"/>
                 <Slider HorizontalAlignment="Left" Margin="80,164,0,0" VerticalAlignment="Top" Width="156" Minimum="0" Maximum="63" Value="32" ValueChanged="DRM_AnalogChanged" Tag="JoyY"/>
+            </Grid>
+        </GroupBox>
+        <GroupBox x:Name="groupDrawTablet" Header="Drawsome Tablet" HorizontalAlignment="Left" Margin="155,10,0,0" VerticalAlignment="Top" Height="180" Width="260" Visibility="Hidden">
+            <Grid Margin="2">
+                <CheckBox Content="Tip" HorizontalAlignment="Left" Margin="8,8,0,0" VerticalAlignment="Top" Click="DT_BtnClicked" Tag="Tip"/>
+                <CheckBox Content="Btn 1" HorizontalAlignment="Left" Margin="76,8,0,0" VerticalAlignment="Top" Click="DT_BtnClicked" Tag="Btn1"/>
+                <CheckBox Content="Btn 2" HorizontalAlignment="Left" Margin="152,8,0,0" VerticalAlignment="Top" Click="DT_BtnClicked" Tag="Btn2"/>
+                <Label Content="Pen X" HorizontalAlignment="Left" Margin="4,40,0,0" VerticalAlignment="Top"/>
+                <Slider HorizontalAlignment="Left" Margin="72,44,0,0" VerticalAlignment="Top" Width="164" Minimum="0" Maximum="4095" Value="2048" ValueChanged="DT_AnalogChanged" Tag="X"/>
+                <Label Content="Pen Y" HorizontalAlignment="Left" Margin="4,72,0,0" VerticalAlignment="Top"/>
+                <Slider HorizontalAlignment="Left" Margin="72,76,0,0" VerticalAlignment="Top" Width="164" Minimum="0" Maximum="4095" Value="2048" ValueChanged="DT_AnalogChanged" Tag="Y"/>
+                <Label Content="Pressure" HorizontalAlignment="Left" Margin="4,104,0,0" VerticalAlignment="Top"/>
+                <Slider HorizontalAlignment="Left" Margin="72,108,0,0" VerticalAlignment="Top" Width="164" Minimum="0" Maximum="255" Value="0" ValueChanged="DT_AnalogChanged" Tag="P"/>
             </Grid>
         </GroupBox>
         <GroupBox x:Name="groupGyro" Header="Gyroscope" HorizontalAlignment="Left" Margin="155,119,0,0" VerticalAlignment="Top" Height="191" Width="320" Visibility="Hidden">

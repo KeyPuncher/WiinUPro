@@ -24,6 +24,7 @@ namespace WiinUPro.Windows
         bool isTaiko { get { return Device.State is TaikoDrum; } }
         bool isTurnTable { get { return Device.State is TurnTable; } }
         bool isDrums { get { return Device.State is Drums; } }
+        bool isDrawTablet { get { return Device.State is DrawTablet; } }
         bool isGCN { get { return Device.State is GameCubeAdapter; } }
         bool isWiiPlus { get { return Device.State is WiimotePlus; } }
 
@@ -78,6 +79,7 @@ namespace WiinUPro.Windows
                     groupTaiko.Visibility = Visibility.Hidden;
                     groupTurnTable.Visibility = Visibility.Hidden;
                     groupDrums.Visibility = Visibility.Hidden;
+                    groupDrawTablet.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
@@ -115,6 +117,7 @@ namespace WiinUPro.Windows
                     groupTaiko.Visibility = Visibility.Hidden;
                     groupTurnTable.Visibility = Visibility.Hidden;
                     groupDrums.Visibility = Visibility.Hidden;
+                    groupDrawTablet.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
@@ -155,6 +158,7 @@ namespace WiinUPro.Windows
                     groupTaiko.Visibility = Visibility.Hidden;
                     groupTurnTable.Visibility = Visibility.Hidden;
                     groupDrums.Visibility = Visibility.Hidden;
+                    groupDrawTablet.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
@@ -191,6 +195,7 @@ namespace WiinUPro.Windows
                     groupTaiko.Visibility = Visibility.Hidden;
                     groupTurnTable.Visibility = Visibility.Hidden;
                     groupDrums.Visibility = Visibility.Hidden;
+                    groupDrawTablet.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
@@ -220,6 +225,7 @@ namespace WiinUPro.Windows
                     groupTaiko.Visibility = Visibility.Hidden;
                     groupTurnTable.Visibility = Visibility.Hidden;
                     groupDrums.Visibility = Visibility.Hidden;
+                    groupDrawTablet.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
@@ -254,6 +260,7 @@ namespace WiinUPro.Windows
                     groupTaiko.Visibility = Visibility.Hidden;
                     groupTurnTable.Visibility = Visibility.Hidden;
                     groupDrums.Visibility = Visibility.Hidden;
+                    groupDrawTablet.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
 
@@ -278,6 +285,7 @@ namespace WiinUPro.Windows
                     groupTaiko.Visibility = Visibility.Visible;
                     groupTurnTable.Visibility = Visibility.Hidden;
                     groupDrums.Visibility = Visibility.Hidden;
+                    groupDrawTablet.Visibility = Visibility.Hidden;
                     groupGyro.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
@@ -309,6 +317,7 @@ namespace WiinUPro.Windows
                     groupTaiko.Visibility = Visibility.Hidden;
                     groupTurnTable.Visibility = Visibility.Visible;
                     groupDrums.Visibility = Visibility.Hidden;
+                    groupDrawTablet.Visibility = Visibility.Hidden;
                     groupGyro.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
@@ -338,6 +347,36 @@ namespace WiinUPro.Windows
                     groupTaiko.Visibility = Visibility.Hidden;
                     groupTurnTable.Visibility = Visibility.Hidden;
                     groupDrums.Visibility = Visibility.Visible;
+                    groupDrawTablet.Visibility = Visibility.Hidden;
+                    groupGyro.Visibility = Visibility.Hidden;
+                    gcnGrid.Visibility = Visibility.Hidden;
+                    break;
+
+                case ControllerType.DrawTablet:
+                    if (init || Device.State == null || !isDrawTablet)
+                    {
+                        var dtWiiAcc = Calibrations.None.WiimoteRaw.accelerometer;
+                        dtWiiAcc.rawX = dtWiiAcc.centerX;
+                        dtWiiAcc.rawY = dtWiiAcc.centerY;
+                        dtWiiAcc.rawZ = dtWiiAcc.centerZ;
+                        var dt = new DrawTablet();
+                        dt.SetCalibration(Calibrations.CalibrationPreset.Default);
+                        dt.rawX = 2048;
+                        dt.rawY = 2048;
+                        dt.wiimote = new Wiimote { accelerometer = dtWiiAcc };
+                        Device.State = dt;
+                    }
+                    groupCore.Visibility = Visibility.Visible;
+                    wiimoteGrid.Visibility = Visibility.Visible;
+                    groupNun.Visibility = Visibility.Hidden;
+                    groupPad.Visibility = Visibility.Hidden;
+                    groupSticks.Visibility = Visibility.Hidden;
+                    groupTriggers.Visibility = Visibility.Hidden;
+                    groupGuitar.Visibility = Visibility.Hidden;
+                    groupTaiko.Visibility = Visibility.Hidden;
+                    groupTurnTable.Visibility = Visibility.Hidden;
+                    groupDrums.Visibility = Visibility.Hidden;
+                    groupDrawTablet.Visibility = Visibility.Visible;
                     groupGyro.Visibility = Visibility.Hidden;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
@@ -368,6 +407,7 @@ namespace WiinUPro.Windows
                     groupTaiko.Visibility = Visibility.Hidden;
                     groupTurnTable.Visibility = Visibility.Hidden;
                     groupDrums.Visibility = Visibility.Hidden;
+                    groupDrawTablet.Visibility = Visibility.Hidden;
                     groupGyro.Visibility = Visibility.Visible;
                     gcnGrid.Visibility = Visibility.Hidden;
                     break;
@@ -1724,6 +1764,37 @@ namespace WiinUPro.Windows
             }
         }
         #endregion
+
+        private void DT_BtnClicked(object sender, RoutedEventArgs e)
+        {
+            if (isDrawTablet && sender is CheckBox cb)
+            {
+                var dt = (DrawTablet)Device.State;
+                bool pressed = cb.IsChecked ?? false;
+                switch (cb.Tag?.ToString())
+                {
+                    case "Tip": dt.Tip = pressed; break;
+                    case "Btn1": dt.Btn1 = pressed; break;
+                    case "Btn2": dt.Btn2 = pressed; break;
+                }
+                Device.State = dt;
+            }
+        }
+
+        private void DT_AnalogChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (Device != null && isDrawTablet && sender is Slider s)
+            {
+                var dt = (DrawTablet)Device.State;
+                switch (s.Tag?.ToString())
+                {
+                    case "X": dt.rawX = (int)Math.Round(s.Value); break;
+                    case "Y": dt.rawY = (int)Math.Round(s.Value); break;
+                    case "P": dt.rawPressure = (byte)Math.Round(s.Value); break;
+                }
+                Device.State = dt;
+            }
+        }
 
         private void WiimoteExtensionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
         {

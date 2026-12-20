@@ -306,6 +306,16 @@ namespace NintrollerLib
             public const string RIGHT = "ttRIGHT";
         }
 
+        public static class DRAW_TABLET
+        {
+            public const string X = "dtX";
+            public const string Y = "dtY";
+            public const string PRESSURE = "dtP";
+            public const string TIP = "dtTIP";
+            public const string BTN1 = "dtB1";
+            public const string BTN2 = "dtB2";
+        }
+
         public static class MOTION_PLUS
         {
             public const string PREFIX = "mp";

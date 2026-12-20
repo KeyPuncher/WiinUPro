@@ -401,5 +401,25 @@
                 </Grid>
             </Canvas>
         </Viewbox>
+        <Viewbox x:Name="viewDrawTablet" Width="700" Visibility="Collapsed">
+            <Canvas Width="800" Height="640" Background="Transparent">
+                <Grid>
+                    <Image Source="/WiinUPro;component/Images/Controllers/DrawTablet/tabletBase.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="800" Height="640" IsHitTestVisible="False"/>
+                    <!-- Non-hit-testable glow artwork overlays -->
+                    <Image x:Name="dtGlowTip" Source="/WiinUPro;component/Images/Controllers/DrawTablet/tabletTip.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="800" Height="640" Opacity="0" IsHitTestVisible="False"/>
+                    <Image x:Name="dtGlowBtn1" Source="/WiinUPro;component/Images/Controllers/DrawTablet/tabletBtn1.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="800" Height="640" Opacity="0" IsHitTestVisible="False"/>
+                    <Image x:Name="dtGlowBtn2" Source="/WiinUPro;component/Images/Controllers/DrawTablet/tabletBtn2.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="800" Height="640" Opacity="0" IsHitTestVisible="False"/>
+                    <!-- Active drawing plane (X/Y/Pressure coordinate menu) -->
+                    <Rectangle x:Name="dtPadArea" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="80,100,0,0" Width="640" Height="400" RadiusX="14" RadiusY="14" Fill="Transparent" MouseLeftButtonUp="OpenTabletMenu" MouseRightButtonUp="OpenTabletMenu" Tag="dtPad" ToolTip="X: UNSET&#x0a;Y: UNSET&#x0a;Pressure: UNSET"/>
+                    <Image x:Name="dtCursor" Source="/WiinUPro;component/Images/Controllers/DrawTablet/tabletCursor.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="386,286,0,0" Width="28" Height="28" IsHitTestVisible="False"/>
+                    <!-- Pressure readout -->
+                    <TextBlock x:Name="dtCoordLabel" Text="X: 2048  Y: 2048  P: 0" Foreground="#FFCBD5E1" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="430,537,0,0" IsHitTestVisible="False"/>
+                    <!-- Stylus button exact-bounds hit shapes -->
+                    <Rectangle x:Name="dtHitTip" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="148,538,0,0" Width="42" Height="20" RadiusX="8" RadiusY="8" Fill="Transparent" MouseEnter="DT_ButtonEnter" MouseLeave="DT_ButtonLeave" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="dtTIP" ToolTip="UNSET"/>
+                    <Rectangle x:Name="dtHitBtn1" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="236,535,0,0" Width="76" Height="26" RadiusX="10" RadiusY="10" Fill="Transparent" MouseEnter="DT_ButtonEnter" MouseLeave="DT_ButtonLeave" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="dtB1" ToolTip="UNSET"/>
+                    <Rectangle x:Name="dtHitBtn2" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="328,535,0,0" Width="76" Height="26" RadiusX="10" RadiusY="10" Fill="Transparent" MouseEnter="DT_ButtonEnter" MouseLeave="DT_ButtonLeave" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="dtB2" ToolTip="UNSET"/>
+                </Grid>
+            </Canvas>
+        </Viewbox>
     </StackPanel>
 </local:BaseControl>
