@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 16
-VisualStudioVersion = 16.0.36324.18
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36301.6 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WiinUSoft", "WiinUSoft\WiinUSoft.csproj", "{4ED3CDAC-B467-497B-A80D-AAB4A395A7EE}"
 EndProject
@@ -26,14 +26,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docs", "Docs", "{A4E83EC0-1
 	ProjectSection(SolutionItems) = preProject
 		LICENSE.txt = LICENSE.txt
 		README.md = README.md
+		WiinUSoft\ReadMe.txt = WiinUSoft\ReadMe.txt
 	EndProjectSection
 EndProject
 Global
-	GlobalSection(SharedMSBuildProjectFiles) = preSolution
-		Shared\Shared.projitems*{123cebe5-8d00-4ccb-906e-ac69e0a57219}*SharedItemsImports = 13
-		Shared\Shared.projitems*{4ed3cdac-b467-497b-a80d-aab4a395a7ee}*SharedItemsImports = 4
-		Shared\Shared.projitems*{6551dfe7-aeec-4bf9-beed-58ff87388fd0}*SharedItemsImports = 4
-	EndGlobalSection
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
@@ -65,5 +61,10 @@ Global
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {68AE86D1-0214-40CA-9558-D4A5F2A4F9BB}
+	EndGlobalSection
+	GlobalSection(SharedMSBuildProjectFiles) = preSolution
+		Shared\Shared.projitems*{123cebe5-8d00-4ccb-906e-ac69e0a57219}*SharedItemsImports = 13
+		Shared\Shared.projitems*{4ed3cdac-b467-497b-a80d-aab4a395a7ee}*SharedItemsImports = 4
+		Shared\Shared.projitems*{6551dfe7-aeec-4bf9-beed-58ff87388fd0}*SharedItemsImports = 4
 	EndGlobalSection
 EndGlobal

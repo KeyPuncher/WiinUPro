@@ -1,6 +1,6 @@
 ;Inno Setup 6
 #define MyAppName "WiinUSoft"
-#define MyAppVersion "3.5"
+#define MyAppVersion "3.6"
 #define MyAppPublisher "Justin Keys"
 #define MyAppURL "https://github.com/KeyPuncher/WiinUPro/releases"
 #define MyAppExeName "WiinUSoft.exe"
@@ -22,10 +22,10 @@ DefaultGroupName={#MyAppName}
 DisableDirPage=auto
 AllowNoIcons=yes
 OutputDir=.\
-OutputBaseFilename=wiinusoft_setup
+OutputBaseFilename=wiinusoft_{#MyAppVersion}_setup
 Compression=lzma
 SolidCompression=yes
-ArchitecturesInstallIn64BitMode=x64
+ArchitecturesInstallIn64BitMode=x64compatible
 WizardStyle=modern
 WizardSmallImageFile=WiinUSoft.bmp
 
@@ -68,7 +68,6 @@ Name: "xbox"; Description: "Xbox 360 Controller Driver (Required on Windows XP, 
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
-Name: "quicklaunchicon"; Description: "{cm:CreateQuickLaunchIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked; OnlyBelowVersion: 0,6.1
 
 [Files]
 Source: "..\WiinUSoft\bin\Release\WiinUSoft.exe"; DestDir: "{app}"; Components: main; Flags: ignoreversion
@@ -89,7 +88,6 @@ Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
 Name: "{group}\ReadMe"; Filename: "{app}\ReadMe.txt"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 Name: "{commondesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
-Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: quicklaunchicon
 
 [Run]
 Filename: "{app}\SCP_Driver\ScpDriver.exe"; Components: scp
@@ -97,7 +95,7 @@ Filename: "{app}\Xbox360Driver.exe"; Components: xbox;
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
-Filename: "{app}\SCP_Driver\ScpDriver.exe"; Components: scp
+Filename: "{app}\SCP_Driver\ScpDriver.exe"; Components: scp; RunOnceId: "UninstallScpDriver"
 
 [Code]
 /////////////////////////////////////////////////////////////////////

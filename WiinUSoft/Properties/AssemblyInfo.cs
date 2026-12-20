@@ -10,7 +10,7 @@ using System.Windows;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
 [assembly: AssemblyProduct("WiinUSoft")]
-[assembly: AssemblyCopyright("Copyright © 2014 - 2023")]
+[assembly: AssemblyCopyright("Copyright © 2014 - 2026s")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
@@ -46,5 +46,5 @@ using System.Windows;
 //      Patch Number
 //      Revision <- Updated by pre-build script using git commit count.
 //
-[assembly: AssemblyVersion("3.6.1.827")]
-[assembly: AssemblyFileVersion("3.6.1.827")]
+[assembly: AssemblyVersion("3.6.1.834")]
+[assembly: AssemblyFileVersion("3.6.1.834")]
