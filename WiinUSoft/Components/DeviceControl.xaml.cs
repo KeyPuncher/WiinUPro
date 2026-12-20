@@ -45,7 +45,7 @@ namespace WiinUSoft
         internal bool           identifying = false;
         internal string         dName = "";
         internal System.Threading.Timer updateTimer;
-        private System.Windows.Threading.DispatcherTimer batteryTimer;
+        private DateTime lastBatteryRequestUtc = DateTime.MinValue;
 #if DEBUG
         private bool useDebugOutput = false;
         private XInputDebugWindow debugWindow;
@@ -75,7 +75,10 @@ namespace WiinUSoft
                     device.StateUpdate += device_StateChange;
                     device.LowBattery += device_LowBattery;
                     device.BatteryChange += device_BatteryChange;
-                    StartBatteryPolling();
+                    if (device.BatteryPercent > 0)
+                    {
+                        UpdateBatteryLabel(device.BatteryPercent);
+                    }
                 }
             }
         }
@@ -175,7 +178,7 @@ namespace WiinUSoft
 
         public void Detatch()
         {
-            batteryTimer?.Stop();
+            lastBatteryRequestUtc = DateTime.MinValue;
             device?.StopReading();
             holder?.Close();
             Dispatcher.BeginInvoke(
@@ -321,6 +324,7 @@ namespace WiinUSoft
             }
 
             this.DeviceType = e.controllerType;
+            RequestBatteryStatusIfStale(TimeSpan.Zero);
             Application.Current.Dispatcher.BeginInvoke(
                 DispatcherPriority.Background,
                 new Action(() => {
@@ -335,41 +339,35 @@ namespace WiinUSoft
             SetBatteryStatus(e.batteryLevel == BatteryStatus.Low || e.batteryLevel == BatteryStatus.VeryLow);
         }
 
-        private void StartBatteryPolling()
+        public void RequestBatteryStatusIfStale(TimeSpan minInterval)
         {
-            if (batteryTimer == null)
-            {
-                batteryTimer = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Background);
-                batteryTimer.Tick += (s, e) =>
-                {
-                    if (batteryTimer.Interval != TimeSpan.FromSeconds(30))
-                    {
-                        batteryTimer.Interval = TimeSpan.FromSeconds(30);
-                    }
+            if (device == null || !device.Connected)
+                return;
 
-                    if (device != null && device.Connected)
-                    {
-                        device.GetStatus();
-                    }
-                };
-            }
+            if (DateTime.UtcNow - lastBatteryRequestUtc < minInterval)
+                return;
 
-            batteryTimer.Interval = TimeSpan.FromSeconds(2);
-            batteryTimer.Start();
+            lastBatteryRequestUtc = DateTime.UtcNow;
+            device.GetStatus();
         }
 
-        void device_BatteryChange(object sender, BatteryChangeEventArgs e)
+        private void UpdateBatteryLabel(int rawPercent)
         {
             Dispatcher.BeginInvoke(
                 System.Windows.Threading.DispatcherPriority.Background,
                 new Action(() =>
                 {
-                    int percent = Math.Max(0, Math.Min(100, e.percent));
+                    int percent = Math.Max(0, Math.Min(100, rawPercent));
                     labelBattery.Content = percent + "%";
                     labelBattery.Foreground = percent <= 20
                         ? Brushes.Red
                         : new SolidColorBrush(Color.FromRgb(0x22, 0x22, 0x22));
                 }));
+        }
+
+        void device_BatteryChange(object sender, BatteryChangeEventArgs e)
+        {
+            UpdateBatteryLabel(e.percent);
         }
 
         void device_StateChange(object sender, NintrollerStateEventArgs e)

@@ -220,6 +220,18 @@ namespace WiinUSoft
             }
         }
 
+        private void Window_Activated(object sender, EventArgs e)
+        {
+            if (deviceList == null)
+                return;
+
+            var minInterval = TimeSpan.FromSeconds(30);
+            foreach (var d in deviceList)
+            {
+                d?.RequestBatteryStatusIfStale(minInterval);
+            }
+        }
+
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             try
