@@ -206,6 +206,12 @@ namespace Shared
                     State = udtState;
                     break;
 
+                case ControllerType.BalanceBoard:
+                    var bbState = new BalanceBoard();
+                    bbState.SetCalibration(Calibrations.CalibrationPreset.Default);
+                    State = bbState;
+                    break;
+
                 case ControllerType.MotionPlus:
                     var mpState = new WiimotePlus();
                     mpState.SetCalibration(Calibrations.CalibrationPreset.Default);
@@ -1227,6 +1233,18 @@ namespace Shared
                     if (!dt.Btn1) buf[5] |= 0x02;
                     if (!dt.Btn2) buf[5] |= 0x01;
                 }
+            }
+            else if (DeviceType == ControllerType.BalanceBoard)
+            {
+                var bb = (BalanceBoard)State;
+                buf[0] = (byte)(bb.rawTR >> 8);
+                buf[1] = (byte)(bb.rawTR & 0xFF);
+                buf[2] = (byte)(bb.rawBR >> 8);
+                buf[3] = (byte)(bb.rawBR & 0xFF);
+                buf[4] = (byte)(bb.rawTL >> 8);
+                buf[5] = (byte)(bb.rawTL & 0xFF);
+                buf[6] = (byte)(bb.rawBL >> 8);
+                buf[7] = (byte)(bb.rawBL & 0xFF);
             }
 
             return buf;
