@@ -7,8 +7,12 @@
         Background="{StaticResource BackgroundMain}"
         WindowStartupLocation="CenterOwner">
     <Window.Resources>
-        <!-- Same as BasicSliderStyle, with a transparent track background so the valid/invalid range bar renders cleanly inside the track beneath the thumb -->
-        <Style x:Key="RangeOverlaySliderStyle" TargetType="{x:Type Slider}" BasedOn="{StaticResource BasicSliderStyle}">
+        <!-- Standalone style so BasicSliderStyle's Orientation trigger does not override our transparent track template -->
+        <SolidColorBrush x:Key="InvalidRangeBrush" Color="{StaticResource RedDark}"/>
+        <Style x:Key="RangeOverlaySliderStyle" TargetType="{x:Type Slider}">
+            <Setter Property="Foreground" Value="{StaticResource Outline}"/>
+            <Setter Property="MinWidth" Value="104"/>
+            <Setter Property="MinHeight" Value="21"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type Slider}">
@@ -113,8 +117,8 @@
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
                                         <Grid Margin="6,0">
-                                            <Rectangle x:Name="invMinXLeft" Fill="#FF8D99A0" HorizontalAlignment="Left" Width="0"/>
-                                            <Rectangle x:Name="invMinXRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                            <Rectangle x:Name="invMinXLeft" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Left" Width="0"/>
+                                            <Rectangle x:Name="invMinXRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
                                     </Border>
                                     <Slider x:Name="sliderMinX" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
@@ -125,8 +129,8 @@
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
                                         <Grid Margin="6,0">
-                                            <Rectangle x:Name="invCenterXLeft" Fill="#FF8D99A0" HorizontalAlignment="Left" Width="0"/>
-                                            <Rectangle x:Name="invCenterXRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                            <Rectangle x:Name="invCenterXLeft" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Left" Width="0"/>
+                                            <Rectangle x:Name="invCenterXRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
                                     </Border>
                                     <Slider x:Name="sliderCenterX" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
@@ -137,8 +141,8 @@
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
                                         <Grid Margin="6,0">
-                                            <Rectangle x:Name="invMaxXLeft" Fill="#FF8D99A0" HorizontalAlignment="Left" Width="0"/>
-                                            <Rectangle x:Name="invMaxXRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                            <Rectangle x:Name="invMaxXLeft" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Left" Width="0"/>
+                                            <Rectangle x:Name="invMaxXRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
                                     </Border>
                                     <Slider x:Name="sliderMaxX" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
@@ -149,7 +153,7 @@
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
                                         <Grid Margin="6,0">
-                                            <Rectangle x:Name="invDeadXRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                            <Rectangle x:Name="invDeadXRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
                                     </Border>
                                     <Slider x:Name="sliderDeadX" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
@@ -175,8 +179,8 @@
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
                                         <Grid Margin="6,0">
-                                            <Rectangle x:Name="invMinYLeft" Fill="#FF8D99A0" HorizontalAlignment="Left" Width="0"/>
-                                            <Rectangle x:Name="invMinYRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                            <Rectangle x:Name="invMinYLeft" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Left" Width="0"/>
+                                            <Rectangle x:Name="invMinYRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
                                     </Border>
                                     <Slider x:Name="sliderMinY" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
@@ -187,8 +191,8 @@
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
                                         <Grid Margin="6,0">
-                                            <Rectangle x:Name="invCenterYLeft" Fill="#FF8D99A0" HorizontalAlignment="Left" Width="0"/>
-                                            <Rectangle x:Name="invCenterYRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                            <Rectangle x:Name="invCenterYLeft" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Left" Width="0"/>
+                                            <Rectangle x:Name="invCenterYRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
                                     </Border>
                                     <Slider x:Name="sliderCenterY" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
@@ -199,8 +203,8 @@
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
                                         <Grid Margin="6,0">
-                                            <Rectangle x:Name="invMaxYLeft" Fill="#FF8D99A0" HorizontalAlignment="Left" Width="0"/>
-                                            <Rectangle x:Name="invMaxYRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                            <Rectangle x:Name="invMaxYLeft" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Left" Width="0"/>
+                                            <Rectangle x:Name="invMaxYRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
                                     </Border>
                                     <Slider x:Name="sliderMaxY" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
@@ -211,7 +215,7 @@
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
                                         <Grid Margin="6,0">
-                                            <Rectangle x:Name="invDeadYRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                            <Rectangle x:Name="invDeadYRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
                                     </Border>
                                     <Slider x:Name="sliderDeadY" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
@@ -237,8 +241,8 @@
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
                                         <Grid Margin="6,0">
-                                            <Rectangle x:Name="invMinZLeft" Fill="#FF8D99A0" HorizontalAlignment="Left" Width="0"/>
-                                            <Rectangle x:Name="invMinZRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                            <Rectangle x:Name="invMinZLeft" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Left" Width="0"/>
+                                            <Rectangle x:Name="invMinZRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
                                     </Border>
                                     <Slider x:Name="sliderMinZ" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
@@ -249,8 +253,8 @@
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
                                         <Grid Margin="6,0">
-                                            <Rectangle x:Name="invCenterZLeft" Fill="#FF8D99A0" HorizontalAlignment="Left" Width="0"/>
-                                            <Rectangle x:Name="invCenterZRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                            <Rectangle x:Name="invCenterZLeft" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Left" Width="0"/>
+                                            <Rectangle x:Name="invCenterZRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
                                     </Border>
                                     <Slider x:Name="sliderCenterZ" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
@@ -261,8 +265,8 @@
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
                                         <Grid Margin="6,0">
-                                            <Rectangle x:Name="invMaxZLeft" Fill="#FF8D99A0" HorizontalAlignment="Left" Width="0"/>
-                                            <Rectangle x:Name="invMaxZRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                            <Rectangle x:Name="invMaxZLeft" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Left" Width="0"/>
+                                            <Rectangle x:Name="invMaxZRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
                                     </Border>
                                     <Slider x:Name="sliderMaxZ" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
@@ -273,7 +277,7 @@
                                 <Grid SizeChanged="RangeBar_SizeChanged">
                                     <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
                                         <Grid Margin="6,0">
-                                            <Rectangle x:Name="invDeadZRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                            <Rectangle x:Name="invDeadZRight" Fill="{StaticResource InvalidRangeBrush}" HorizontalAlignment="Right" Width="0"/>
                                         </Grid>
                                     </Border>
                                     <Slider x:Name="sliderDeadZ" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
