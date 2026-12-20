@@ -1968,6 +1968,7 @@ namespace NintrollerLib
                 wasConnected = _connected;
                 _reading = false;
                 _connected = false;
+                _lastBatteryPercent = -1;
             }
 
             if (wasConnected && _stream != null && _currentType != ControllerType.Other)

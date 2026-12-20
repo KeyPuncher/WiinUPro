@@ -324,6 +324,10 @@ namespace WiinUSoft
             }
 
             this.DeviceType = e.controllerType;
+            if (device != null && device.BatteryPercent > 0)
+            {
+                UpdateBatteryLabel(device.BatteryPercent);
+            }
             RequestBatteryStatusIfStale(TimeSpan.Zero);
             Application.Current.Dispatcher.BeginInvoke(
                 DispatcherPriority.Background,
