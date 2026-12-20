@@ -201,6 +201,14 @@ namespace NintrollerLib
                         }
                     }
                 }
+                else if (component.StartsWith("vel"))
+                {
+                    string[] velConfig = component.Split(new char[] { '|' });
+                    if (velConfig.Length > 1 && float.TryParse(velConfig[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float med))
+                        mediumThreshold = med;
+                    if (velConfig.Length > 2 && float.TryParse(velConfig[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float hard))
+                        hardThreshold = hard;
+                }
             }
         }
 
@@ -217,6 +225,9 @@ namespace NintrollerLib
             sb.Append("|"); sb.Append(joystick.minY);
             sb.Append("|"); sb.Append(joystick.maxY);
             sb.Append("|"); sb.Append(joystick.deadY);
+            sb.Append(":vel");
+            sb.Append("|"); sb.Append(EffectiveMediumThreshold.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
+            sb.Append("|"); sb.Append(EffectiveHardThreshold.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
             return sb.ToString();
         }
 

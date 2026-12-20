@@ -33,6 +33,7 @@ namespace WiinUPro
         internal Shared.DeviceInfo _info;           // Info on this device, HID path, Type
 
         internal ScpDirector _scp;                  // Quick reference to SCP Director
+        private DrumsVelocityConfig? _loadedDrumsVelocity;
         internal Dictionary<string, AssignmentCollection>[] _assignments;
 
         private bool[] _rumbleSubscriptions = new bool[4];
@@ -509,6 +510,15 @@ namespace WiinUPro
                         if (App.LoadFromFile<Accelerometer>(calibrationFile.Value, out loadedNunAcc))
                             nunCalibration.accelerometer.Calibrate(loadedNunAcc);
                         break;
+
+                    case App.CAL_DRM_VELOCITY:
+                        DrumsVelocityConfig loadedVel;
+                        if (App.LoadFromFile<DrumsVelocityConfig>(calibrationFile.Value, out loadedVel))
+                        {
+                            _nintroller.SetDrumsVelocityThresholds(loadedVel.medium, loadedVel.hard);
+                            _loadedDrumsVelocity = loadedVel;
+                        }
+                        break;
                 }
             }
 
@@ -570,6 +580,15 @@ namespace WiinUPro
                     ((WiiControl)_controller).OnGyroInitialize += _nintroller.InitializeMotionPlus;
                     ((WiiControl)_controller).OnGyroRezero += _nintroller.RezeroMotionPlus;
                     ((WiiControl)_controller).OnDrumsVelocityChanged += _nintroller.SetDrumsVelocityThresholds;
+                    ((WiiControl)_controller).OnDrumsVelocitySaved += (med, hard, file) =>
+                    {
+                        _nintroller.SetDrumsVelocityThresholds(med, hard);
+                        AppPrefs.Instance.PromptToSaveCalibration(_info.DevicePath, App.CAL_DRM_VELOCITY, file);
+                    };
+                    if (_loadedDrumsVelocity.HasValue)
+                    {
+                        ((WiiControl)_controller).SetDrumsVelocityUI(_loadedDrumsVelocity.Value.medium, _loadedDrumsVelocity.Value.hard);
+                    }
                     break;
 
                 case ControllerType.Other:

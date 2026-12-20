@@ -35,6 +35,7 @@ namespace WiinUPro
         internal const string IR_CAL_FILTER    = "IR Calibration|*.irc";
         internal const string GYRO_CAL_FILTER  = "Gyro Calibration|*.gyr";
         internal const string ACC_CAL_FILTER   = "Accelerometer Calibration|*.acc";
+        internal const string DRUMS_VEL_FILTER = "Drums Velocity Calibration|*.vel";
 
         internal const string CAL_NUN_JOYSTICK  = "nJoy";
         internal const string CAL_CC_LJOYSTICK  = "ccJoyL";
@@ -55,6 +56,7 @@ namespace WiinUPro
         internal const string CAL_WII_GYRO      = "mpGyro";
         internal const string CAL_WII_ACC       = "wTILT";
         internal const string CAL_NUN_ACC       = "nTILT";
+        internal const string CAL_DRM_VELOCITY  = "drmVel";
 
 
         public static bool SaveToFile<T>(string file, T data)

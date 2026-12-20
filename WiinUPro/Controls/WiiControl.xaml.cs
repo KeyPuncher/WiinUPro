@@ -9,6 +9,12 @@ using Shared;
 
 namespace WiinUPro
 {
+    public struct DrumsVelocityConfig
+    {
+        public float medium;
+        public float hard;
+    }
+
     /// <summary>
     /// Interaction logic for WiiControl.xaml
     /// </summary>
@@ -29,6 +35,7 @@ namespace WiinUPro
         public event Action OnGyroInitialize;
         public event Action OnGyroRezero;
         public event Action<float, float> OnDrumsVelocityChanged;
+        public event Action<float, float, string> OnDrumsVelocitySaved;
 
         protected string _calibrationTarget;
         protected Windows.JoyCalibrationWindow _openJoyWindow;
@@ -1401,7 +1408,7 @@ namespace WiinUPro
 
         private void DRM_VelocitySliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
-            if (drmVelMedSlider == null || drmVelHardSlider == null)
+            if (!IsLoaded || drmVelMedSlider == null || drmVelHardSlider == null)
                 return;
 
             int med = (int)Math.Round(drmVelMedSlider.Value);
@@ -1425,6 +1432,53 @@ namespace WiinUPro
             if (drmVelHardLabel != null) drmVelHardLabel.Text = hard.ToString();
 
             OnDrumsVelocityChanged?.Invoke(med / 127f, hard / 127f);
+        }
+
+        public void SetDrumsVelocityUI(float med, float hard)
+        {
+            int medVal = Math.Max(1, Math.Min(125, (int)Math.Round(med * 127f)));
+            int hardVal = Math.Max(medVal + 1, Math.Min(127, (int)Math.Round(hard * 127f)));
+            drmVelMedSlider.Value = medVal;
+            drmVelHardSlider.Value = hardVal;
+            drmVelMedLabel.Text = medVal.ToString();
+            drmVelHardLabel.Text = hardVal.ToString();
+        }
+
+        private void DRM_SaveVelocity_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                FileName = "drums_velocity",
+                DefaultExt = ".vel",
+                Filter = App.DRUMS_VEL_FILTER
+            };
+            if (dialog.ShowDialog() == true)
+            {
+                float med = (float)(drmVelMedSlider.Value / 127.0);
+                float hard = (float)(drmVelHardSlider.Value / 127.0);
+                var data = new DrumsVelocityConfig { medium = med, hard = hard };
+                if (App.SaveToFile(dialog.FileName, data))
+                {
+                    OnDrumsVelocitySaved?.Invoke(med, hard, dialog.FileName);
+                }
+            }
+        }
+
+        private void DRM_LoadVelocity_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                DefaultExt = ".vel",
+                Filter = App.DRUMS_VEL_FILTER
+            };
+            if (dialog.ShowDialog() == true && dialog.CheckFileExists)
+            {
+                if (App.LoadFromFile<DrumsVelocityConfig>(dialog.FileName, out var data))
+                {
+                    SetDrumsVelocityUI(data.medium, data.hard);
+                    OnDrumsVelocitySaved?.Invoke(data.medium, data.hard, dialog.FileName);
+                }
+            }
         }
 
         private void TT_ButtonEnter(object sender, System.Windows.Input.MouseEventArgs e)
