@@ -1271,7 +1271,50 @@ namespace NintrollerLib
                                 
                                 // set Report
                                 ApplyReportingType(applyReport, continuiousReporting);
+
+                                if (newType == ControllerType.BalanceBoard)
+                                {
+                                    _readType = ReadReportType.BalanceBoardCalibrationA;
+                                    ReadMemory(0x04A40024, 16);
+                                }
                             }
+                            break;
+
+                        case ReadReportType.BalanceBoardCalibrationA:
+                            if (!noError || report.Length < 22)
+                                Log("Balance Board calibration part A read failed");
+                            else if (_state is BalanceBoard bbA)
+                            {
+                                bbA.cal0TR = (ushort)((report[6] << 8) | report[7]);
+                                bbA.cal0BR = (ushort)((report[8] << 8) | report[9]);
+                                bbA.cal0TL = (ushort)((report[10] << 8) | report[11]);
+                                bbA.cal0BL = (ushort)((report[12] << 8) | report[13]);
+                                bbA.cal17TR = (ushort)((report[14] << 8) | report[15]);
+                                bbA.cal17BR = (ushort)((report[16] << 8) | report[17]);
+                                bbA.cal17TL = (ushort)((report[18] << 8) | report[19]);
+                                bbA.cal17BL = (ushort)((report[20] << 8) | report[21]);
+                                bbA.Recalculate();
+                                _state = bbA;
+                            }
+                            _readType = ReadReportType.BalanceBoardCalibrationB;
+                            ReadMemory(0x04A40034, 8);
+                            break;
+
+                        case ReadReportType.BalanceBoardCalibrationB:
+                            if (!noError || report.Length < 14)
+                                Log("Balance Board calibration part B read failed");
+                            else if (_state is BalanceBoard bbB)
+                            {
+                                bbB.cal34TR = (ushort)((report[6] << 8) | report[7]);
+                                bbB.cal34BR = (ushort)((report[8] << 8) | report[9]);
+                                bbB.cal34TL = (ushort)((report[10] << 8) | report[11]);
+                                bbB.cal34BL = (ushort)((report[12] << 8) | report[13]);
+                                bbB.hasCalibration = bbB.cal17TR > bbB.cal0TR && bbB.cal34TR > bbB.cal17TR;
+                                bbB.Recalculate();
+                                _state = bbB;
+                                Log("Balance Board factory calibration loaded");
+                            }
+                            _readType = ReadReportType.Unknown;
                             break;
 
                         case ReadReportType.MotionPlusIdentify:

@@ -116,6 +116,8 @@
         MotionPlusCalibration,
         MotionPlusCalibrationB,
         WiimoteCalibration,
+        BalanceBoardCalibrationA,
+        BalanceBoardCalibrationB,
         EnableIR
     };
 
