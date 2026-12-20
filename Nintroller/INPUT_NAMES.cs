@@ -226,6 +226,26 @@ namespace NintrollerLib
             public const string RIM_RIGHT = "takRimR";
         }
 
+        public static class DRUMS
+        {
+            public const string RED = "drmR";
+            public const string BLUE = "drmB";
+            public const string GREEN = "drmG";
+            public const string YELLOW = "drmY";
+            public const string ORANGE = "drmO";
+            public const string PEDAL = "drmP";
+            public const string MINUS = "drmMINUS";
+            public const string PLUS = "drmPLUS";
+            public const string VELOCITY = "drmVel";
+
+            public const string JOY_X = "drmJoyX";
+            public const string JOY_Y = "drmJoyY";
+            public const string UP = "drmUP";
+            public const string DOWN = "drmDOWN";
+            public const string LEFT = "drmLEFT";
+            public const string RIGHT = "drmRIGHT";
+        }
+
         public static class TURNTABLE
         {
             public const string LEFT_GREEN = "ttLG";

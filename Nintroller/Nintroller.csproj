@@ -53,6 +53,7 @@
     <Compile Include="Enums.cs" />
     <Compile Include="Controllers\GameCubeAdapter.cs" />
     <Compile Include="Controllers\Guitar.cs" />
+    <Compile Include="Controllers\Drums.cs" />
     <Compile Include="Controllers\TurnTable.cs" />
     <Compile Include="Components\Gyroscope.cs" />
     <Compile Include="Components\GyroCalibration.cs" />
