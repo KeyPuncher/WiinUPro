@@ -332,5 +332,33 @@
                 </Grid>
             </Canvas>
         </Viewbox>
+        <Viewbox x:Name="viewDrums" Width="700" Visibility="Collapsed">
+            <Canvas Width="800" Height="640" Background="Transparent">
+                <Grid>
+                    <Image Source="/WiinUPro;component/Images/Controllers/Drums/drumsBase.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="800" Height="640" IsHitTestVisible="False"/>
+                    <!-- Non-hit-testable glow artwork overlays -->
+                    <Image x:Name="drmBtnYellow" Source="/WiinUPro;component/Images/Controllers/Drums/drumsYellow.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="800" Height="640" Opacity="0" IsHitTestVisible="False"/>
+                    <Image x:Name="drmBtnOrange" Source="/WiinUPro;component/Images/Controllers/Drums/drumsOrange.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="800" Height="640" Opacity="0" IsHitTestVisible="False"/>
+                    <Image x:Name="drmBtnRed" Source="/WiinUPro;component/Images/Controllers/Drums/drumsRed.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="800" Height="640" Opacity="0" IsHitTestVisible="False"/>
+                    <Image x:Name="drmBtnBlue" Source="/WiinUPro;component/Images/Controllers/Drums/drumsBlue.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="800" Height="640" Opacity="0" IsHitTestVisible="False"/>
+                    <Image x:Name="drmBtnGreen" Source="/WiinUPro;component/Images/Controllers/Drums/drumsGreen.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="800" Height="640" Opacity="0" IsHitTestVisible="False"/>
+                    <Image x:Name="drmBtnPedal" Source="/WiinUPro;component/Images/Controllers/Drums/drumsPedal.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="800" Height="640" Opacity="0" IsHitTestVisible="False"/>
+                    <Image x:Name="drmBtnMinus" Source="/WiinUPro;component/Images/Controllers/Drums/drumsMinus.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="800" Height="640" Opacity="0" IsHitTestVisible="False"/>
+                    <Image x:Name="drmBtnPlus" Source="/WiinUPro;component/Images/Controllers/Drums/drumsPlus.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="800" Height="640" Opacity="0" IsHitTestVisible="False"/>
+                    <!-- Exact-bounds hit shapes -->
+                    <Ellipse x:Name="drmHitYellow" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="168,63,0,0" Width="164" Height="164" Fill="Transparent" MouseEnter="DRM_ButtonEnter" MouseLeave="DRM_ButtonLeave" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="drmY" ToolTip="UNSET"/>
+                    <Ellipse x:Name="drmHitOrange" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="468,63,0,0" Width="164" Height="164" Fill="Transparent" MouseEnter="DRM_ButtonEnter" MouseLeave="DRM_ButtonLeave" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="drmO" ToolTip="UNSET"/>
+                    <Ellipse x:Name="drmHitRed" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="82,237,0,0" Width="176" Height="176" Fill="Transparent" MouseEnter="DRM_ButtonEnter" MouseLeave="DRM_ButtonLeave" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="drmR" ToolTip="UNSET"/>
+                    <Ellipse x:Name="drmHitBlue" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="312,207,0,0" Width="176" Height="176" Fill="Transparent" MouseEnter="DRM_ButtonEnter" MouseLeave="DRM_ButtonLeave" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="drmB" ToolTip="UNSET"/>
+                    <Ellipse x:Name="drmHitGreen" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="542,237,0,0" Width="176" Height="176" Fill="Transparent" MouseEnter="DRM_ButtonEnter" MouseLeave="DRM_ButtonLeave" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="drmG" ToolTip="UNSET"/>
+                    <Rectangle x:Name="drmHitPedal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="286,568,0,0" Width="228" Height="56" RadiusX="18" RadiusY="18" Fill="Transparent" MouseEnter="DRM_ButtonEnter" MouseLeave="DRM_ButtonLeave" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="drmP" ToolTip="UNSET"/>
+                    <Ellipse x:Name="drmHitMinus" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="414,483,0,0" Width="30" Height="30" Fill="Transparent" MouseEnter="DRM_ButtonEnter" MouseLeave="DRM_ButtonLeave" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="drmMINUS" ToolTip="UNSET"/>
+                    <Ellipse x:Name="drmHitPlus" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="454,483,0,0" Width="30" Height="30" Fill="Transparent" MouseEnter="DRM_ButtonEnter" MouseLeave="DRM_ButtonLeave" MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp" Tag="drmPLUS" ToolTip="UNSET"/>
+                    <!-- Mini Joystick (full 72x72 well hit area + 4-way joystick menu) -->
+                    <Image x:Name="drmJoystick" Source="/WiinUPro;component/Images/Controllers/Drums/drumsJoystick.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="331,474,0,0" Width="48" Height="48" IsHitTestVisible="False"/>
+                    <Ellipse x:Name="drmJoystickHit" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="319,462,0,0" Width="72" Height="72" Fill="White" Opacity="0" MouseEnter="Highlight" MouseLeave="Unhighlight" MouseLeftButtonUp="OpenJoystickMenu" MouseRightButtonUp="OpenJoystickMenu" Tag="drm" ToolTip="UNSET&#x0a;UNSET&#x0a;UNSET&#x0a;UNSET"/>
+                </Grid>
+            </Canvas>
+        </Viewbox>
     </StackPanel>
 </local:BaseControl>

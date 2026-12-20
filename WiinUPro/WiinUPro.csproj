@@ -643,6 +643,16 @@
     <Resource Include="Images\Controllers\Turntable\ttPlatter.png" />
     <Resource Include="Images\Controllers\Turntable\ttPlus.png" />
     <Resource Include="Images\Controllers\Turntable\ttRed.png" />
+    <Resource Include="Images\Controllers\Drums\drumsBase.png" />
+    <Resource Include="Images\Controllers\Drums\drumsBlue.png" />
+    <Resource Include="Images\Controllers\Drums\drumsGreen.png" />
+    <Resource Include="Images\Controllers\Drums\drumsJoystick.png" />
+    <Resource Include="Images\Controllers\Drums\drumsMinus.png" />
+    <Resource Include="Images\Controllers\Drums\drumsOrange.png" />
+    <Resource Include="Images\Controllers\Drums\drumsPedal.png" />
+    <Resource Include="Images\Controllers\Drums\drumsPlus.png" />
+    <Resource Include="Images\Controllers\Drums\drumsRed.png" />
+    <Resource Include="Images\Controllers\Drums\drumsYellow.png" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Hardcodet.NotifyIcon.Wpf">
