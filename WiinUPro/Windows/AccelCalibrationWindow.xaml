@@ -6,6 +6,36 @@
         MinHeight="500" MinWidth="580"
         Background="{StaticResource BackgroundMain}"
         WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <!-- Same as BasicSliderStyle, with a transparent track background so the valid/invalid range bar renders cleanly inside the track beneath the thumb -->
+        <Style x:Key="RangeOverlaySliderStyle" TargetType="{x:Type Slider}" BasedOn="{StaticResource BasicSliderStyle}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Slider}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto" MinHeight="{TemplateBinding MinHeight}"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Border CornerRadius="2" Height="6" Grid.Row="1" BorderThickness="1" BorderBrush="{StaticResource Outline}" Background="Transparent"/>
+                            <Track Grid.Row="1" x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Style="{StaticResource SliderButtonStyle}" Command="Slider.DecreaseLarge"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Style="{StaticResource SliderThumbStyle}"/>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Style="{StaticResource SliderButtonStyle}" Command="Slider.IncreaseLarge"/>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
 
     <Grid Background="{StaticResource BackgroundSub}" Margin="8">
         <Grid Margin="10">
@@ -81,40 +111,48 @@
                             <StackPanel Grid.Column="0">
                                 <TextBlock x:Name="lblMinX" Text="Min: 95" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
-                                    <Grid Height="8" Margin="7,0" VerticalAlignment="Center" IsHitTestVisible="False">
-                                        <Rectangle x:Name="invMinXLeft" Fill="#88111111" HorizontalAlignment="Left" Width="0" RadiusX="2" RadiusY="2"/>
-                                        <Rectangle x:Name="invMinXRight" Fill="#88111111" HorizontalAlignment="Right" Width="0" RadiusX="2" RadiusY="2"/>
-                                    </Grid>
-                                    <Slider x:Name="sliderMinX" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                                    <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
+                                        <Grid Margin="6,0">
+                                            <Rectangle x:Name="invMinXLeft" Fill="#FF8D99A0" HorizontalAlignment="Left" Width="0"/>
+                                            <Rectangle x:Name="invMinXRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                        </Grid>
+                                    </Border>
+                                    <Slider x:Name="sliderMinX" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
                                 </Grid>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock x:Name="lblCenterX" Text="Center: 127" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
-                                    <Grid Height="8" Margin="7,0" VerticalAlignment="Center" IsHitTestVisible="False">
-                                        <Rectangle x:Name="invCenterXLeft" Fill="#88111111" HorizontalAlignment="Left" Width="0" RadiusX="2" RadiusY="2"/>
-                                        <Rectangle x:Name="invCenterXRight" Fill="#88111111" HorizontalAlignment="Right" Width="0" RadiusX="2" RadiusY="2"/>
-                                    </Grid>
-                                    <Slider x:Name="sliderCenterX" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                                    <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
+                                        <Grid Margin="6,0">
+                                            <Rectangle x:Name="invCenterXLeft" Fill="#FF8D99A0" HorizontalAlignment="Left" Width="0"/>
+                                            <Rectangle x:Name="invCenterXRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                        </Grid>
+                                    </Border>
+                                    <Slider x:Name="sliderCenterX" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
                                 </Grid>
                             </StackPanel>
                             <StackPanel Grid.Column="4">
                                 <TextBlock x:Name="lblMaxX" Text="Max: 159" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
-                                    <Grid Height="8" Margin="7,0" VerticalAlignment="Center" IsHitTestVisible="False">
-                                        <Rectangle x:Name="invMaxXLeft" Fill="#88111111" HorizontalAlignment="Left" Width="0" RadiusX="2" RadiusY="2"/>
-                                        <Rectangle x:Name="invMaxXRight" Fill="#88111111" HorizontalAlignment="Right" Width="0" RadiusX="2" RadiusY="2"/>
-                                    </Grid>
-                                    <Slider x:Name="sliderMaxX" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                                    <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
+                                        <Grid Margin="6,0">
+                                            <Rectangle x:Name="invMaxXLeft" Fill="#FF8D99A0" HorizontalAlignment="Left" Width="0"/>
+                                            <Rectangle x:Name="invMaxXRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                        </Grid>
+                                    </Border>
+                                    <Slider x:Name="sliderMaxX" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
                                 </Grid>
                             </StackPanel>
                             <StackPanel Grid.Column="6">
                                 <TextBlock x:Name="lblDeadX" Text="Deadzone: 0" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
-                                    <Grid Height="8" Margin="7,0" VerticalAlignment="Center" IsHitTestVisible="False">
-                                        <Rectangle x:Name="invDeadXRight" Fill="#88111111" HorizontalAlignment="Right" Width="0" RadiusX="2" RadiusY="2"/>
-                                    </Grid>
-                                    <Slider x:Name="sliderDeadX" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                                    <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
+                                        <Grid Margin="6,0">
+                                            <Rectangle x:Name="invDeadXRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                        </Grid>
+                                    </Border>
+                                    <Slider x:Name="sliderDeadX" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
                                 </Grid>
                             </StackPanel>
                         </Grid>
@@ -135,40 +173,48 @@
                             <StackPanel Grid.Column="0">
                                 <TextBlock x:Name="lblMinY" Text="Min: 95" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
-                                    <Grid Height="8" Margin="7,0" VerticalAlignment="Center" IsHitTestVisible="False">
-                                        <Rectangle x:Name="invMinYLeft" Fill="#88111111" HorizontalAlignment="Left" Width="0" RadiusX="2" RadiusY="2"/>
-                                        <Rectangle x:Name="invMinYRight" Fill="#88111111" HorizontalAlignment="Right" Width="0" RadiusX="2" RadiusY="2"/>
-                                    </Grid>
-                                    <Slider x:Name="sliderMinY" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                                    <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
+                                        <Grid Margin="6,0">
+                                            <Rectangle x:Name="invMinYLeft" Fill="#FF8D99A0" HorizontalAlignment="Left" Width="0"/>
+                                            <Rectangle x:Name="invMinYRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                        </Grid>
+                                    </Border>
+                                    <Slider x:Name="sliderMinY" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
                                 </Grid>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock x:Name="lblCenterY" Text="Center: 127" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
-                                    <Grid Height="8" Margin="7,0" VerticalAlignment="Center" IsHitTestVisible="False">
-                                        <Rectangle x:Name="invCenterYLeft" Fill="#88111111" HorizontalAlignment="Left" Width="0" RadiusX="2" RadiusY="2"/>
-                                        <Rectangle x:Name="invCenterYRight" Fill="#88111111" HorizontalAlignment="Right" Width="0" RadiusX="2" RadiusY="2"/>
-                                    </Grid>
-                                    <Slider x:Name="sliderCenterY" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                                    <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
+                                        <Grid Margin="6,0">
+                                            <Rectangle x:Name="invCenterYLeft" Fill="#FF8D99A0" HorizontalAlignment="Left" Width="0"/>
+                                            <Rectangle x:Name="invCenterYRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                        </Grid>
+                                    </Border>
+                                    <Slider x:Name="sliderCenterY" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
                                 </Grid>
                             </StackPanel>
                             <StackPanel Grid.Column="4">
                                 <TextBlock x:Name="lblMaxY" Text="Max: 159" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
-                                    <Grid Height="8" Margin="7,0" VerticalAlignment="Center" IsHitTestVisible="False">
-                                        <Rectangle x:Name="invMaxYLeft" Fill="#88111111" HorizontalAlignment="Left" Width="0" RadiusX="2" RadiusY="2"/>
-                                        <Rectangle x:Name="invMaxYRight" Fill="#88111111" HorizontalAlignment="Right" Width="0" RadiusX="2" RadiusY="2"/>
-                                    </Grid>
-                                    <Slider x:Name="sliderMaxY" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                                    <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
+                                        <Grid Margin="6,0">
+                                            <Rectangle x:Name="invMaxYLeft" Fill="#FF8D99A0" HorizontalAlignment="Left" Width="0"/>
+                                            <Rectangle x:Name="invMaxYRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                        </Grid>
+                                    </Border>
+                                    <Slider x:Name="sliderMaxY" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
                                 </Grid>
                             </StackPanel>
                             <StackPanel Grid.Column="6">
                                 <TextBlock x:Name="lblDeadY" Text="Deadzone: 0" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
-                                    <Grid Height="8" Margin="7,0" VerticalAlignment="Center" IsHitTestVisible="False">
-                                        <Rectangle x:Name="invDeadYRight" Fill="#88111111" HorizontalAlignment="Right" Width="0" RadiusX="2" RadiusY="2"/>
-                                    </Grid>
-                                    <Slider x:Name="sliderDeadY" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                                    <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
+                                        <Grid Margin="6,0">
+                                            <Rectangle x:Name="invDeadYRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                        </Grid>
+                                    </Border>
+                                    <Slider x:Name="sliderDeadY" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
                                 </Grid>
                             </StackPanel>
                         </Grid>
@@ -189,40 +235,48 @@
                             <StackPanel Grid.Column="0">
                                 <TextBlock x:Name="lblMinZ" Text="Min: 95" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
-                                    <Grid Height="8" Margin="7,0" VerticalAlignment="Center" IsHitTestVisible="False">
-                                        <Rectangle x:Name="invMinZLeft" Fill="#88111111" HorizontalAlignment="Left" Width="0" RadiusX="2" RadiusY="2"/>
-                                        <Rectangle x:Name="invMinZRight" Fill="#88111111" HorizontalAlignment="Right" Width="0" RadiusX="2" RadiusY="2"/>
-                                    </Grid>
-                                    <Slider x:Name="sliderMinZ" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                                    <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
+                                        <Grid Margin="6,0">
+                                            <Rectangle x:Name="invMinZLeft" Fill="#FF8D99A0" HorizontalAlignment="Left" Width="0"/>
+                                            <Rectangle x:Name="invMinZRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                        </Grid>
+                                    </Border>
+                                    <Slider x:Name="sliderMinZ" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
                                 </Grid>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock x:Name="lblCenterZ" Text="Center: 127" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
-                                    <Grid Height="8" Margin="7,0" VerticalAlignment="Center" IsHitTestVisible="False">
-                                        <Rectangle x:Name="invCenterZLeft" Fill="#88111111" HorizontalAlignment="Left" Width="0" RadiusX="2" RadiusY="2"/>
-                                        <Rectangle x:Name="invCenterZRight" Fill="#88111111" HorizontalAlignment="Right" Width="0" RadiusX="2" RadiusY="2"/>
-                                    </Grid>
-                                    <Slider x:Name="sliderCenterZ" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                                    <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
+                                        <Grid Margin="6,0">
+                                            <Rectangle x:Name="invCenterZLeft" Fill="#FF8D99A0" HorizontalAlignment="Left" Width="0"/>
+                                            <Rectangle x:Name="invCenterZRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                        </Grid>
+                                    </Border>
+                                    <Slider x:Name="sliderCenterZ" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
                                 </Grid>
                             </StackPanel>
                             <StackPanel Grid.Column="4">
                                 <TextBlock x:Name="lblMaxZ" Text="Max: 159" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
-                                    <Grid Height="8" Margin="7,0" VerticalAlignment="Center" IsHitTestVisible="False">
-                                        <Rectangle x:Name="invMaxZLeft" Fill="#88111111" HorizontalAlignment="Left" Width="0" RadiusX="2" RadiusY="2"/>
-                                        <Rectangle x:Name="invMaxZRight" Fill="#88111111" HorizontalAlignment="Right" Width="0" RadiusX="2" RadiusY="2"/>
-                                    </Grid>
-                                    <Slider x:Name="sliderMaxZ" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                                    <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
+                                        <Grid Margin="6,0">
+                                            <Rectangle x:Name="invMaxZLeft" Fill="#FF8D99A0" HorizontalAlignment="Left" Width="0"/>
+                                            <Rectangle x:Name="invMaxZRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                        </Grid>
+                                    </Border>
+                                    <Slider x:Name="sliderMaxZ" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="255" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
                                 </Grid>
                             </StackPanel>
                             <StackPanel Grid.Column="6">
                                 <TextBlock x:Name="lblDeadZ" Text="Deadzone: 0" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" FontSize="11"/>
                                 <Grid SizeChanged="RangeBar_SizeChanged">
-                                    <Grid Height="8" Margin="7,0" VerticalAlignment="Center" IsHitTestVisible="False">
-                                        <Rectangle x:Name="invDeadZRight" Fill="#88111111" HorizontalAlignment="Right" Width="0" RadiusX="2" RadiusY="2"/>
-                                    </Grid>
-                                    <Slider x:Name="sliderDeadZ" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
+                                    <Border Height="6" Margin="1,0" CornerRadius="2" VerticalAlignment="Center" Background="{StaticResource TextBody}" IsHitTestVisible="False">
+                                        <Grid Margin="6,0">
+                                            <Rectangle x:Name="invDeadZRight" Fill="#FF8D99A0" HorizontalAlignment="Right" Width="0"/>
+                                        </Grid>
+                                    </Border>
+                                    <Slider x:Name="sliderDeadZ" Style="{StaticResource RangeOverlaySliderStyle}" Minimum="0" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AxisSlider_ValueChanged"/>
                                 </Grid>
                             </StackPanel>
                         </Grid>
