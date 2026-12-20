@@ -534,10 +534,10 @@ namespace NintrollerLib
                 case ControllerType.Guitar:
                 case ControllerType.Drums:
                 case ControllerType.TurnTable:
+                case ControllerType.TaikoDrum:
                     report = InputReport.BtnsAccExt;
                     break;
 
-                case ControllerType.TaikoDrum:
                 case ControllerType.DrawTablet:
                 case ControllerType.ProController:
                 case ControllerType.BalanceBoard:

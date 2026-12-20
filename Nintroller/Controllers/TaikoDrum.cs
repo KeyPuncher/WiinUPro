@@ -12,15 +12,16 @@ namespace NintrollerLib
         {
             int offset = Utils.GetExtensionOffset((InputReport)data[0]);
 
-            if (offset > 0)
+            if (offset > 0 && data.Length > offset + 5)
             {
+                byte b = data[offset + 5];
                 // other bits must be set like so:
-                if ((data[offset] & 0b_1000_0111) == 0b_1000_0111)
+                if ((b & 0b_1000_0111) == 0b_1000_0111)
                 {
-                    rimRight = (data[offset] & 0x08) == 0;
-                    centerRight = (data[offset] & 0x10) == 0;
-                    rimLeft = (data[offset] & 0x20) == 0;
-                    centerLeft = (data[offset] & 0x40) == 0;
+                    rimRight = (b & 0x08) == 0;
+                    centerRight = (b & 0x10) == 0;
+                    rimLeft = (b & 0x20) == 0;
+                    centerLeft = (b & 0x40) == 0;
                 }
             }
 
@@ -42,7 +43,9 @@ namespace NintrollerLib
 
         public void SetCalibration(Calibrations.CalibrationPreset preset)
         {
-            wiimote.SetCalibration(preset);
+            var wm = wiimote;
+            wm.SetCalibration(preset);
+            wiimote = wm;
         }
 
         public void SetCalibration(INintrollerState from)
