@@ -461,6 +461,11 @@ namespace WiinUPro
             return;
         }
 
+        public void ZeroBalanceBoard()
+        {
+            return;
+        }
+
         public void AddGestureClutchMask(int mask)
         {
             return;

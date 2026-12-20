@@ -362,6 +362,12 @@ namespace WiinUPro
                 _nintroller.ResetMotionPlusOrientation(mode);
         }
 
+        public void ZeroBalanceBoard()
+        {
+            if (_nintroller != null)
+                _nintroller.ZeroBalanceBoard();
+        }
+
         public void AddGestureClutchMask(int mask)
         {
             _frameGestureClutchMask |= mask;

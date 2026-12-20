@@ -835,6 +835,7 @@ namespace WiinUPro
                 var shifty = new ShiftAssignment(_control);
                 shifty.ResetMotionPlus = checkResetMotionPlus.IsChecked ?? false;
                 shifty.ResetMode = (MotionPlusResetMode)Math.Max(0, comboResetMotionPlusMode.SelectedIndex);
+                shifty.ZeroBalanceBoard = checkZeroBalanceBoard.IsChecked ?? false;
                 shifty.GestureClutch = checkGestureClutch.IsChecked ?? false;
                 shifty.GestureClutchAll = radioClutchAll.IsChecked ?? true;
                 int clutchMask = 0;
@@ -1042,6 +1043,7 @@ namespace WiinUPro
             checkResetMotionPlus.IsChecked = shifty.ResetMotionPlus;
             comboResetMotionPlusMode.SelectedIndex = (int)shifty.ResetMode;
             comboResetMotionPlusMode.IsEnabled = shifty.ResetMotionPlus;
+            checkZeroBalanceBoard.IsChecked = shifty.ZeroBalanceBoard;
             checkGestureClutch.IsChecked = shifty.GestureClutch;
             radioClutchAll.IsChecked = shifty.GestureClutchAll || shifty.GestureClutchMask == 0;
             radioClutchSubset.IsChecked = shifty.GestureClutch && !shifty.GestureClutchAll && shifty.GestureClutchMask != 0;

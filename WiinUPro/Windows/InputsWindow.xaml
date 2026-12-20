@@ -484,6 +484,7 @@
                         <ComboBoxItem Content="Aim Recenter (Yaw + Pitch)"/>
                         <ComboBoxItem Content="Full 3-Axis Snap (Pitch + Yaw + Roll)"/>
                     </ComboBox>
+                    <CheckBox x:Name="checkZeroBalanceBoard" Content="Zero Balance Board" HorizontalAlignment="Left" Margin="24,282,0,0" VerticalAlignment="Top" Style="{StaticResource CheckBoxStyle}"/>
                     <GroupBox Header="Gesture Clutch" HorizontalAlignment="Left" Margin="520,25,0,0" VerticalAlignment="Top" Height="258" Width="378" Style="{StaticResource GroupBoxStyle}">
                         <StackPanel Margin="8,6,8,6">
                             <CheckBox x:Name="checkGestureClutch" Content="Listen for Motion Plus Gestures while held" Style="{StaticResource CheckBoxStyle}" Checked="CheckGestureClutch_Changed" Unchecked="CheckGestureClutch_Changed"/>

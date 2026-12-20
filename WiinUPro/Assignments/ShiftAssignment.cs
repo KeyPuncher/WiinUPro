@@ -17,6 +17,7 @@ namespace WiinUPro
         public bool Toggles { get; set; }
         public bool ResetMotionPlus { get; set; }
         public MotionPlusResetMode ResetMode { get; set; }
+        public bool ZeroBalanceBoard { get; set; }
         public bool GestureClutch { get; set; }
         public bool GestureClutchAll { get; set; }
         public int GestureClutchMask { get; set; }
@@ -65,6 +66,13 @@ namespace WiinUPro
                 {
                     if (isDown)
                         _control.ResetMotionPlusOrientation(ToGyroResetMode(ResetMode));
+                    return;
+                }
+
+                if (ZeroBalanceBoard)
+                {
+                    if (isDown)
+                        _control.ZeroBalanceBoard();
                     return;
                 }
 
@@ -206,6 +214,10 @@ namespace WiinUPro
                     case MotionPlusResetMode.AllAxes: return "Reset Motion Plus (All Axes)";
                     default: return "Reset Motion Plus";
                 }
+            }
+            if (ZeroBalanceBoard)
+            {
+                return "Zero Balance Board";
             }
             if (GestureClutch && !Toggles && TargetState == ShiftState.None)
             {
