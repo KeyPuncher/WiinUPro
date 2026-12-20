@@ -546,6 +546,11 @@ namespace WiinUPro
                     ((ProControl)_controller).OnJoyCalibrated += _nintroller_JoystickCalibrated;
                     break;
 
+                case ControllerType.BalanceBoard:
+                    _controller = new BalanceBoardControl(_info.DeviceID);
+                    ((BalanceBoardControl)_controller).OnZeroRequested += _nintroller.ZeroBalanceBoard;
+                    break;
+
                 case ControllerType.Wiimote:
                 case ControllerType.PartiallyInserted:
                 case ControllerType.MotionPlus:

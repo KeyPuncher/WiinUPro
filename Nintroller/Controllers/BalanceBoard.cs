@@ -1,62 +1,209 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
 
 namespace NintrollerLib
 {
     public struct BalanceBoard : INintrollerState
     {
+        public ushort rawTR, rawBR, rawTL, rawBL;
+        public ushort zeroTR, zeroBR, zeroTL, zeroBL;
+        public ushort cal0TR, cal0BR, cal0TL, cal0BL;
+        public ushort cal17TR, cal17BR, cal17TL, cal17BL;
+        public ushort cal34TR, cal34BR, cal34TL, cal34BL;
+
+        public float kgTR, kgBR, kgTL, kgBL;
+        public float totalKg, totalLbs;
+        public float cogX, cogY;
+        public float minWeightKg;
+        public float regionThreshold;
+        public bool hasCalibration;
+
+        public float EffectiveMinWeightKg { get { return minWeightKg > 0f ? minWeightKg : 1.0f; } }
+        public float EffectiveRegionThreshold { get { return regionThreshold > 0f ? regionThreshold : 0.15f; } }
+
+        public bool RegionTL { get { return totalKg >= EffectiveMinWeightKg && (kgTL / totalKg) >= EffectiveRegionThreshold; } }
+        public bool RegionTR { get { return totalKg >= EffectiveMinWeightKg && (kgTR / totalKg) >= EffectiveRegionThreshold; } }
+        public bool RegionBL { get { return totalKg >= EffectiveMinWeightKg && (kgBL / totalKg) >= EffectiveRegionThreshold; } }
+        public bool RegionBR { get { return totalKg >= EffectiveMinWeightKg && (kgBR / totalKg) >= EffectiveRegionThreshold; } }
+
+        public bool SideLeft { get { return totalKg >= EffectiveMinWeightKg && cogX < -EffectiveRegionThreshold; } }
+        public bool SideRight { get { return totalKg >= EffectiveMinWeightKg && cogX > EffectiveRegionThreshold; } }
+        public bool SideTop { get { return totalKg >= EffectiveMinWeightKg && cogY > EffectiveRegionThreshold; } }
+        public bool SideBottom { get { return totalKg >= EffectiveMinWeightKg && cogY < -EffectiveRegionThreshold; } }
+
+        public void Zero()
+        {
+            zeroTR = rawTR;
+            zeroBR = rawBR;
+            zeroTL = rawTL;
+            zeroBL = rawBL;
+            Recalculate();
+        }
 
         public void Update(byte[] data)
         {
-            throw new NotImplementedException();
+            // Wii Balance Board extension payload (8 bytes, big-endian uint16 per corner):
+            // Bytes 0-1: Top Right, 2-3: Bottom Right, 4-5: Top Left, 6-7: Bottom Left
+            int offset = Utils.GetExtensionOffset((InputReport)data[0]);
+            if (offset > 0 && data.Length >= offset + 8)
+            {
+                rawTR = (ushort)((data[offset] << 8) | data[offset + 1]);
+                rawBR = (ushort)((data[offset + 2] << 8) | data[offset + 3]);
+                rawTL = (ushort)((data[offset + 4] << 8) | data[offset + 5]);
+                rawBL = (ushort)((data[offset + 6] << 8) | data[offset + 7]);
+
+                Recalculate();
+            }
+        }
+
+        public void Recalculate()
+        {
+            ushort zTR = zeroTR > 0 ? zeroTR : cal0TR;
+            ushort zBR = zeroBR > 0 ? zeroBR : cal0BR;
+            ushort zTL = zeroTL > 0 ? zeroTL : cal0TL;
+            ushort zBL = zeroBL > 0 ? zeroBL : cal0BL;
+
+            kgTR = RawToKg(rawTR, zTR, cal0TR, cal17TR, cal34TR);
+            kgBR = RawToKg(rawBR, zBR, cal0BR, cal17BR, cal34BR);
+            kgTL = RawToKg(rawTL, zTL, cal0TL, cal17TL, cal34TL);
+            kgBL = RawToKg(rawBL, zBL, cal0BL, cal17BL, cal34BL);
+
+            totalKg = kgTR + kgBR + kgTL + kgBL;
+            totalLbs = totalKg * 2.2046226f;
+
+            if (totalKg >= EffectiveMinWeightKg)
+            {
+                float left = kgTL + kgBL;
+                float right = kgTR + kgBR;
+                float top = kgTL + kgTR;
+                float bottom = kgBL + kgBR;
+
+                cogX = Math.Max(-1f, Math.Min(1f, (right - left) / totalKg));
+                cogY = Math.Max(-1f, Math.Min(1f, (top - bottom) / totalKg));
+            }
+            else
+            {
+                cogX = 0f;
+                cogY = 0f;
+            }
+        }
+
+        private static float RawToKg(ushort raw, ushort zero, ushort c0, ushort c17, ushort c34)
+        {
+            int delta = raw - zero;
+            if (delta <= 0)
+                return 0f;
+
+            if (c17 > c0 && c34 > c17)
+            {
+                int span1 = c17 - c0;
+                int span2 = c34 - c17;
+                if (delta <= span1)
+                    return 17f * delta / span1;
+                return 17f + 17f * (delta - span1) / span2;
+            }
+
+            // Fallback linear estimate (~100 raw counts per kg on typical boards)
+            return delta / 100f;
         }
 
         public float GetValue(string input)
         {
-            throw new NotImplementedException();
+            switch (input)
+            {
+                case INPUT_NAMES.BALANCE_BOARD.COG_X: return cogX;
+                case INPUT_NAMES.BALANCE_BOARD.COG_Y: return cogY;
+                case INPUT_NAMES.BALANCE_BOARD.WEIGHT_KG: return Math.Min(1f, totalKg / 150f);
+                case INPUT_NAMES.BALANCE_BOARD.CORNER_TL: return RegionTL ? 1f : 0f;
+                case INPUT_NAMES.BALANCE_BOARD.CORNER_TR: return RegionTR ? 1f : 0f;
+                case INPUT_NAMES.BALANCE_BOARD.CORNER_BL: return RegionBL ? 1f : 0f;
+                case INPUT_NAMES.BALANCE_BOARD.CORNER_BR: return RegionBR ? 1f : 0f;
+                case INPUT_NAMES.BALANCE_BOARD.LEFT: return SideLeft ? 1f : 0f;
+                case INPUT_NAMES.BALANCE_BOARD.RIGHT: return SideRight ? 1f : 0f;
+                case INPUT_NAMES.BALANCE_BOARD.TOP: return SideTop ? 1f : 0f;
+                case INPUT_NAMES.BALANCE_BOARD.BOTTOM: return SideBottom ? 1f : 0f;
+            }
+
+            return 0f;
         }
 
-        // TODO: Calibration - Balance Board Calibration
         public void SetCalibration(Calibrations.CalibrationPreset preset)
         {
+            if (minWeightKg <= 0f) minWeightKg = 1.0f;
             switch (preset)
             {
                 case Calibrations.CalibrationPreset.Default:
+                    regionThreshold = 0.15f;
                     break;
-
                 case Calibrations.CalibrationPreset.Modest:
+                    regionThreshold = 0.25f;
                     break;
-
                 case Calibrations.CalibrationPreset.Extra:
+                    regionThreshold = 0.35f;
                     break;
-
                 case Calibrations.CalibrationPreset.Minimum:
+                    regionThreshold = 0.08f;
                     break;
-
                 case Calibrations.CalibrationPreset.None:
+                    regionThreshold = 0.02f;
                     break;
             }
         }
 
         public void SetCalibration(INintrollerState from)
         {
-            if (from.GetType() == typeof(BalanceBoard))
+            if (from is BalanceBoard other)
             {
-                
+                if (other.hasCalibration)
+                {
+                    cal0TR = other.cal0TR; cal0BR = other.cal0BR; cal0TL = other.cal0TL; cal0BL = other.cal0BL;
+                    cal17TR = other.cal17TR; cal17BR = other.cal17BR; cal17TL = other.cal17TL; cal17BL = other.cal17BL;
+                    cal34TR = other.cal34TR; cal34BR = other.cal34BR; cal34TL = other.cal34TL; cal34BL = other.cal34BL;
+                    hasCalibration = true;
+                }
+                if (other.zeroTR > 0 || other.zeroBR > 0 || other.zeroTL > 0 || other.zeroBL > 0)
+                {
+                    zeroTR = other.zeroTR; zeroBR = other.zeroBR; zeroTL = other.zeroTL; zeroBL = other.zeroBL;
+                }
+                if (other.minWeightKg > 0f) minWeightKg = other.minWeightKg;
+                if (other.regionThreshold > 0f) regionThreshold = other.regionThreshold;
             }
         }
 
         public void SetCalibration(string calibrationString)
         {
+            if (string.IsNullOrEmpty(calibrationString))
+                return;
 
+            string[] parts = calibrationString.Split(':');
+            foreach (string part in parts)
+            {
+                if (part.StartsWith("bb|"))
+                {
+                    string[] vals = part.Split('|');
+                    if (vals.Length >= 3)
+                    {
+                        if (float.TryParse(vals[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float minW))
+                            minWeightKg = minW;
+                        if (float.TryParse(vals[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float regT))
+                            regionThreshold = regT;
+                    }
+                }
+            }
         }
 
         public string GetCalibrationString()
         {
-            return "";
+            var sb = new StringBuilder();
+            sb.Append("bb|");
+            sb.Append(EffectiveMinWeightKg.ToString("0.###", CultureInfo.InvariantCulture));
+            sb.Append("|");
+            sb.Append(EffectiveRegionThreshold.ToString("0.###", CultureInfo.InvariantCulture));
+            return sb.ToString();
         }
-
 
         public bool CalibrationEmpty
         {
@@ -65,7 +212,17 @@ namespace NintrollerLib
 
         public IEnumerator<KeyValuePair<string, float>> GetEnumerator()
         {
-            yield return new KeyValuePair<string, float>("bb", 0);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.BALANCE_BOARD.COG_X, cogX);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.BALANCE_BOARD.COG_Y, cogY);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.BALANCE_BOARD.WEIGHT_KG, Math.Min(1f, totalKg / 150f));
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.BALANCE_BOARD.CORNER_TL, RegionTL ? 1f : 0f);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.BALANCE_BOARD.CORNER_TR, RegionTR ? 1f : 0f);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.BALANCE_BOARD.CORNER_BL, RegionBL ? 1f : 0f);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.BALANCE_BOARD.CORNER_BR, RegionBR ? 1f : 0f);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.BALANCE_BOARD.LEFT, SideLeft ? 1f : 0f);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.BALANCE_BOARD.RIGHT, SideRight ? 1f : 0f);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.BALANCE_BOARD.TOP, SideTop ? 1f : 0f);
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.BALANCE_BOARD.BOTTOM, SideBottom ? 1f : 0f);
         }
 
         IEnumerator IEnumerable.GetEnumerator()

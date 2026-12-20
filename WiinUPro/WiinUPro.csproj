@@ -180,6 +180,10 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Controls\BalanceBoardControl.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Controls\NintyControl.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -289,6 +293,9 @@
     <Compile Include="Directors\ScpDirector.cs" />
     <Compile Include="Controls\ProControl.xaml.cs">
       <DependentUpon>ProControl.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\BalanceBoardControl.xaml.cs">
+      <DependentUpon>BalanceBoardControl.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controls\NintyControl.xaml.cs">
       <DependentUpon>NintyControl.xaml</DependentUpon>
@@ -658,6 +665,7 @@
     <Resource Include="Images\Controllers\DrawTablet\tabletBtn1.png" />
     <Resource Include="Images\Controllers\DrawTablet\tabletBtn2.png" />
     <Resource Include="Images\Controllers\DrawTablet\tabletCursor.png" />
+    <Resource Include="Images\Controllers\BalanceBoard\bbBase.png" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Hardcodet.NotifyIcon.Wpf">

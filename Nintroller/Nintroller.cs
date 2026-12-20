@@ -1030,7 +1030,9 @@ namespace NintrollerLib
                                         break;
 
                                     case ControllerType.BalanceBoard:
-                                        _state = new BalanceBoard();
+                                        var bb = new BalanceBoard();
+                                        bb.SetCalibration(Calibrations.CalibrationPreset.Default);
+                                        _state = bb;
                                         applyReport = InputReport.ExtOnly;
                                         break;
 
@@ -2191,6 +2193,18 @@ namespace NintrollerLib
             if (_state != null && _currentType == ControllerType.Guitar)
             {
                 _state.SetCalibration(gutCalibration);
+            }
+        }
+
+        /// <summary>
+        /// Zeroes (tares) the Wii Balance Board using its current raw sensor readings.
+        /// </summary>
+        public void ZeroBalanceBoard()
+        {
+            if (_state is BalanceBoard bb)
+            {
+                bb.Zero();
+                _state = bb;
             }
         }
 

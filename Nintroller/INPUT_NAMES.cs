@@ -316,6 +316,21 @@ namespace NintrollerLib
             public const string BTN2 = "dtB2";
         }
 
+        public static class BALANCE_BOARD
+        {
+            public const string COG_X = "bbX";
+            public const string COG_Y = "bbY";
+            public const string WEIGHT_KG = "bbW";
+            public const string CORNER_TL = "bbTL";
+            public const string CORNER_TR = "bbTR";
+            public const string CORNER_BL = "bbBL";
+            public const string CORNER_BR = "bbBR";
+            public const string LEFT = "bbL";
+            public const string RIGHT = "bbR";
+            public const string TOP = "bbT";
+            public const string BOTTOM = "bbB";
+        }
+
         public static class MOTION_PLUS
         {
             public const string PREFIX = "mp";
