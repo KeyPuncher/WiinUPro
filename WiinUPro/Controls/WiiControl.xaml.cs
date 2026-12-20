@@ -586,14 +586,14 @@ namespace WiinUPro
                 case INPUT_NAMES.TAIKO_DRUM.RIM_RIGHT: takRimR.ToolTip = tooltip; break;
 
                 case INPUT_NAMES.TURNTABLE.LEFT_GREEN:
-                case INPUT_NAMES.TURNTABLE.RIGHT_GREEN: ttBtnGreen.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.RIGHT_GREEN: ttHitGreen.ToolTip = tooltip; break;
                 case INPUT_NAMES.TURNTABLE.LEFT_RED:
-                case INPUT_NAMES.TURNTABLE.RIGHT_RED: ttBtnRed.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.RIGHT_RED: ttHitRed.ToolTip = tooltip; break;
                 case INPUT_NAMES.TURNTABLE.LEFT_BLUE:
-                case INPUT_NAMES.TURNTABLE.RIGHT_BLUE: ttBtnBlue.ToolTip = tooltip; break;
-                case INPUT_NAMES.TURNTABLE.EUPHORIA: ttBtnEuphoria.ToolTip = tooltip; break;
-                case INPUT_NAMES.TURNTABLE.MINUS: ttBtnMinus.ToolTip = tooltip; break;
-                case INPUT_NAMES.TURNTABLE.PLUS: ttBtnPlus.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.RIGHT_BLUE: ttHitBlue.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.EUPHORIA: ttHitEuphoria.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.MINUS: ttHitMinus.ToolTip = tooltip; break;
+                case INPUT_NAMES.TURNTABLE.PLUS: ttHitPlus.ToolTip = tooltip; break;
                 case INPUT_NAMES.TURNTABLE.LEFT_PLATTER_CCW:
                 case INPUT_NAMES.TURNTABLE.RIGHT_PLATTER_CCW: UpdateTooltipLine(ttPlatterHit, "CCW: " + tooltip, 0); break;
                 case INPUT_NAMES.TURNTABLE.LEFT_PLATTER_CW:
@@ -763,12 +763,12 @@ namespace WiinUPro
             takR.ToolTip = unsetText;
             takRimL.ToolTip = unsetText;
             takRimR.ToolTip = unsetText;
-            ttBtnGreen.ToolTip = unsetText;
-            ttBtnRed.ToolTip = unsetText;
-            ttBtnBlue.ToolTip = unsetText;
-            ttBtnEuphoria.ToolTip = unsetText;
-            ttBtnMinus.ToolTip = unsetText;
-            ttBtnPlus.ToolTip = unsetText;
+            ttHitGreen.ToolTip = unsetText;
+            ttHitRed.ToolTip = unsetText;
+            ttHitBlue.ToolTip = unsetText;
+            ttHitEuphoria.ToolTip = unsetText;
+            ttHitMinus.ToolTip = unsetText;
+            ttHitPlus.ToolTip = unsetText;
             UpdateTooltipLine(ttPlatterHit, "CCW: " + unsetText, 0);
             UpdateTooltipLine(ttPlatterHit, "CW: " + unsetText, 1);
             UpdateTooltipLine(ttPlatterHit, "Axis: " + unsetText, 2);
@@ -1260,6 +1260,33 @@ namespace WiinUPro
         {
             _menuOwnerTag = _menuOwnerTag.Replace("Joy", "");
             base.QuickAssignMouse_Click(sender, e);
+        }
+
+        private UIElement GetTurnTableGlowElement(object sender)
+        {
+            var tag = (sender as FrameworkElement)?.Tag as string;
+            switch (tag)
+            {
+                case INPUT_NAMES.TURNTABLE.LEFT_GREEN: return ttBtnGreen;
+                case INPUT_NAMES.TURNTABLE.LEFT_RED: return ttBtnRed;
+                case INPUT_NAMES.TURNTABLE.LEFT_BLUE: return ttBtnBlue;
+                case INPUT_NAMES.TURNTABLE.EUPHORIA: return ttBtnEuphoria;
+                case INPUT_NAMES.TURNTABLE.MINUS: return ttBtnMinus;
+                case INPUT_NAMES.TURNTABLE.PLUS: return ttBtnPlus;
+                default: return null;
+            }
+        }
+
+        private void TT_ButtonEnter(object sender, System.Windows.Input.MouseEventArgs e)
+        {
+            var glow = GetTurnTableGlowElement(sender);
+            if (glow != null) HighlightElement(glow, true);
+        }
+
+        private void TT_ButtonLeave(object sender, System.Windows.Input.MouseEventArgs e)
+        {
+            var glow = GetTurnTableGlowElement(sender);
+            if (glow != null) HighlightElement(glow, false);
         }
 
         private void OpenTurnTableAxisMenu(object sender, System.Windows.Input.MouseButtonEventArgs e)
