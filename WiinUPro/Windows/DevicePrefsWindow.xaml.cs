@@ -46,17 +46,22 @@ namespace WiinUPro.Windows
                 StackPanel stack = new StackPanel()
                 {
                     Orientation = Orientation.Horizontal,
-                    VerticalAlignment = VerticalAlignment.Top,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(0, 0, 0, 4)
                 };
 
                 Button removeBtn = new Button
                 {
-                    Content = " X ",
-                    Height = 14,
-                    Width = 14,
-                    FontSize = 8,
-                    VerticalAlignment = VerticalAlignment.Top,
+                    Content = "X",
+                    Height = 18,
+                    Width = 18,
+                    FontSize = 10,
+                    FontWeight = FontWeights.Bold,
+                    Padding = new Thickness(0),
+                    VerticalAlignment = VerticalAlignment.Center,
                     HorizontalAlignment = HorizontalAlignment.Left,
+                    VerticalContentAlignment = VerticalAlignment.Center,
+                    HorizontalContentAlignment = HorizontalAlignment.Center,
                     Style = (Style)Application.Current.Resources["WarningButton"],
                     Tag = calibrationPath.Key
                 };
@@ -66,15 +71,16 @@ namespace WiinUPro.Windows
                 stack.Children.Add(removeBtn);
                 stack.Children.Add(new Rectangle()
                 {
-                    Width = 4
+                    Width = 6
                 });
                 stack.Children.Add(new Label()
                 {
                     Content = calibrationPath.Value,
                     FontSize = 10,
-                    Height = 15,
+                    Height = 18,
                     HorizontalAlignment = HorizontalAlignment.Left,
-                    VerticalAlignment = VerticalAlignment.Top,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    VerticalContentAlignment = VerticalAlignment.Center,
                     Padding = new Thickness(0),
                     Foreground = (Brush)Application.Current.Resources["TextBody"]
                 });

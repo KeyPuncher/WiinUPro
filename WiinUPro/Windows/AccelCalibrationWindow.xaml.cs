@@ -80,8 +80,6 @@ namespace WiinUPro.Windows
             _isLoadingUI = true;
             try
             {
-                ResetSliderBounds();
-
                 sliderMinX.Value = ClampByte(cal.minX);
                 sliderCenterX.Value = ClampByte(cal.centerX);
                 sliderMaxX.Value = ClampByte(cal.maxX);
@@ -97,7 +95,7 @@ namespace WiinUPro.Windows
                 sliderMaxZ.Value = ClampByte(cal.maxZ);
                 sliderDeadZ.Value = Math.Max(0, Math.Min(40, cal.deadZ));
 
-                UpdateSliderBounds();
+                UpdateRangeOverlays();
                 UpdateAxisLabels();
             }
             finally
@@ -106,52 +104,100 @@ namespace WiinUPro.Windows
             }
         }
 
-        private void ResetSliderBounds()
+        private void RangeBar_SizeChanged(object sender, SizeChangedEventArgs e)
         {
-            sliderMinX.Minimum = 0; sliderMinX.Maximum = 255;
-            sliderCenterX.Minimum = 0; sliderCenterX.Maximum = 255;
-            sliderMaxX.Minimum = 0; sliderMaxX.Maximum = 255;
-            sliderDeadX.Minimum = 0; sliderDeadX.Maximum = 40;
-
-            sliderMinY.Minimum = 0; sliderMinY.Maximum = 255;
-            sliderCenterY.Minimum = 0; sliderCenterY.Maximum = 255;
-            sliderMaxY.Minimum = 0; sliderMaxY.Maximum = 255;
-            sliderDeadY.Minimum = 0; sliderDeadY.Maximum = 40;
-
-            sliderMinZ.Minimum = 0; sliderMinZ.Maximum = 255;
-            sliderCenterZ.Minimum = 0; sliderCenterZ.Maximum = 255;
-            sliderMaxZ.Minimum = 0; sliderMaxZ.Maximum = 255;
-            sliderDeadZ.Minimum = 0; sliderDeadZ.Maximum = 40;
+            if (!IsInitialized) return;
+            UpdateRangeOverlays();
         }
 
-        private void UpdateSliderBounds()
+        private void UpdateRangeOverlays()
         {
-            UpdateAxisBounds(sliderMinX, sliderCenterX, sliderMaxX, sliderDeadX);
-            UpdateAxisBounds(sliderMinY, sliderCenterY, sliderMaxY, sliderDeadY);
-            UpdateAxisBounds(sliderMinZ, sliderCenterZ, sliderMaxZ, sliderDeadZ);
+            UpdateAxisOverlay(sliderMinX, sliderCenterX, sliderMaxX, sliderDeadX,
+                invMinXLeft, invMinXRight, invCenterXLeft, invCenterXRight, invMaxXLeft, invMaxXRight, invDeadXRight);
+            UpdateAxisOverlay(sliderMinY, sliderCenterY, sliderMaxY, sliderDeadY,
+                invMinYLeft, invMinYRight, invCenterYLeft, invCenterYRight, invMaxYLeft, invMaxYRight, invDeadYRight);
+            UpdateAxisOverlay(sliderMinZ, sliderCenterZ, sliderMaxZ, sliderDeadZ,
+                invMinZLeft, invMinZRight, invCenterZLeft, invCenterZRight, invMaxZLeft, invMaxZRight, invDeadZRight);
         }
 
-        private static void UpdateAxisBounds(System.Windows.Controls.Slider sMin, System.Windows.Controls.Slider sCenter, System.Windows.Controls.Slider sMax, System.Windows.Controls.Slider sDead)
+        private static void UpdateAxisOverlay(
+            System.Windows.Controls.Slider sMin,
+            System.Windows.Controls.Slider sCenter,
+            System.Windows.Controls.Slider sMax,
+            System.Windows.Controls.Slider sDead,
+            System.Windows.Shapes.Rectangle minLeft,
+            System.Windows.Shapes.Rectangle minRight,
+            System.Windows.Shapes.Rectangle centerLeft,
+            System.Windows.Shapes.Rectangle centerRight,
+            System.Windows.Shapes.Rectangle maxLeft,
+            System.Windows.Shapes.Rectangle maxRight,
+            System.Windows.Shapes.Rectangle deadRight)
         {
             int min = (int)sMin.Value;
             int center = (int)sCenter.Value;
             int max = (int)sMax.Value;
             int dead = (int)sDead.Value;
 
-            int minMax = Math.Max(0, center - dead - 1);
-            int centerMin = Math.Min(255, min + dead + 1);
-            int centerMax = Math.Max(centerMin, max - dead - 1);
-            int maxMin = Math.Min(255, center + dead + 1);
-            int deadMax = Math.Max(0, Math.Min(40, Math.Min(center - min, max - center) - 1));
+            int validMinMax = Math.Max(0, center - dead - 1);
+            int validCenterMin = Math.Min(255, min + dead + 1);
+            int validCenterMax = Math.Max(0, max - dead - 1);
+            int validMaxMin = Math.Min(255, center + dead + 1);
+            int validDeadMax = Math.Max(0, Math.Min(40, Math.Min(center - min, max - center) - 1));
 
-            sMin.Minimum = 0;
-            sMin.Maximum = minMax;
-            sCenter.Minimum = centerMin;
-            sCenter.Maximum = centerMax;
-            sMax.Minimum = maxMin;
-            sMax.Maximum = 255;
-            sDead.Minimum = 0;
-            sDead.Maximum = deadMax;
+            SetInvalidBands(sMin, 0, validMinMax, 255, minLeft, minRight);
+            SetInvalidBands(sCenter, validCenterMin, validCenterMax, 255, centerLeft, centerRight);
+            SetInvalidBands(sMax, validMaxMin, 255, 255, maxLeft, maxRight);
+            SetInvalidBands(sDead, 0, validDeadMax, 40, null, deadRight);
+        }
+
+        private static void SetInvalidBands(
+            System.Windows.Controls.Slider slider,
+            int validMin,
+            int validMax,
+            double fullMax,
+            System.Windows.Shapes.Rectangle leftOverlay,
+            System.Windows.Shapes.Rectangle rightOverlay)
+        {
+            double trackWidth = Math.Max(0, slider.ActualWidth - 14.0);
+            if (leftOverlay != null)
+                leftOverlay.Width = Math.Max(0, Math.Min(trackWidth, (validMin / fullMax) * trackWidth));
+            if (rightOverlay != null)
+                rightOverlay.Width = Math.Max(0, Math.Min(trackWidth, ((fullMax - validMax) / fullMax) * trackWidth));
+        }
+
+        private static void ClampSliderToValidRange(object sender,
+            System.Windows.Controls.Slider sMin,
+            System.Windows.Controls.Slider sCenter,
+            System.Windows.Controls.Slider sMax,
+            System.Windows.Controls.Slider sDead)
+        {
+            int min = (int)sMin.Value;
+            int center = (int)sCenter.Value;
+            int max = (int)sMax.Value;
+            int dead = (int)sDead.Value;
+
+            if (sender == sMin)
+            {
+                int limit = Math.Max(0, center - dead - 1);
+                if (min > limit) sMin.Value = limit;
+            }
+            else if (sender == sCenter)
+            {
+                int lo = Math.Min(255, min + dead + 1);
+                int hi = Math.Max(lo, max - dead - 1);
+                if (center < lo) sCenter.Value = lo;
+                else if (center > hi) sCenter.Value = hi;
+            }
+            else if (sender == sMax)
+            {
+                int limit = Math.Min(255, center + dead + 1);
+                if (max < limit) sMax.Value = limit;
+            }
+            else if (sender == sDead)
+            {
+                int limit = Math.Max(0, Math.Min(40, Math.Min(center - min, max - center) - 1));
+                if (dead > limit) sDead.Value = limit;
+            }
         }
 
         private static int ClampByte(int val)
@@ -207,7 +253,10 @@ namespace WiinUPro.Windows
             _isLoadingUI = true;
             try
             {
-                UpdateSliderBounds();
+                ClampSliderToValidRange(sender, sliderMinX, sliderCenterX, sliderMaxX, sliderDeadX);
+                ClampSliderToValidRange(sender, sliderMinY, sliderCenterY, sliderMaxY, sliderDeadY);
+                ClampSliderToValidRange(sender, sliderMinZ, sliderCenterZ, sliderMaxZ, sliderDeadZ);
+                UpdateRangeOverlays();
                 UpdateAxisLabels();
             }
             finally

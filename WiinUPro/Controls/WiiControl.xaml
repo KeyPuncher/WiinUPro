@@ -352,7 +352,11 @@
                                 <ColumnDefinition Width="52"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="Med:" Foreground="#FFEBF1F1" FontWeight="SemiBold" FontSize="20" VerticalAlignment="Center"/>
-                            <Slider Grid.Column="1" x:Name="drmVelMedSlider" Style="{StaticResource BasicSliderStyle}" Minimum="1" Maximum="125" Value="42" TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" VerticalAlignment="Center" ValueChanged="DRM_VelocitySliderChanged"/>
+                            <Slider Grid.Column="1" x:Name="drmVelMedSlider" Style="{StaticResource BasicSliderStyle}" Minimum="1" Maximum="125" Value="42" TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" VerticalAlignment="Center" ValueChanged="DRM_VelocitySliderChanged">
+                                <Slider.LayoutTransform>
+                                    <ScaleTransform ScaleX="1.45" ScaleY="1.45"/>
+                                </Slider.LayoutTransform>
+                            </Slider>
                             <TextBlock Grid.Column="2" x:Name="drmVelMedLabel" Text="42" Foreground="#FFFFFFFF" FontWeight="Bold" FontSize="20" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
                         <Grid>
@@ -362,7 +366,11 @@
                                 <ColumnDefinition Width="52"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="Hard:" Foreground="#FFEBF1F1" FontWeight="SemiBold" FontSize="20" VerticalAlignment="Center"/>
-                            <Slider Grid.Column="1" x:Name="drmVelHardSlider" Style="{StaticResource BasicSliderStyle}" Minimum="2" Maximum="127" Value="84" TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" VerticalAlignment="Center" ValueChanged="DRM_VelocitySliderChanged"/>
+                            <Slider Grid.Column="1" x:Name="drmVelHardSlider" Style="{StaticResource BasicSliderStyle}" Minimum="2" Maximum="127" Value="84" TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" VerticalAlignment="Center" ValueChanged="DRM_VelocitySliderChanged">
+                                <Slider.LayoutTransform>
+                                    <ScaleTransform ScaleX="1.45" ScaleY="1.45"/>
+                                </Slider.LayoutTransform>
+                            </Slider>
                             <TextBlock Grid.Column="2" x:Name="drmVelHardLabel" Text="84" Foreground="#FFFFFFFF" FontWeight="Bold" FontSize="20" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
                     </StackPanel>
