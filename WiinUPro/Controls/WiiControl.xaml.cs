@@ -438,13 +438,19 @@ namespace WiinUPro
 
                 UpdateWiimoteVisual(dt.wiimote);
 
-                Display(dtGlowTip, dt.Tip);
+                dtTipCover.Visibility = dt.isUDraw ? Visibility.Visible : Visibility.Collapsed;
+                dtHitTip.Visibility = dt.isUDraw ? Visibility.Collapsed : Visibility.Visible;
+                dtGlowTip.Visibility = dt.isUDraw ? Visibility.Collapsed : Visibility.Visible;
+                if (!dt.isUDraw) Display(dtGlowTip, dt.Tip);
                 Display(dtGlowBtn1, dt.Btn1);
                 Display(dtGlowBtn2, dt.Btn2);
 
                 double px = 80.0 + (Math.Max(0, Math.Min(4095, dt.rawX)) / 4095.0) * 640.0 - 14.0;
                 double py = 100.0 + (Math.Max(0, Math.Min(4095, dt.rawY)) / 4095.0) * 400.0 - 14.0;
                 dtCursor.Margin = new Thickness(px, py, 0, 0);
+                double cursorScale = 0.75 + Math.Max(0f, Math.Min(1f, dt.pressure)) * 0.75;
+                dtCursorScale.ScaleX = cursorScale;
+                dtCursorScale.ScaleY = cursorScale;
                 dtCoordLabel.Text = $"X: {dt.rawX}  Y: {dt.rawY}  P: {dt.rawPressure}";
             }
         }

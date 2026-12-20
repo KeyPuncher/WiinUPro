@@ -405,13 +405,26 @@
             <Canvas Width="800" Height="640" Background="Transparent">
                 <Grid>
                     <Image Source="/WiinUPro;component/Images/Controllers/DrawTablet/tabletBase.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="800" Height="640" IsHitTestVisible="False"/>
+                    <!-- Covers the baked-in Tip button slot when using uDraw GameTablet -->
+                    <Rectangle x:Name="dtTipCover" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="144,534,0,0" Width="50" Height="28" RadiusX="6" RadiusY="6" Visibility="Collapsed" IsHitTestVisible="False">
+                        <Rectangle.Fill>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#FF2B3747" Offset="0"/>
+                                <GradientStop Color="#FF242F3E" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
                     <!-- Non-hit-testable glow artwork overlays -->
                     <Image x:Name="dtGlowTip" Source="/WiinUPro;component/Images/Controllers/DrawTablet/tabletTip.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="800" Height="640" Opacity="0" IsHitTestVisible="False"/>
                     <Image x:Name="dtGlowBtn1" Source="/WiinUPro;component/Images/Controllers/DrawTablet/tabletBtn1.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="800" Height="640" Opacity="0" IsHitTestVisible="False"/>
                     <Image x:Name="dtGlowBtn2" Source="/WiinUPro;component/Images/Controllers/DrawTablet/tabletBtn2.png" HorizontalAlignment="Left" VerticalAlignment="Top" Width="800" Height="640" Opacity="0" IsHitTestVisible="False"/>
                     <!-- Active drawing plane (X/Y/Pressure coordinate menu) -->
                     <Rectangle x:Name="dtPadArea" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="80,100,0,0" Width="640" Height="400" RadiusX="14" RadiusY="14" Fill="Transparent" MouseLeftButtonUp="OpenTabletMenu" MouseRightButtonUp="OpenTabletMenu" Tag="dtPad" ToolTip="X: UNSET&#x0a;Y: UNSET&#x0a;Pressure: UNSET"/>
-                    <Image x:Name="dtCursor" Source="/WiinUPro;component/Images/Controllers/DrawTablet/tabletCursor.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="386,286,0,0" Width="28" Height="28" IsHitTestVisible="False"/>
+                    <Image x:Name="dtCursor" Source="/WiinUPro;component/Images/Controllers/DrawTablet/tabletCursor.png" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="386,286,0,0" Width="28" Height="28" RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
+                        <Image.RenderTransform>
+                            <ScaleTransform x:Name="dtCursorScale" ScaleX="1" ScaleY="1"/>
+                        </Image.RenderTransform>
+                    </Image>
                     <!-- Pressure readout -->
                     <TextBlock x:Name="dtCoordLabel" Text="X: 2048  Y: 2048  P: 0" Foreground="#FFCBD5E1" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="430,537,0,0" IsHitTestVisible="False"/>
                     <!-- Stylus button exact-bounds hit shapes -->

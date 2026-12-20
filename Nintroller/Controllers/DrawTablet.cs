@@ -48,7 +48,7 @@ namespace NintrollerLib
                     pressure = Math.Max(0f, Math.Min(1f, rawPressure / 511f));
                     Btn2 = (b5 & 0x02) == 0;
                     Btn1 = (b5 & 0x01) == 0;
-                    Tip = rawPressure > 0;
+                    Tip = false;
                 }
                 else
                 {
