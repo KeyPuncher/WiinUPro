@@ -45,6 +45,7 @@ namespace WiinUSoft
         internal bool           identifying = false;
         internal string         dName = "";
         internal System.Threading.Timer updateTimer;
+        private System.Windows.Threading.DispatcherTimer batteryTimer;
 #if DEBUG
         private bool useDebugOutput = false;
         private XInputDebugWindow debugWindow;
@@ -74,6 +75,7 @@ namespace WiinUSoft
                     device.StateUpdate += device_StateChange;
                     device.LowBattery += device_LowBattery;
                     device.BatteryChange += device_BatteryChange;
+                    StartBatteryPolling();
                 }
             }
         }
@@ -173,8 +175,16 @@ namespace WiinUSoft
 
         public void Detatch()
         {
+            batteryTimer?.Stop();
             device?.StopReading();
             holder?.Close();
+            Dispatcher.BeginInvoke(
+                System.Windows.Threading.DispatcherPriority.Background,
+                new Action(() =>
+                {
+                    labelBattery.Content = "--%";
+                    labelBattery.Foreground = new SolidColorBrush(Color.FromRgb(0x66, 0x66, 0x66));
+                }));
 #if DEBUG
             useDebugOutput = false;
             if (debugWindow != null)
@@ -325,6 +335,29 @@ namespace WiinUSoft
             SetBatteryStatus(e.batteryLevel == BatteryStatus.Low || e.batteryLevel == BatteryStatus.VeryLow);
         }
 
+        private void StartBatteryPolling()
+        {
+            if (batteryTimer == null)
+            {
+                batteryTimer = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Background);
+                batteryTimer.Tick += (s, e) =>
+                {
+                    if (batteryTimer.Interval != TimeSpan.FromSeconds(30))
+                    {
+                        batteryTimer.Interval = TimeSpan.FromSeconds(30);
+                    }
+
+                    if (device != null && device.Connected)
+                    {
+                        device.GetStatus();
+                    }
+                };
+            }
+
+            batteryTimer.Interval = TimeSpan.FromSeconds(2);
+            batteryTimer.Start();
+        }
+
         void device_BatteryChange(object sender, BatteryChangeEventArgs e)
         {
             Dispatcher.BeginInvoke(
@@ -336,7 +369,6 @@ namespace WiinUSoft
                     labelBattery.Foreground = percent <= 20
                         ? Brushes.Red
                         : new SolidColorBrush(Color.FromRgb(0x22, 0x22, 0x22));
-                    labelBattery.Visibility = Visibility.Visible;
                 }));
         }
 
