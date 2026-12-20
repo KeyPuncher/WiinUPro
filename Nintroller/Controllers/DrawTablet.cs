@@ -8,21 +8,24 @@ namespace NintrollerLib
     {
         public Wiimote wiimote { get; set; }
 
+        public bool isUDraw;
         public int rawX, rawY;
         public float X, Y;
-        public byte rawPressure;
+        public int rawPressure;
         public float pressure;
         public bool Tip, Btn1, Btn2;
 
         public void Update(byte[] data)
         {
-            // https://wiibrew.org/wiki/Drawsome_Tablet
+            // Drawsome Tablet (0xFF00A4200013): https://wiibrew.org/wiki/Drawsome_Tablet
+            // uDraw GameTablet (0xFF00A4200112): https://wiibrew.org/wiki/UDraw_GameTablet
             // Byte 0: X<7:0>
             // Byte 1: Y<7:0>
             // Byte 2: Y<11:8> (upper nibble), X<11:8> (lower nibble)
             // Byte 3: Pressure<7:0>
             // Byte 4: 0xFF (unused)
-            // Byte 5: 1 1 1 1 1 tip Btn1 Btn2 (active low)
+            // Byte 5 (Drawsome): 1 1 1 1 1 tip Btn1 Btn2 (active low)
+            // Byte 5 (uDraw):    1 1 1 1 1 P8  Btn2 Btn1 (buttons active low, P8 is 9th pressure bit)
             int offset = Utils.GetExtensionOffset((InputReport)data[0]);
 
             if (offset > 0 && data.Length > offset + 5)
@@ -35,15 +38,26 @@ namespace NintrollerLib
 
                 rawX = b0 | ((b2 & 0x0F) << 8);
                 rawY = b1 | ((b2 & 0xF0) << 4);
-                rawPressure = b3;
 
                 X = Math.Max(-1f, Math.Min(1f, (rawX - 2048f) / 2047f));
                 Y = Math.Max(-1f, Math.Min(1f, (rawY - 2048f) / 2047f));
-                pressure = rawPressure / 255f;
 
-                Tip = (b5 & 0x04) == 0;
-                Btn1 = (b5 & 0x02) == 0;
-                Btn2 = (b5 & 0x01) == 0;
+                if (isUDraw)
+                {
+                    rawPressure = b3 | ((b5 & 0x04) << 6);
+                    pressure = Math.Max(0f, Math.Min(1f, rawPressure / 511f));
+                    Btn2 = (b5 & 0x02) == 0;
+                    Btn1 = (b5 & 0x01) == 0;
+                    Tip = rawPressure > 0;
+                }
+                else
+                {
+                    rawPressure = b3;
+                    pressure = rawPressure / 255f;
+                    Tip = (b5 & 0x04) == 0;
+                    Btn1 = (b5 & 0x02) == 0;
+                    Btn2 = (b5 & 0x01) == 0;
+                }
             }
 
             wiimote = new Wiimote(data, wiimote);

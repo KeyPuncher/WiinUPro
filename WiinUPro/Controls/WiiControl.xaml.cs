@@ -1455,6 +1455,18 @@ namespace WiinUPro
             AddAxisMenuItem(menu, "Y Axis (Pen Y)", INPUT_NAMES.DRAW_TABLET.Y);
             AddAxisMenuItem(menu, "Pressure", INPUT_NAMES.DRAW_TABLET.PRESSURE);
             menu.Items.Add(new Separator());
+            var absMouse = new MenuItem { Header = "Quick Assign: Absolute Mouse" };
+            absMouse.Click += (s, args) =>
+            {
+                var quickArgs = new Dictionary<string, AssignmentCollection>
+                {
+                    { INPUT_NAMES.DRAW_TABLET.X, new AssignmentCollection(new List<IAssignment> { new MouseAbsoluteAssignment(MousePosition.X) }) },
+                    { INPUT_NAMES.DRAW_TABLET.Y, new AssignmentCollection(new List<IAssignment> { new MouseAbsoluteAssignment(MousePosition.Y) }) }
+                };
+                CallEvent_OnQuickAssign(quickArgs);
+            };
+            menu.Items.Add(absMouse);
+            menu.Items.Add(new Separator());
             AddAxisMenuClearItem(menu, new[] { INPUT_NAMES.DRAW_TABLET.X, INPUT_NAMES.DRAW_TABLET.Y, INPUT_NAMES.DRAW_TABLET.PRESSURE });
             menu.IsOpen = true;
             e.Handled = true;

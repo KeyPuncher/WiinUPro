@@ -19,6 +19,7 @@
         TaikoDrum            = 0x0000A4200111,
         TurnTable            = 0x0300A4200103,
         DrawTablet           = 0xFF00A4200013,
+        UDrawTablet          = 0xFF00A4200112,
 
         InactiveWiimotePlus  = 0x0000A4200005,  // Wiimote+ with inactive motion plus
         InactiveMotionPlus   = 0x0000A6200005,  // Motion Plus inactive

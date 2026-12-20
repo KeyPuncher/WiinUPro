@@ -50,6 +50,7 @@
                 <ComboBoxItem Content="Turn Table"/>
                 <ComboBoxItem Content="Drums"/>
                 <ComboBoxItem Content="Draw Tablet"/>
+                <ComboBoxItem Content="UDraw Tablet"/>
             </ComboBox>
             <GroupBox HorizontalAlignment="Left" Height="84" Header="Infrared" Margin="10,305,0,0" VerticalAlignment="Top" Width="468">
                 <Grid>

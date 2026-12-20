@@ -353,13 +353,15 @@ namespace WiinUPro.Windows
                     break;
 
                 case ControllerType.DrawTablet:
-                    if (init || Device.State == null || !isDrawTablet)
+                case ControllerType.UDrawTablet:
+                    bool uDraw = newType == ControllerType.UDrawTablet;
+                    if (init || Device.State == null || !isDrawTablet || ((DrawTablet)Device.State).isUDraw != uDraw)
                     {
                         var dtWiiAcc = Calibrations.None.WiimoteRaw.accelerometer;
                         dtWiiAcc.rawX = dtWiiAcc.centerX;
                         dtWiiAcc.rawY = dtWiiAcc.centerY;
                         dtWiiAcc.rawZ = dtWiiAcc.centerZ;
-                        var dt = new DrawTablet();
+                        var dt = new DrawTablet { isUDraw = uDraw };
                         dt.SetCalibration(Calibrations.CalibrationPreset.Default);
                         dt.rawX = 2048;
                         dt.rawY = 2048;
@@ -1790,7 +1792,7 @@ namespace WiinUPro.Windows
                 {
                     case "X": dt.rawX = (int)Math.Round(s.Value); break;
                     case "Y": dt.rawY = (int)Math.Round(s.Value); break;
-                    case "P": dt.rawPressure = (byte)Math.Round(s.Value); break;
+                    case "P": dt.rawPressure = (int)Math.Round(s.Value); break;
                 }
                 Device.State = dt;
             }

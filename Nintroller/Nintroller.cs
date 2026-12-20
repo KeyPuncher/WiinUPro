@@ -536,6 +536,7 @@ namespace NintrollerLib
                 case ControllerType.TurnTable:
                 case ControllerType.TaikoDrum:
                 case ControllerType.DrawTablet:
+                case ControllerType.UDrawTablet:
                     report = InputReport.BtnsAccExt;
                     break;
 
@@ -1214,6 +1215,13 @@ namespace NintrollerLib
                                         var dt = new DrawTablet();
                                         dt.SetCalibration(Calibrations.CalibrationPreset.Default);
                                         _state = dt;
+                                        applyReport = InputReport.BtnsAccExt;
+                                        break;
+
+                                    case ControllerType.UDrawTablet:
+                                        var udt = new DrawTablet { isUDraw = true };
+                                        udt.SetCalibration(Calibrations.CalibrationPreset.Default);
+                                        _state = udt;
                                         applyReport = InputReport.BtnsAccExt;
                                         break;
 
@@ -2056,6 +2064,7 @@ namespace NintrollerLib
                 _currentType == ControllerType.Guitar ||
                 _currentType == ControllerType.Drums ||
                 _currentType == ControllerType.DrawTablet ||
+                _currentType == ControllerType.UDrawTablet ||
                 _currentType == ControllerType.TurnTable))
             {
                 _state.SetCalibration(wiimoteCalibration);

@@ -40,6 +40,8 @@ namespace Shared
                     return "DJ Turn Table";
                 case ControllerType.DrawTablet:
                     return "Drawsome Tablet";
+                case ControllerType.UDrawTablet:
+                    return "uDraw GameTablet";
                 case ControllerType.PartiallyInserted:
                     return "Unknown";
             }

@@ -197,6 +197,15 @@ namespace Shared
                     State = dtState;
                     break;
 
+                case ControllerType.UDrawTablet:
+                    var udtState = new DrawTablet { isUDraw = true };
+                    udtState.SetCalibration(Calibrations.CalibrationPreset.Default);
+                    udtState.rawX = 2048;
+                    udtState.rawY = 2048;
+                    udtState.wiimote = GetCurrentWiimote();
+                    State = udtState;
+                    break;
+
                 case ControllerType.MotionPlus:
                     var mpState = new WiimotePlus();
                     mpState.SetCalibration(Calibrations.CalibrationPreset.Default);
@@ -722,6 +731,7 @@ namespace Shared
                 case ControllerType.TurnTable:
                 case ControllerType.Drums:
                 case ControllerType.DrawTablet:
+                case ControllerType.UDrawTablet:
                     buttons = ((IWiimoteExtension)State).wiimote.buttons;
                     break;
             }
@@ -765,6 +775,7 @@ namespace Shared
                 case ControllerType.TurnTable:
                 case ControllerType.Drums:
                 case ControllerType.DrawTablet:
+                case ControllerType.UDrawTablet:
                     acc = ((IWiimoteExtension)State).wiimote.accelerometer;
                     break;
 
@@ -800,6 +811,7 @@ namespace Shared
                 case ControllerType.TurnTable:
                 case ControllerType.Drums:
                 case ControllerType.DrawTablet:
+                case ControllerType.UDrawTablet:
                     //case ControllerType.Guitar:
                     //case ControllerType.TaikoDrum:
                     ir = ((IWiimoteExtension)State).wiimote.irSensor;
@@ -871,6 +883,7 @@ namespace Shared
                 case ControllerType.TurnTable:
                 case ControllerType.Drums:
                 case ControllerType.DrawTablet:
+                case ControllerType.UDrawTablet:
                     //case ControllerType.Guitar:
                     //case ControllerType.TaikoDrum:
                     ir = ((IWiimoteExtension)State).wiimote.irSensor;
@@ -1187,7 +1200,7 @@ namespace Shared
                 if (!drm.Blue) buf[5] |= 0x08;
                 if (!drm.Pedal) buf[5] |= 0x04;
             }
-            else if (DeviceType == ControllerType.DrawTablet)
+            else if (DeviceType == ControllerType.DrawTablet || DeviceType == ControllerType.UDrawTablet)
             {
                 var dt = (DrawTablet)State;
                 int x = Math.Max(0, Math.Min(4095, dt.rawX));
@@ -1196,12 +1209,24 @@ namespace Shared
                 buf[0] = (byte)(x & 0xFF);
                 buf[1] = (byte)(y & 0xFF);
                 buf[2] = (byte)(((y >> 4) & 0xF0) | ((x >> 8) & 0x0F));
-                buf[3] = dt.rawPressure;
                 buf[4] = 0xFF;
-                buf[5] = 0xF8;
-                if (!dt.Tip) buf[5] |= 0x04;
-                if (!dt.Btn1) buf[5] |= 0x02;
-                if (!dt.Btn2) buf[5] |= 0x01;
+
+                if (DeviceType == ControllerType.UDrawTablet)
+                {
+                    int p = Math.Max(0, Math.Min(511, dt.rawPressure));
+                    buf[3] = (byte)(p & 0xFF);
+                    buf[5] = (byte)(0xF8 | ((p >> 6) & 0x04));
+                    if (!dt.Btn2) buf[5] |= 0x02;
+                    if (!dt.Btn1) buf[5] |= 0x01;
+                }
+                else
+                {
+                    buf[3] = (byte)Math.Max(0, Math.Min(255, dt.rawPressure));
+                    buf[5] = 0xF8;
+                    if (!dt.Tip) buf[5] |= 0x04;
+                    if (!dt.Btn1) buf[5] |= 0x02;
+                    if (!dt.Btn2) buf[5] |= 0x01;
+                }
             }
 
             return buf;
