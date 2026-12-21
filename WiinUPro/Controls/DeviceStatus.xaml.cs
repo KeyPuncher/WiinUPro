@@ -91,7 +91,15 @@ namespace WiinUPro
                 if (prefs != null && !string.IsNullOrWhiteSpace(prefs.icon))
                 {
                     icon.Source = new BitmapImage(new Uri("../Images/Icons/" + prefs.icon, UriKind.Relative));
-                    nickname.Content = string.IsNullOrWhiteSpace(prefs.nickname) ? info.Type.ToName() : prefs.nickname;
+                    
+                    if (string.IsNullOrWhiteSpace(prefs.nickname))
+                    {
+                        nickname.Content = prefs.icon.Contains("balance") ? "Balance Board" : info.Type.ToName();
+                    }
+                    else
+                    {
+                        nickname.Content = prefs.nickname;
+                    }
                 }
                 else
                 {
@@ -226,6 +234,12 @@ namespace WiinUPro
                 case ControllerType.Drums:
                     deviceName = "Drums";
                     extIndex = 7;
+                    break;
+
+                case ControllerType.BalanceBoard:
+                    img = "balance_white.png";
+                    deviceName = "Balance Board";
+                    extIndex = 0;
                     break;
 
                 case ControllerType.Other:

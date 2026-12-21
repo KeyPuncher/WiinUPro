@@ -12,6 +12,10 @@ namespace WiinUPro
     {
         public event Delegates.BoolArrDel OnChangeLEDs;
         public event Action OnZeroRequested;
+        public event Action<List<BalanceBoardRegion>> OnRegionsChanged;
+
+        private List<BalanceBoardRegion> _regions;
+        private readonly Dictionary<string, FrameworkElement> _customVisuals = new Dictionary<string, FrameworkElement>();
 
         public BalanceBoardControl()
         {
@@ -48,6 +52,15 @@ namespace WiinUPro
                 double y = 456.0 - bb.cogY * 300.0 - 24.0;
                 Canvas.SetLeft(bbCoGDot, x);
                 Canvas.SetTop(bbCoGDot, y);
+
+                if (_regions != null && _regions.Count > 0)
+                {
+                    foreach (var r in _regions)
+                    {
+                        if (_customVisuals.TryGetValue(r.Id, out var el))
+                            el.Opacity = r.IsActive(bb) ? 0.85 : 0.30;
+                    }
+                }
             }
         }
 
@@ -83,6 +96,69 @@ namespace WiinUPro
             OnZeroRequested?.Invoke();
         }
 
+        private void BtnRegions_Click(object sender, RoutedEventArgs e)
+        {
+            var win = new Windows.BalanceBoardRegionsWindow(_regions);
+            win.Owner = Window.GetWindow(this);
+            win.ShowDialog();
+            if (win.Apply)
+            {
+                _regions = win.Regions;
+                RebuildCustomRegions();
+                OnRegionsChanged?.Invoke(_regions);
+            }
+        }
+
+        private void RebuildCustomRegions()
+        {
+            bbCustomOverlay.Children.Clear();
+            _customVisuals.Clear();
+
+            bool hasCustom = _regions != null && _regions.Count > 0;
+            Visibility defaultVis = hasCustom ? Visibility.Collapsed : Visibility.Visible;
+            bbRegionTL.Visibility = defaultVis;
+            bbRegionTR.Visibility = defaultVis;
+            bbRegionBL.Visibility = defaultVis;
+            bbRegionBR.Visibility = defaultVis;
+
+            if (!hasCustom)
+                return;
+
+            foreach (var r in _regions)
+            {
+                System.Windows.Media.Color color = System.Windows.Media.Colors.DeepSkyBlue;
+                try { color = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(r.ColorHex); } catch { }
+                var fill = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(0x66, color.R, color.G, color.B));
+                var stroke = new System.Windows.Media.SolidColorBrush(color);
+
+                double w = Math.Max(40, r.Width * 560.0);
+                double h = Math.Max(40, r.Height * 300.0);
+                double left = 741.0 + r.X * 560.0 - w * 0.5;
+                double top = 456.0 - r.Y * 300.0 - h * 0.5;
+
+                System.Windows.Shapes.Shape shape = r.Shape == BalanceBoardRegionShape.Rectangle
+                    ? (System.Windows.Shapes.Shape)new System.Windows.Shapes.Rectangle { Width = w, Height = h, Fill = fill, Stroke = stroke, StrokeThickness = 4 }
+                    : new System.Windows.Shapes.Ellipse { Width = w, Height = h, Fill = fill, Stroke = stroke, StrokeThickness = 4 };
+
+                var container = new Grid { Width = w, Height = h, Opacity = 0.30 };
+                container.Children.Add(shape);
+                container.Children.Add(new TextBlock
+                {
+                    Text = r.Label,
+                    Foreground = System.Windows.Media.Brushes.White,
+                    FontSize = 28,
+                    FontWeight = FontWeights.Bold,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                });
+
+                Canvas.SetLeft(container, left);
+                Canvas.SetTop(container, top);
+                bbCustomOverlay.Children.Add(container);
+                _customVisuals[r.Id] = container;
+            }
+        }
+
         private void Region_MouseEnter(object sender, MouseEventArgs e)
         {
             if (sender is FrameworkElement el)
@@ -107,10 +183,18 @@ namespace WiinUPro
             AddAssignItem(menu, "Top Side", INPUT_NAMES.BALANCE_BOARD.TOP);
             AddAssignItem(menu, "Bottom Side", INPUT_NAMES.BALANCE_BOARD.BOTTOM);
             menu.Items.Add(new Separator());
-            AddAssignItem(menu, "Corner TL", INPUT_NAMES.BALANCE_BOARD.CORNER_TL);
-            AddAssignItem(menu, "Corner TR", INPUT_NAMES.BALANCE_BOARD.CORNER_TR);
-            AddAssignItem(menu, "Corner BL", INPUT_NAMES.BALANCE_BOARD.CORNER_BL);
-            AddAssignItem(menu, "Corner BR", INPUT_NAMES.BALANCE_BOARD.CORNER_BR);
+            if (_regions != null && _regions.Count > 0)
+            {
+                foreach (var r in _regions)
+                    AddAssignItem(menu, $"{r.Label} ({r.Mode})", r.Id);
+            }
+            else
+            {
+                AddAssignItem(menu, "Corner TL", INPUT_NAMES.BALANCE_BOARD.CORNER_TL);
+                AddAssignItem(menu, "Corner TR", INPUT_NAMES.BALANCE_BOARD.CORNER_TR);
+                AddAssignItem(menu, "Corner BL", INPUT_NAMES.BALANCE_BOARD.CORNER_BL);
+                AddAssignItem(menu, "Corner BR", INPUT_NAMES.BALANCE_BOARD.CORNER_BR);
+            }
             menu.IsOpen = true;
             e.Handled = true;
         }

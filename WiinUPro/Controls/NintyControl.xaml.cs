@@ -555,6 +555,7 @@ namespace WiinUPro
                 case ControllerType.BalanceBoard:
                     _controller = new BalanceBoardControl(_info.DeviceID);
                     ((BalanceBoardControl)_controller).OnZeroRequested += _nintroller.ZeroBalanceBoard;
+                    ((BalanceBoardControl)_controller).OnRegionsChanged += _nintroller.SetBalanceBoardRegions;
                     break;
 
                 case ControllerType.Wiimote:

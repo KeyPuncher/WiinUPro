@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
@@ -2247,6 +2248,18 @@ namespace NintrollerLib
             if (_state is BalanceBoard bb)
             {
                 bb.Zero();
+                _state = bb;
+            }
+        }
+
+        /// <summary>
+        /// Sets the configurable activation regions for the Wii Balance Board.
+        /// </summary>
+        public void SetBalanceBoardRegions(List<BalanceBoardRegion> regions)
+        {
+            if (_state is BalanceBoard bb)
+            {
+                bb.customRegions = regions;
                 _state = bb;
             }
         }

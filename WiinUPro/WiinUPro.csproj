@@ -184,6 +184,10 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Windows\BalanceBoardRegionsWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Controls\NintyControl.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -296,6 +300,9 @@
     </Compile>
     <Compile Include="Controls\BalanceBoardControl.xaml.cs">
       <DependentUpon>BalanceBoardControl.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Windows\BalanceBoardRegionsWindow.xaml.cs">
+      <DependentUpon>BalanceBoardRegionsWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Controls\NintyControl.xaml.cs">
       <DependentUpon>NintyControl.xaml</DependentUpon>
@@ -687,10 +694,13 @@
   <ItemGroup>
     <Resource Include="Images\Controllers\Wiimote\motionplus.png" />
   </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\balance_black.png" />
+    <Resource Include="Images\Icons\balance_white.png" />
+  </ItemGroup>
   <Import Project="..\Shared\Shared.projitems" Label="Shared" />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <Import Project="$(MSBuildSDKsPath)\Microsoft.NET.Sdk.WindowsDesktop\targets\Microsoft.WinFX.targets"
-          Condition="Exists('$(MSBuildSDKsPath)\Microsoft.NET.Sdk.WindowsDesktop\targets\Microsoft.WinFX.targets')" />
+  <Import Project="$(MSBuildSDKsPath)\Microsoft.NET.Sdk.WindowsDesktop\targets\Microsoft.WinFX.targets" Condition="Exists('$(MSBuildSDKsPath)\Microsoft.NET.Sdk.WindowsDesktop\targets\Microsoft.WinFX.targets')" />
   <PropertyGroup>
     <PreBuildEvent>powershell -ExecutionPolicy Bypass -NoProfile -NonInteractive -File "$(SolutionDir)prebuild_version_update.ps1" $(ProjectDir)</PreBuildEvent>
   </PropertyGroup>

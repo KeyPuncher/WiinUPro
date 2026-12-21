@@ -329,6 +329,10 @@ namespace WiinUPro
                 case NintrollerLib.ControllerType.ClassicControllerPro:
                     img = "ClassicPro_black_24.png";
                     break;
+
+                case NintrollerLib.ControllerType.BalanceBoard:
+                    img = "balance_black.png";
+                    break;
             }
 
             var stack = target.Header as StackPanel;

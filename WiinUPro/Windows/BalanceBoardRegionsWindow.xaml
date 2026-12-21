@@ -1,0 +1,52 @@
+<Window x:Class="WiinUPro.Windows.BalanceBoardRegionsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Balance Board Regions" Height="460" Width="788"
+        MinHeight="380" MinWidth="680"
+        Background="{StaticResource BackgroundMain}"
+        WindowStartupLocation="CenterOwner">
+    <Grid Background="{StaticResource BackgroundSub}" Margin="8">
+        <Grid Margin="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Add Region" Style="{StaticResource BasicButton}" Height="24" Padding="10,0" Margin="0,0,6,0" Click="BtnAdd_Click"/>
+                    <Button Content="Remove" Style="{StaticResource WarningButton}" Height="24" Padding="10,0" Margin="0,0,6,0" Click="BtnRemove_Click"/>
+                    <Button Content="Reset Defaults" Style="{StaticResource BasicButton}" Height="24" Padding="10,0" Click="BtnReset_Click"/>
+                </StackPanel>
+                <TextBlock Text="Configure sensor/CoG activation regions (right-click the board to pick overlapping regions)" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </DockPanel>
+
+            <DataGrid x:Name="gridRegions" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" SelectionMode="Single">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Id" Binding="{Binding Id}" Width="64" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Label" Binding="{Binding Label}" Width="110"/>
+                    <DataGridTextColumn Header="Color" Binding="{Binding ColorHex}" Width="88"/>
+                    <DataGridComboBoxColumn Header="Shape" SelectedItemBinding="{Binding Shape}" x:Name="colShape" Width="90"/>
+                    <DataGridComboBoxColumn Header="Mode" SelectedItemBinding="{Binding Mode}" x:Name="colMode" Width="74"/>
+                    <DataGridTextColumn Header="X (-1..1)" Binding="{Binding X, StringFormat=0.##}" Width="68"/>
+                    <DataGridTextColumn Header="Y (-1..1)" Binding="{Binding Y, StringFormat=0.##}" Width="68"/>
+                    <DataGridTextColumn Header="Width" Binding="{Binding Width, StringFormat=0.##}" Width="58"/>
+                    <DataGridTextColumn Header="Height" Binding="{Binding Height, StringFormat=0.##}" Width="58"/>
+                    <DataGridTextColumn Header="Threshold" Binding="{Binding Threshold, StringFormat=0.##}" Width="72"/>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <DockPanel Grid.Row="2" Margin="0,10,0,0">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                    <Button Content="Load" Style="{StaticResource BasicButton}" Height="24" MinWidth="76" Margin="0,0,8,0" Click="BtnLoad_Click"/>
+                    <Button Content="Save" Style="{StaticResource BasicButton}" Height="24" MinWidth="76" Click="BtnSave_Click"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cancel" Style="{StaticResource WarningButton}" Height="24" MinWidth="76" Margin="0,0,8,0" Click="BtnCancel_Click"/>
+                    <Button Content="Accept" Style="{StaticResource AcceptButton}" Height="24" MinWidth="76" Click="BtnAccept_Click"/>
+                </StackPanel>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</Window>

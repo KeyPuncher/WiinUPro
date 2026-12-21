@@ -9,7 +9,10 @@
         <!-- Top Info & Controls Bar -->
         <Border Background="#33000000" BorderBrush="{StaticResource Outline}" BorderThickness="1" CornerRadius="6" Padding="14,8" Margin="0,0,0,10" Width="740">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Content="Zero Board" Style="{StaticResource BasicButton}" Height="28" Padding="14,0" FontWeight="SemiBold" Click="BtnZero_Click" ToolTip="Tare/zero the Balance Board using current sensor readings"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Regions..." Style="{StaticResource BasicButton}" Height="28" Padding="14,0" Margin="0,0,8,0" FontWeight="SemiBold" Click="BtnRegions_Click" ToolTip="Configure custom Balance Board activation regions"/>
+                    <Button Content="Zero Board" Style="{StaticResource BasicButton}" Height="28" Padding="14,0" FontWeight="SemiBold" Click="BtnZero_Click" ToolTip="Tare/zero the Balance Board using current sensor readings"/>
+                </StackPanel>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="Weight: " Foreground="#FFBEC3C7" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
                     <TextBlock x:Name="txtWeight" Text="0.0 kg / 0.0 lbs" Foreground="#FFEBF1F1" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" Margin="4,0,20,0"/>
@@ -58,6 +61,9 @@
                       MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp"/>
                 <TextBlock Canvas.Left="1275" Canvas.Top="680" Text="BR" Foreground="#FFFFFFFF" FontSize="40" FontWeight="Bold" IsHitTestVisible="False"/>
                 <TextBlock x:Name="txtKgBR" Canvas.Left="1245" Canvas.Top="642" Text="0.0 kg" Foreground="#FFE2E8F0" FontSize="28" IsHitTestVisible="False"/>
+
+                <!-- Dynamic custom region overlay (hidden when using default 4 corner arcs) -->
+                <Canvas x:Name="bbCustomOverlay" Width="1482" Height="912" IsHitTestVisible="False"/>
 
                 <!-- Live Center of Gravity Marker -->
                 <Grid x:Name="bbCoGDot" Width="48" Height="48" Canvas.Left="717" Canvas.Top="432" IsHitTestVisible="False">
