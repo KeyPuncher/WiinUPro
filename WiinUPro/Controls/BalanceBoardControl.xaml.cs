@@ -13,7 +13,7 @@ namespace WiinUPro
         public event Delegates.BoolArrDel OnChangeLEDs;
         public event Action OnZeroRequested;
         public event Action<List<BalanceBoardRegion>> OnRegionsChanged;
-        public event Action<float, float, float, float> OnCalibrationChanged;
+        public event Action<BalanceBoard> OnCalibrationChanged;
 
         private BalanceBoard _lastBoard;
         private List<BalanceBoardRegion> _regions;
@@ -116,7 +116,7 @@ namespace WiinUPro
                 _regions = win.Regions;
                 RebuildCustomRegions();
                 OnRegionsChanged?.Invoke(_regions);
-                OnCalibrationChanged?.Invoke(win.MinActiveKg, win.BalanceDeadzone, win.WeightMinKg, win.WeightMaxKg);
+                OnCalibrationChanged?.Invoke(win.Calibration);
             }
         }
 

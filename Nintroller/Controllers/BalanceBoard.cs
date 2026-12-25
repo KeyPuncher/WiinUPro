@@ -89,12 +89,16 @@ namespace NintrollerLib
 
         public float kgTR, kgBR, kgTL, kgBL;
         public float totalKg, totalLbs;
+        public float rawCogX, rawCogY;
         public float cogX, cogY;
         public float minWeightKg;
         public float regionThreshold;
         public float weightMinKg;
         public float weightMaxKg;
         public float balanceDeadzone;
+        public float limitXPos, limitXNeg, limitYPos, limitYNeg;
+        public float deadXPos, deadXNeg, deadYPos, deadYNeg;
+        public float antiDeadzone;
         public bool hasCalibration;
         public List<BalanceBoardRegion> customRegions;
 
@@ -116,6 +120,40 @@ namespace NintrollerLib
         public float EffectiveWeightMinKg { get { return weightMinKg >= 0f ? weightMinKg : 0f; } }
         public float EffectiveWeightMaxKg { get { return weightMaxKg > EffectiveWeightMinKg ? weightMaxKg : Math.Max(EffectiveWeightMinKg + 1f, 150f); } }
         public float EffectiveBalanceDeadzone { get { return Math.Max(0f, Math.Min(0.5f, balanceDeadzone)); } }
+        public float EffectiveLimitXPos { get { return limitXPos > 0f ? limitXPos : 1f; } }
+        public float EffectiveLimitXNeg { get { return limitXNeg > 0f ? limitXNeg : 1f; } }
+        public float EffectiveLimitYPos { get { return limitYPos > 0f ? limitYPos : 1f; } }
+        public float EffectiveLimitYNeg { get { return limitYNeg > 0f ? limitYNeg : 1f; } }
+        public float EffectiveDeadXPos { get { return deadXPos > 0f ? deadXPos : EffectiveBalanceDeadzone; } }
+        public float EffectiveDeadXNeg { get { return deadXNeg > 0f ? deadXNeg : EffectiveBalanceDeadzone; } }
+        public float EffectiveDeadYPos { get { return deadYPos > 0f ? deadYPos : EffectiveBalanceDeadzone; } }
+        public float EffectiveDeadYNeg { get { return deadYNeg > 0f ? deadYNeg : EffectiveBalanceDeadzone; } }
+        public float EffectiveAntiDeadzone { get { return Math.Max(0f, Math.Min(0.5f, antiDeadzone)); } }
+
+        public static float ApplyAxisCalibration(float raw, float deadNeg, float deadPos, float limitNeg, float limitPos, float antiDz)
+        {
+            float val;
+            if (raw >= 0f)
+            {
+                if (raw <= deadPos) return 0f;
+                float span = Math.Max(0.01f, limitPos - deadPos);
+                val = Math.Min(1f, (raw - deadPos) / span);
+            }
+            else
+            {
+                if (-raw <= deadNeg) return 0f;
+                float span = Math.Max(0.01f, limitNeg - deadNeg);
+                val = Math.Max(-1f, (raw + deadNeg) / span);
+            }
+
+            if (val != 0f && antiDz > 0f)
+            {
+                float range = 1f - antiDz;
+                val = val * range + antiDz * Math.Sign(val);
+            }
+
+            return val;
+        }
 
         public float WeightOutput
         {
@@ -194,14 +232,16 @@ namespace NintrollerLib
                 float top = kgTL + kgTR;
                 float bottom = kgBL + kgBR;
 
-                float rawCogX = Math.Max(-1f, Math.Min(1f, (right - left) / totalKg));
-                float rawCogY = Math.Max(-1f, Math.Min(1f, (top - bottom) / totalKg));
-                float dz = EffectiveBalanceDeadzone;
-                cogX = Math.Abs(rawCogX) < dz ? 0f : rawCogX;
-                cogY = Math.Abs(rawCogY) < dz ? 0f : rawCogY;
+                rawCogX = Math.Max(-1f, Math.Min(1f, (right - left) / totalKg));
+                rawCogY = Math.Max(-1f, Math.Min(1f, (top - bottom) / totalKg));
+                float anti = EffectiveAntiDeadzone;
+                cogX = ApplyAxisCalibration(rawCogX, EffectiveDeadXNeg, EffectiveDeadXPos, EffectiveLimitXNeg, EffectiveLimitXPos, anti);
+                cogY = ApplyAxisCalibration(rawCogY, EffectiveDeadYNeg, EffectiveDeadYPos, EffectiveLimitYNeg, EffectiveLimitYPos, anti);
             }
             else
             {
+                rawCogX = 0f;
+                rawCogY = 0f;
                 cogX = 0f;
                 cogY = 0f;
             }
@@ -298,6 +338,15 @@ namespace NintrollerLib
                 weightMinKg = other.weightMinKg;
                 if (other.weightMaxKg > 0f) weightMaxKg = other.weightMaxKg;
                 balanceDeadzone = other.balanceDeadzone;
+                if (other.limitXPos > 0f) limitXPos = other.limitXPos;
+                if (other.limitXNeg > 0f) limitXNeg = other.limitXNeg;
+                if (other.limitYPos > 0f) limitYPos = other.limitYPos;
+                if (other.limitYNeg > 0f) limitYNeg = other.limitYNeg;
+                deadXPos = other.deadXPos;
+                deadXNeg = other.deadXNeg;
+                deadYPos = other.deadYPos;
+                deadYNeg = other.deadYNeg;
+                antiDeadzone = other.antiDeadzone;
             }
         }
 

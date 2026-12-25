@@ -2267,14 +2267,22 @@ namespace NintrollerLib
         /// <summary>
         /// Sets Balance Board calibration settings (active weight, deadzone, and analog weight output range).
         /// </summary>
-        public void SetBalanceBoardCalibration(float minActiveKg, float deadzone, float weightMinKg, float weightMaxKg)
+        public void SetBalanceBoardCalibration(BalanceBoard cal)
         {
             if (_state is BalanceBoard bb)
             {
-                bb.minWeightKg = Math.Max(0f, minActiveKg);
-                bb.balanceDeadzone = Math.Max(0f, Math.Min(0.5f, deadzone));
-                bb.weightMinKg = Math.Max(0f, weightMinKg);
-                bb.weightMaxKg = Math.Max(bb.weightMinKg + 1f, weightMaxKg);
+                bb.minWeightKg = Math.Max(0f, cal.minWeightKg);
+                bb.weightMinKg = Math.Max(0f, cal.weightMinKg);
+                bb.weightMaxKg = Math.Max(bb.weightMinKg + 1f, cal.weightMaxKg);
+                bb.limitXPos = cal.limitXPos > 0f ? cal.limitXPos : 1f;
+                bb.limitXNeg = cal.limitXNeg > 0f ? cal.limitXNeg : 1f;
+                bb.limitYPos = cal.limitYPos > 0f ? cal.limitYPos : 1f;
+                bb.limitYNeg = cal.limitYNeg > 0f ? cal.limitYNeg : 1f;
+                bb.deadXPos = Math.Max(0f, Math.Min(0.5f, cal.deadXPos));
+                bb.deadXNeg = Math.Max(0f, Math.Min(0.5f, cal.deadXNeg));
+                bb.deadYPos = Math.Max(0f, Math.Min(0.5f, cal.deadYPos));
+                bb.deadYNeg = Math.Max(0f, Math.Min(0.5f, cal.deadYNeg));
+                bb.antiDeadzone = Math.Max(0f, Math.Min(0.5f, cal.antiDeadzone));
                 bb.Recalculate();
                 _state = bb;
             }

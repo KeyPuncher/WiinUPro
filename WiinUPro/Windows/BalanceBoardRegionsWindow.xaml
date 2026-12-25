@@ -221,52 +221,144 @@
                 </StackPanel>
             </TabItem>
             <TabItem Header="Calibration">
-                <StackPanel Margin="12" MaxWidth="460" HorizontalAlignment="Left">
-                    <GroupBox Header="Board Zero" Style="{StaticResource GroupBoxStyle}" Margin="0,0,0,10">
-                        <DockPanel Margin="8">
-                            <Button DockPanel.Dock="Right" Content="Zero Board" Style="{StaticResource BasicButton}" Height="26" MinWidth="92" Padding="12,0" Click="BtnZero_Click"/>
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock x:Name="lblCalWeight" Text="Current Weight: 0.0 kg / 0.0 lbs" FontWeight="Bold"/>
-                                <TextBlock Text="Sets the current reading as 0 kg." Margin="0,2,0,0"/>
-                            </StackPanel>
-                        </DockPanel>
-                    </GroupBox>
-                    <GroupBox Header="Balance &amp; Activity" Style="{StaticResource GroupBoxStyle}" Margin="0,0,0,10">
-                        <UniformGrid Columns="2" Margin="8">
-                            <StackPanel Margin="0,0,8,0">
-                                <TextBlock Text="Minimum Weight (kg)" FontWeight="Bold" HorizontalAlignment="Center"/>
-                                <WiinUPro:NumPicker x:Name="numMinActive" Max="150" Min="0" Value="1" OnValueUpdate="CalSetting_Changed"/>
-                            </StackPanel>
-                            <StackPanel Margin="8,0,0,0">
-                                <TextBlock Text="Balance Deadzone (%)" FontWeight="Bold" HorizontalAlignment="Center"/>
-                                <WiinUPro:NumPicker x:Name="numBalanceDeadzone" Max="50" Min="0" Value="0" OnValueUpdate="CalSetting_Changed"/>
-                            </StackPanel>
-                        </UniformGrid>
-                    </GroupBox>
-                    <GroupBox Header="Board Weight Output" Style="{StaticResource GroupBoxStyle}">
-                        <StackPanel Margin="8">
-                            <TextBlock x:Name="lblCalNow" Text="Now: 0.0 kg"/>
-                            <Canvas Width="320" Height="22" Margin="0,4,0,8" Background="#FFBEC3C7" HorizontalAlignment="Left">
-                                <Rectangle x:Name="calRawFill" Width="0" Height="22" Fill="#FFC1392B"/>
-                                <Rectangle x:Name="calMinMark" Canvas.Left="0" Width="3" Height="22" Fill="{StaticResource OrangeBrush}"/>
-                                <Rectangle x:Name="calMaxMark" Canvas.Left="317" Width="3" Height="22" Fill="#FF2B2B2B"/>
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="340"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left: Red (actual) & Green (output) dot preview matching Joystick Calibration -->
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,16,0">
+                        <Viewbox Width="380" Height="380">
+                            <Canvas Width="1000" Height="1000" Background="#FF2B2B2B">
+                                <Rectangle Width="1000" Height="1000" Fill="#FFA3ABAE" Stroke="{StaticResource Outline}" StrokeThickness="4"/>
+                                <Line X1="500" Y1="0" X2="500" Y2="1000" Stroke="#55000000" StrokeThickness="2"/>
+                                <Line X1="0" Y1="500" X2="1000" Y2="500" Stroke="#55000000" StrokeThickness="2"/>
+                                <!-- Limits Box (Yellow) -->
+                                <Rectangle x:Name="calLimitBox" Width="1000" Height="1000" Canvas.Left="0" Canvas.Top="0" StrokeThickness="4">
+                                    <Rectangle.Stroke><SolidColorBrush Color="{StaticResource Yellow}"/></Rectangle.Stroke>
+                                </Rectangle>
+                                <!-- Deadzone Box -->
+                                <Rectangle x:Name="calDeadBox" Width="0" Height="0" Canvas.Left="500" Canvas.Top="500">
+                                    <Rectangle.Fill><SolidColorBrush Color="{StaticResource B550}"/></Rectangle.Fill>
+                                </Rectangle>
+                                <!-- Anti-Deadzone Circle (Blue) -->
+                                <Ellipse x:Name="calAntiCircle" Width="0" Height="0" Canvas.Left="500" Canvas.Top="500" StrokeThickness="5">
+                                    <Ellipse.Stroke><SolidColorBrush Color="{StaticResource Blue}"/></Ellipse.Stroke>
+                                </Ellipse>
+                                <!-- Output Dot (Green) -->
+                                <Ellipse x:Name="calOutDot" Width="28" Height="28" Canvas.Left="486" Canvas.Top="486">
+                                    <Ellipse.Fill><SolidColorBrush Color="{StaticResource Green}"/></Ellipse.Fill>
+                                </Ellipse>
+                                <!-- Actual Raw Dot (Red) -->
+                                <Ellipse x:Name="calRawDot" Width="18" Height="18" Canvas.Left="491" Canvas.Top="491">
+                                    <Ellipse.Fill><SolidColorBrush Color="{StaticResource RedDark}"/></Ellipse.Fill>
+                                </Ellipse>
                             </Canvas>
-                            <UniformGrid Columns="2" Width="320" HorizontalAlignment="Left">
-                                <StackPanel>
-                                    <TextBlock Text="Minimum (kg)" FontWeight="Bold" HorizontalAlignment="Center"/>
-                                    <WiinUPro:NumPicker x:Name="numWeightMin" Max="150" Min="0" Value="0" OnValueUpdate="CalSetting_Changed"/>
-                                </StackPanel>
-                                <StackPanel>
-                                    <TextBlock Text="Maximum (kg)" FontWeight="Bold" HorizontalAlignment="Center"/>
-                                    <WiinUPro:NumPicker x:Name="numWeightMax" Max="150" Min="1" Value="150" OnValueUpdate="CalSetting_Changed"/>
-                                </StackPanel>
-                            </UniformGrid>
-                            <Canvas Width="320" Height="14" Margin="0,8,0,0" Background="#FFBEC3C7" HorizontalAlignment="Left">
-                                <Rectangle x:Name="calOutputFill" Width="0" Height="14" Fill="{StaticResource GreenBrush}"/>
-                            </Canvas>
+                        </Viewbox>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                            <Ellipse Width="10" Height="10" Margin="0,0,4,0"><Ellipse.Fill><SolidColorBrush Color="{StaticResource RedDark}"/></Ellipse.Fill></Ellipse>
+                            <TextBlock Text="Actual" FontWeight="SemiBold" Margin="0,0,14,0"/>
+                            <Ellipse Width="10" Height="10" Margin="0,0,4,0"><Ellipse.Fill><SolidColorBrush Color="{StaticResource Green}"/></Ellipse.Fill></Ellipse>
+                            <TextBlock x:Name="lblCalOut" Text="Output: X 0%  Y 0%" FontWeight="Bold"/>
                         </StackPanel>
-                    </GroupBox>
-                </StackPanel>
+                    </StackPanel>
+
+                    <!-- Right: Controls -->
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <GroupBox Header="Board Zero &amp; Activity" Style="{StaticResource GroupBoxStyle}" Margin="0,0,0,6">
+                                <StackPanel Margin="6">
+                                    <DockPanel Margin="0,0,0,6">
+                                        <Button DockPanel.Dock="Right" Content="Zero Board" Style="{StaticResource BasicButton}" Height="24" MinWidth="84" Padding="10,0" Click="BtnZero_Click"/>
+                                        <TextBlock x:Name="lblCalWeight" Text="Weight: 0.0 kg / 0.0 lbs" FontWeight="Bold" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <DockPanel>
+                                        <TextBlock Text="Minimum Weight (kg)" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <WiinUPro:NumPicker x:Name="numMinActive" HorizontalAlignment="Right" Width="96" Max="150" Min="0" Value="1" OnValueUpdate="CalSetting_Changed"/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </GroupBox>
+
+                            <GroupBox Header="Limits (%)" Style="{StaticResource GroupBoxStyle}" Margin="0,0,0,6">
+                                <Grid Margin="4">
+                                    <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Row="0" Grid.ColumnSpan="2" HorizontalAlignment="Center" Orientation="Horizontal" Margin="0,2">
+                                        <TextBlock Text="+Y" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <WiinUPro:NumPicker x:Name="limitYPos" Width="96" Max="120" Min="10" Value="100" OnValueUpdate="CalSetting_Changed"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="0" HorizontalAlignment="Center" Orientation="Horizontal" Margin="0,2">
+                                        <TextBlock Text="-X" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <WiinUPro:NumPicker x:Name="limitXNeg" Width="96" Max="120" Min="10" Value="100" OnValueUpdate="CalSetting_Changed"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="1" HorizontalAlignment="Center" Orientation="Horizontal" Margin="0,2">
+                                        <WiinUPro:NumPicker x:Name="limitXPos" Width="96" Max="120" Min="10" Value="100" OnValueUpdate="CalSetting_Changed"/>
+                                        <TextBlock Text="+X" FontWeight="Bold" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="2" Grid.ColumnSpan="2" HorizontalAlignment="Center" Orientation="Horizontal" Margin="0,2">
+                                        <TextBlock Text="-Y" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <WiinUPro:NumPicker x:Name="limitYNeg" Width="96" Max="120" Min="10" Value="100" OnValueUpdate="CalSetting_Changed"/>
+                                    </StackPanel>
+                                </Grid>
+                            </GroupBox>
+
+                            <GroupBox Header="Deadzone (%)" Style="{StaticResource GroupBoxStyle}" Margin="0,0,0,6">
+                                <Grid Margin="4">
+                                    <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Row="0" Grid.ColumnSpan="2" HorizontalAlignment="Center" Orientation="Horizontal" Margin="0,2">
+                                        <TextBlock Text="+Y" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <WiinUPro:NumPicker x:Name="deadYPos" Width="96" Max="50" Min="0" Value="0" OnValueUpdate="CalSetting_Changed"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="0" HorizontalAlignment="Center" Orientation="Horizontal" Margin="0,2">
+                                        <TextBlock Text="-X" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <WiinUPro:NumPicker x:Name="deadXNeg" Width="96" Max="50" Min="0" Value="0" OnValueUpdate="CalSetting_Changed"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="1" HorizontalAlignment="Center" Orientation="Horizontal" Margin="0,2">
+                                        <WiinUPro:NumPicker x:Name="deadXPos" Width="96" Max="50" Min="0" Value="0" OnValueUpdate="CalSetting_Changed"/>
+                                        <TextBlock Text="+X" FontWeight="Bold" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="2" Grid.ColumnSpan="2" HorizontalAlignment="Center" Orientation="Horizontal" Margin="0,2">
+                                        <TextBlock Text="-Y" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <WiinUPro:NumPicker x:Name="deadYNeg" Width="96" Max="50" Min="0" Value="0" OnValueUpdate="CalSetting_Changed"/>
+                                    </StackPanel>
+                                </Grid>
+                            </GroupBox>
+
+                            <GroupBox Header="Anti-Deadzone" Style="{StaticResource GroupBoxStyle}" Margin="0,0,0,6">
+                                <DockPanel Margin="6">
+                                    <TextBlock DockPanel.Dock="Right" x:Name="lblAntiDead" Text="0 %" FontWeight="Bold" Width="38" TextAlignment="Right" VerticalAlignment="Center"/>
+                                    <Slider x:Name="sliderAntiDead" Style="{StaticResource BasicSliderStyle}" Minimum="0" Maximum="50" Value="0" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" ValueChanged="AntiDead_ValueChanged"/>
+                                </DockPanel>
+                            </GroupBox>
+
+                            <GroupBox Header="Board Weight Output" Style="{StaticResource GroupBoxStyle}">
+                                <StackPanel Margin="6">
+                                    <TextBlock x:Name="lblCalNow" Text="Now: 0.0 kg"/>
+                                    <Canvas Width="300" Height="18" Margin="0,4,0,6" Background="#FFBEC3C7" HorizontalAlignment="Left">
+                                        <Rectangle x:Name="calRawFill" Width="0" Height="18" Fill="#FFC1392B"/>
+                                        <Rectangle x:Name="calMinMark" Canvas.Left="0" Width="3" Height="18" Fill="{StaticResource OrangeBrush}"/>
+                                        <Rectangle x:Name="calMaxMark" Canvas.Left="297" Width="3" Height="18" Fill="#FF2B2B2B"/>
+                                    </Canvas>
+                                    <UniformGrid Columns="2" Width="300" HorizontalAlignment="Left">
+                                        <StackPanel>
+                                            <TextBlock Text="Minimum (kg)" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                            <WiinUPro:NumPicker x:Name="numWeightMin" Max="150" Min="0" Value="0" OnValueUpdate="CalSetting_Changed"/>
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="Maximum (kg)" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                            <WiinUPro:NumPicker x:Name="numWeightMax" Max="150" Min="1" Value="150" OnValueUpdate="CalSetting_Changed"/>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                    <Canvas Width="300" Height="12" Margin="0,6,0,0" Background="#FFBEC3C7" HorizontalAlignment="Left">
+                                        <Rectangle x:Name="calOutputFill" Width="0" Height="12" Fill="{StaticResource GreenBrush}"/>
+                                    </Canvas>
+                                </StackPanel>
+                            </GroupBox>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
             </TabItem>
 
         </TabControl>

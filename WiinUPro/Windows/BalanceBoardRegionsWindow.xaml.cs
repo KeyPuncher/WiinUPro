@@ -30,10 +30,27 @@ namespace WiinUPro.Windows
 
         public bool Apply { get; private set; }
         public List<BalanceBoardRegion> Regions { get { return _regions.ToList(); } }
-        public float MinActiveKg { get { return numMinActive.Value; } }
-        public float BalanceDeadzone { get { return numBalanceDeadzone.Value / 100f; } }
-        public float WeightMinKg { get { return numWeightMin.Value; } }
-        public float WeightMaxKg { get { return Math.Max(numWeightMin.Value + 1, numWeightMax.Value); } }
+        public BalanceBoard Calibration
+        {
+            get
+            {
+                return new BalanceBoard
+                {
+                    minWeightKg = numMinActive.Value,
+                    weightMinKg = numWeightMin.Value,
+                    weightMaxKg = Math.Max(numWeightMin.Value + 1, numWeightMax.Value),
+                    limitXPos = limitXPos.Value / 100f,
+                    limitXNeg = limitXNeg.Value / 100f,
+                    limitYPos = limitYPos.Value / 100f,
+                    limitYNeg = limitYNeg.Value / 100f,
+                    deadXPos = deadXPos.Value / 100f,
+                    deadXNeg = deadXNeg.Value / 100f,
+                    deadYPos = deadYPos.Value / 100f,
+                    deadYNeg = deadYNeg.Value / 100f,
+                    antiDeadzone = (float)(sliderAntiDead.Value / 100.0)
+                };
+            }
+        }
         public event Action OnZeroRequested;
 
         private ObservableCollection<BalanceBoardRegion> _regions;
@@ -57,11 +74,20 @@ namespace WiinUPro.Windows
             {
                 var bb = initialBoard.Value;
                 numMinActive.Value = (int)Math.Round(bb.EffectiveMinWeightKg);
-                numBalanceDeadzone.Value = (int)Math.Round(bb.EffectiveBalanceDeadzone * 100f);
                 numWeightMin.Value = (int)Math.Round(bb.EffectiveWeightMinKg);
                 numWeightMax.Value = (int)Math.Round(bb.EffectiveWeightMaxKg);
+                limitXPos.Value = (int)Math.Round(bb.EffectiveLimitXPos * 100f);
+                limitXNeg.Value = (int)Math.Round(bb.EffectiveLimitXNeg * 100f);
+                limitYPos.Value = (int)Math.Round(bb.EffectiveLimitYPos * 100f);
+                limitYNeg.Value = (int)Math.Round(bb.EffectiveLimitYNeg * 100f);
+                deadXPos.Value = (int)Math.Round(bb.EffectiveDeadXPos * 100f);
+                deadXNeg.Value = (int)Math.Round(bb.EffectiveDeadXNeg * 100f);
+                deadYPos.Value = (int)Math.Round(bb.EffectiveDeadYPos * 100f);
+                deadYNeg.Value = (int)Math.Round(bb.EffectiveDeadYNeg * 100f);
+                sliderAntiDead.Value = Math.Round(bb.EffectiveAntiDeadzone * 100f);
             }
             UpdateCalMarks();
+            UpdateCalOverlayShapes();
 
             var source = (current != null && current.Count > 0) ? current : BalanceBoard.GetDefaultRegions();
             _regions = new ObservableCollection<BalanceBoardRegion>(source.Select(CloneRegion));
@@ -97,6 +123,7 @@ namespace WiinUPro.Windows
 
         public void UpdateLiveBoard(BalanceBoard bb)
         {
+            // Regions tab dot uses the board's current calibrated balance
             double dotX = (bb.cogX + 1.0) / 2.0 * BoardW - 11.0;
             double dotY = (1.0 - bb.cogY) / 2.0 * BoardH - 11.0;
             Canvas.SetLeft(liveBalanceDot, Clamp(dotX, 0, BoardW - 22));
@@ -116,26 +143,82 @@ namespace WiinUPro.Windows
                 outputFill.Width = 0;
             }
 
-            lblCalWeight.Text = $"Current Weight: {bb.totalKg:0.0} kg / {bb.totalLbs:0.0} lbs";
+            // Calibration tab live preview: red = actual raw, green = calibrated output
+            float rawX = 0f, rawY = 0f, outX = 0f, outY = 0f;
+            if (bb.totalKg >= numMinActive.Value && bb.totalKg > 0f)
+            {
+                rawX = bb.rawCogX;
+                rawY = bb.rawCogY;
+                float anti = (float)(sliderAntiDead.Value / 100.0);
+                outX = BalanceBoard.ApplyAxisCalibration(rawX, deadXNeg.Value / 100f, deadXPos.Value / 100f, limitXNeg.Value / 100f, limitXPos.Value / 100f, anti);
+                outY = BalanceBoard.ApplyAxisCalibration(rawY, deadYNeg.Value / 100f, deadYPos.Value / 100f, limitYNeg.Value / 100f, limitYPos.Value / 100f, anti);
+            }
+
+            Canvas.SetLeft(calRawDot, Clamp(500 + rawX * 500 - 9, 0, 982));
+            Canvas.SetTop(calRawDot, Clamp(500 - rawY * 500 - 9, 0, 982));
+            Canvas.SetLeft(calOutDot, Clamp(500 + outX * 500 - 14, 0, 972));
+            Canvas.SetTop(calOutDot, Clamp(500 - outY * 500 - 14, 0, 972));
+            lblCalOut.Text = $"Output: X {Math.Round(outX * 100)}%  Y {Math.Round(outY * 100)}%";
+
+            lblCalWeight.Text = $"Weight: {bb.totalKg:0.0} kg / {bb.totalLbs:0.0} lbs";
             lblCalNow.Text = $"Now: {bb.totalKg:0.0} kg";
-            calRawFill.Width = Clamp(bb.totalKg / 150.0 * 320.0, 0, 320);
+            calRawFill.Width = Clamp(bb.totalKg / 150.0 * 300.0, 0, 300);
 
             float wMin = numWeightMin.Value;
             float wMax = Math.Max(wMin + 1f, numWeightMax.Value);
             float wOut = bb.totalKg < numMinActive.Value ? 0f : (float)Clamp((bb.totalKg - wMin) / (wMax - wMin), 0, 1);
-            calOutputFill.Width = wOut * 320.0;
+            calOutputFill.Width = wOut * 300.0;
         }
 
         private void CalSetting_Changed(int value)
         {
             UpdateCalMarks();
+            UpdateCalOverlayShapes();
+        }
+
+        private void AntiDead_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (lblAntiDead != null)
+                lblAntiDead.Text = $"{Math.Round(sliderAntiDead.Value)} %";
+            UpdateCalOverlayShapes();
+        }
+
+        private void UpdateCalOverlayShapes()
+        {
+            if (calLimitBox == null || calDeadBox == null || calAntiCircle == null || sliderAntiDead == null) return;
+            if (limitXPos == null || limitXNeg == null || limitYPos == null || limitYNeg == null) return;
+            if (deadXPos == null || deadXNeg == null || deadYPos == null || deadYNeg == null) return;
+
+            double left = 500 - limitXNeg.Value * 5;
+            double right = 500 + limitXPos.Value * 5;
+            double top = 500 - limitYPos.Value * 5;
+            double bottom = 500 + limitYNeg.Value * 5;
+            calLimitBox.Width = Math.Max(2, right - left);
+            calLimitBox.Height = Math.Max(2, bottom - top);
+            Canvas.SetLeft(calLimitBox, left);
+            Canvas.SetTop(calLimitBox, top);
+
+            double dLeft = 500 - deadXNeg.Value * 5;
+            double dRight = 500 + deadXPos.Value * 5;
+            double dTop = 500 - deadYPos.Value * 5;
+            double dBottom = 500 + deadYNeg.Value * 5;
+            calDeadBox.Width = Math.Max(0, dRight - dLeft);
+            calDeadBox.Height = Math.Max(0, dBottom - dTop);
+            Canvas.SetLeft(calDeadBox, dLeft);
+            Canvas.SetTop(calDeadBox, dTop);
+
+            double anti = sliderAntiDead.Value * 10;
+            calAntiCircle.Width = anti;
+            calAntiCircle.Height = anti;
+            Canvas.SetLeft(calAntiCircle, 500 - anti / 2);
+            Canvas.SetTop(calAntiCircle, 500 - anti / 2);
         }
 
         private void UpdateCalMarks()
         {
             if (calMinMark == null || calMaxMark == null || numWeightMin == null || numWeightMax == null) return;
-            Canvas.SetLeft(calMinMark, Clamp(numWeightMin.Value / 150.0 * 320.0, 0, 317));
-            Canvas.SetLeft(calMaxMark, Clamp(numWeightMax.Value / 150.0 * 320.0, 0, 317));
+            Canvas.SetLeft(calMinMark, Clamp(numWeightMin.Value / 150.0 * 300.0, 0, 297));
+            Canvas.SetLeft(calMaxMark, Clamp(numWeightMax.Value / 150.0 * 300.0, 0, 297));
         }
 
         private void BtnZero_Click(object sender, RoutedEventArgs e)
