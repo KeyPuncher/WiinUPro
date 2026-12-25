@@ -10,7 +10,7 @@
         <Border Background="#33000000" BorderBrush="{StaticResource Outline}" BorderThickness="1" CornerRadius="6" Padding="14,8" Margin="0,0,0,10" Width="740">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Content="Regions" Style="{StaticResource BasicButton}" Height="28" Padding="14,0" Margin="0,0,8,0" FontWeight="SemiBold" Click="BtnRegions_Click" ToolTip="Configure custom Balance Board activation regions"/>
+                    <Button Content="Calibration" Style="{StaticResource BasicButton}" Height="28" Padding="14,0" Margin="0,0,8,0" FontWeight="SemiBold" Click="BtnRegions_Click" ToolTip="Configure Balance Board calibration and regions"/>
                     <Button Content="Zero Board" Style="{StaticResource BasicButton}" Height="28" Padding="14,0" FontWeight="SemiBold" Click="BtnZero_Click" ToolTip="Tare/zero the Balance Board using current sensor readings"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">

@@ -92,6 +92,9 @@ namespace NintrollerLib
         public float cogX, cogY;
         public float minWeightKg;
         public float regionThreshold;
+        public float weightMinKg;
+        public float weightMaxKg;
+        public float balanceDeadzone;
         public bool hasCalibration;
         public List<BalanceBoardRegion> customRegions;
 
@@ -110,6 +113,21 @@ namespace NintrollerLib
 
         public float EffectiveMinWeightKg { get { return minWeightKg > 0f ? minWeightKg : 1.0f; } }
         public float EffectiveRegionThreshold { get { return regionThreshold > 0f ? regionThreshold : 0.15f; } }
+        public float EffectiveWeightMinKg { get { return weightMinKg >= 0f ? weightMinKg : 0f; } }
+        public float EffectiveWeightMaxKg { get { return weightMaxKg > EffectiveWeightMinKg ? weightMaxKg : Math.Max(EffectiveWeightMinKg + 1f, 150f); } }
+        public float EffectiveBalanceDeadzone { get { return Math.Max(0f, Math.Min(0.5f, balanceDeadzone)); } }
+
+        public float WeightOutput
+        {
+            get
+            {
+                if (totalKg < EffectiveMinWeightKg) return 0f;
+                float minW = EffectiveWeightMinKg;
+                float maxW = EffectiveWeightMaxKg;
+                if (totalKg <= minW) return 0f;
+                return Math.Max(0f, Math.Min(1f, (totalKg - minW) / (maxW - minW)));
+            }
+        }
 
         public bool RegionTL { get { return totalKg >= EffectiveMinWeightKg && kgTL >= BalanceBoardRegion.DefaultMinKg; } }
         public bool RegionTR { get { return totalKg >= EffectiveMinWeightKg && kgTR >= BalanceBoardRegion.DefaultMinKg; } }
@@ -176,8 +194,11 @@ namespace NintrollerLib
                 float top = kgTL + kgTR;
                 float bottom = kgBL + kgBR;
 
-                cogX = Math.Max(-1f, Math.Min(1f, (right - left) / totalKg));
-                cogY = Math.Max(-1f, Math.Min(1f, (top - bottom) / totalKg));
+                float rawCogX = Math.Max(-1f, Math.Min(1f, (right - left) / totalKg));
+                float rawCogY = Math.Max(-1f, Math.Min(1f, (top - bottom) / totalKg));
+                float dz = EffectiveBalanceDeadzone;
+                cogX = Math.Abs(rawCogX) < dz ? 0f : rawCogX;
+                cogY = Math.Abs(rawCogY) < dz ? 0f : rawCogY;
             }
             else
             {
@@ -211,7 +232,7 @@ namespace NintrollerLib
             {
                 case INPUT_NAMES.BALANCE_BOARD.COG_X: return cogX;
                 case INPUT_NAMES.BALANCE_BOARD.COG_Y: return cogY;
-                case INPUT_NAMES.BALANCE_BOARD.WEIGHT_KG: return Math.Min(1f, totalKg / 150f);
+                case INPUT_NAMES.BALANCE_BOARD.WEIGHT_KG: return WeightOutput;
                 case INPUT_NAMES.BALANCE_BOARD.CORNER_TL: return RegionTL ? 1f : 0f;
                 case INPUT_NAMES.BALANCE_BOARD.CORNER_TR: return RegionTR ? 1f : 0f;
                 case INPUT_NAMES.BALANCE_BOARD.CORNER_BL: return RegionBL ? 1f : 0f;
@@ -274,6 +295,9 @@ namespace NintrollerLib
                 }
                 if (other.minWeightKg > 0f) minWeightKg = other.minWeightKg;
                 if (other.regionThreshold > 0f) regionThreshold = other.regionThreshold;
+                weightMinKg = other.weightMinKg;
+                if (other.weightMaxKg > 0f) weightMaxKg = other.weightMaxKg;
+                balanceDeadzone = other.balanceDeadzone;
             }
         }
 
@@ -295,6 +319,15 @@ namespace NintrollerLib
                         if (float.TryParse(vals[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float regT))
                             regionThreshold = regT;
                     }
+                    if (vals.Length >= 6)
+                    {
+                        if (float.TryParse(vals[3], NumberStyles.Float, CultureInfo.InvariantCulture, out float wMin))
+                            weightMinKg = wMin;
+                        if (float.TryParse(vals[4], NumberStyles.Float, CultureInfo.InvariantCulture, out float wMax))
+                            weightMaxKg = wMax;
+                        if (float.TryParse(vals[5], NumberStyles.Float, CultureInfo.InvariantCulture, out float dz))
+                            balanceDeadzone = dz;
+                    }
                 }
             }
         }
@@ -306,6 +339,12 @@ namespace NintrollerLib
             sb.Append(EffectiveMinWeightKg.ToString("0.###", CultureInfo.InvariantCulture));
             sb.Append("|");
             sb.Append(EffectiveRegionThreshold.ToString("0.###", CultureInfo.InvariantCulture));
+            sb.Append("|");
+            sb.Append(EffectiveWeightMinKg.ToString("0.###", CultureInfo.InvariantCulture));
+            sb.Append("|");
+            sb.Append(EffectiveWeightMaxKg.ToString("0.###", CultureInfo.InvariantCulture));
+            sb.Append("|");
+            sb.Append(EffectiveBalanceDeadzone.ToString("0.###", CultureInfo.InvariantCulture));
             return sb.ToString();
         }
 
@@ -318,7 +357,7 @@ namespace NintrollerLib
         {
             yield return new KeyValuePair<string, float>(INPUT_NAMES.BALANCE_BOARD.COG_X, cogX);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.BALANCE_BOARD.COG_Y, cogY);
-            yield return new KeyValuePair<string, float>(INPUT_NAMES.BALANCE_BOARD.WEIGHT_KG, Math.Min(1f, totalKg / 150f));
+            yield return new KeyValuePair<string, float>(INPUT_NAMES.BALANCE_BOARD.WEIGHT_KG, WeightOutput);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.BALANCE_BOARD.CORNER_TL, RegionTL ? 1f : 0f);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.BALANCE_BOARD.CORNER_TR, RegionTR ? 1f : 0f);
             yield return new KeyValuePair<string, float>(INPUT_NAMES.BALANCE_BOARD.CORNER_BL, RegionBL ? 1f : 0f);

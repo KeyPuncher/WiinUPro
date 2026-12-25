@@ -151,7 +151,7 @@
 
             <GroupBox Header="Center of balance">
               <GroupBox.Style><Style TargetType="GroupBox" BasedOn="{StaticResource GroupBoxStyle}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsChecked, ElementName=chkBalance}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></GroupBox.Style>
-              <TextBlock Margin="6" TextWrapping="Wrap" Text="Turns on while the red dot is inside this region. No amounts to set."/>
+              <TextBlock Margin="6" TextWrapping="Wrap" Text="Active while the balance point is inside this region."/>
             </GroupBox>
           </StackPanel>
         </Grid>
@@ -217,7 +217,55 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                    <TextBlock Text="Pick a layout, then adjust it on the Regions tab. Saving never overwrites a built-in layout." Margin="0,8,0,0"/>
+                    <TextBlock Text="Pick a layout to load it onto the Regions tab." Margin="0,8,0,0"/>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="Calibration">
+                <StackPanel Margin="12" MaxWidth="460" HorizontalAlignment="Left">
+                    <GroupBox Header="Board Zero" Style="{StaticResource GroupBoxStyle}" Margin="0,0,0,10">
+                        <DockPanel Margin="8">
+                            <Button DockPanel.Dock="Right" Content="Zero Board" Style="{StaticResource BasicButton}" Height="26" MinWidth="92" Padding="12,0" Click="BtnZero_Click"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="lblCalWeight" Text="Current Weight: 0.0 kg / 0.0 lbs" FontWeight="Bold"/>
+                                <TextBlock Text="Sets the current reading as 0 kg." Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </GroupBox>
+                    <GroupBox Header="Balance &amp; Activity" Style="{StaticResource GroupBoxStyle}" Margin="0,0,0,10">
+                        <UniformGrid Columns="2" Margin="8">
+                            <StackPanel Margin="0,0,8,0">
+                                <TextBlock Text="Minimum Weight (kg)" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                <WiinUPro:NumPicker x:Name="numMinActive" Max="150" Min="0" Value="1" OnValueUpdate="CalSetting_Changed"/>
+                            </StackPanel>
+                            <StackPanel Margin="8,0,0,0">
+                                <TextBlock Text="Balance Deadzone (%)" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                <WiinUPro:NumPicker x:Name="numBalanceDeadzone" Max="50" Min="0" Value="0" OnValueUpdate="CalSetting_Changed"/>
+                            </StackPanel>
+                        </UniformGrid>
+                    </GroupBox>
+                    <GroupBox Header="Board Weight Output" Style="{StaticResource GroupBoxStyle}">
+                        <StackPanel Margin="8">
+                            <TextBlock x:Name="lblCalNow" Text="Now: 0.0 kg"/>
+                            <Canvas Width="320" Height="22" Margin="0,4,0,8" Background="#FFBEC3C7" HorizontalAlignment="Left">
+                                <Rectangle x:Name="calRawFill" Width="0" Height="22" Fill="#FFC1392B"/>
+                                <Rectangle x:Name="calMinMark" Canvas.Left="0" Width="3" Height="22" Fill="{StaticResource OrangeBrush}"/>
+                                <Rectangle x:Name="calMaxMark" Canvas.Left="317" Width="3" Height="22" Fill="#FF2B2B2B"/>
+                            </Canvas>
+                            <UniformGrid Columns="2" Width="320" HorizontalAlignment="Left">
+                                <StackPanel>
+                                    <TextBlock Text="Minimum (kg)" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                    <WiinUPro:NumPicker x:Name="numWeightMin" Max="150" Min="0" Value="0" OnValueUpdate="CalSetting_Changed"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Maximum (kg)" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                    <WiinUPro:NumPicker x:Name="numWeightMax" Max="150" Min="1" Value="150" OnValueUpdate="CalSetting_Changed"/>
+                                </StackPanel>
+                            </UniformGrid>
+                            <Canvas Width="320" Height="14" Margin="0,8,0,0" Background="#FFBEC3C7" HorizontalAlignment="Left">
+                                <Rectangle x:Name="calOutputFill" Width="0" Height="14" Fill="{StaticResource GreenBrush}"/>
+                            </Canvas>
+                        </StackPanel>
+                    </GroupBox>
                 </StackPanel>
             </TabItem>
 

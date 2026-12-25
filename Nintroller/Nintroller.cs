@@ -2265,6 +2265,22 @@ namespace NintrollerLib
         }
 
         /// <summary>
+        /// Sets Balance Board calibration settings (active weight, deadzone, and analog weight output range).
+        /// </summary>
+        public void SetBalanceBoardCalibration(float minActiveKg, float deadzone, float weightMinKg, float weightMaxKg)
+        {
+            if (_state is BalanceBoard bb)
+            {
+                bb.minWeightKg = Math.Max(0f, minActiveKg);
+                bb.balanceDeadzone = Math.Max(0f, Math.Min(0.5f, deadzone));
+                bb.weightMinKg = Math.Max(0f, weightMinKg);
+                bb.weightMaxKg = Math.Max(bb.weightMinKg + 1f, weightMaxKg);
+                bb.Recalculate();
+                _state = bb;
+            }
+        }
+
+        /// <summary>
         /// Sets the extension-wide velocity thresholds for Guitar Hero / Band Hero Drums.
         /// </summary>
         public void SetDrumsVelocityThresholds(float medium, float hard)

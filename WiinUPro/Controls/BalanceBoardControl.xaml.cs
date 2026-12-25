@@ -13,7 +13,9 @@ namespace WiinUPro
         public event Delegates.BoolArrDel OnChangeLEDs;
         public event Action OnZeroRequested;
         public event Action<List<BalanceBoardRegion>> OnRegionsChanged;
+        public event Action<float, float, float, float> OnCalibrationChanged;
 
+        private BalanceBoard _lastBoard;
         private List<BalanceBoardRegion> _regions;
         private readonly Dictionary<string, FrameworkElement> _customVisuals = new Dictionary<string, FrameworkElement>();
         private Windows.BalanceBoardRegionsWindow _openRegionsWindow;
@@ -36,6 +38,7 @@ namespace WiinUPro
         {
             if (state is BalanceBoard bb)
             {
+                _lastBoard = bb;
                 txtWeight.Text = $"{bb.totalKg:0.0} kg / {bb.totalLbs:0.0} lbs";
                 txtCoG.Text = $"Balance: ({bb.cogX:0.00}, {bb.cogY:0.00})";
 
@@ -102,8 +105,9 @@ namespace WiinUPro
 
         private void BtnRegions_Click(object sender, RoutedEventArgs e)
         {
-            var win = new Windows.BalanceBoardRegionsWindow(_regions);
+            var win = new Windows.BalanceBoardRegionsWindow(_regions, _lastBoard);
             win.Owner = Window.GetWindow(this);
+            win.OnZeroRequested += () => OnZeroRequested?.Invoke();
             _openRegionsWindow = win;
             win.ShowDialog();
             _openRegionsWindow = null;
@@ -112,6 +116,7 @@ namespace WiinUPro
                 _regions = win.Regions;
                 RebuildCustomRegions();
                 OnRegionsChanged?.Invoke(_regions);
+                OnCalibrationChanged?.Invoke(win.MinActiveKg, win.BalanceDeadzone, win.WeightMinKg, win.WeightMaxKg);
             }
         }
 
@@ -197,7 +202,7 @@ namespace WiinUPro
             var menu = new ContextMenu();
             AddAssignItem(menu, "Balance Left / Right (X)", INPUT_NAMES.BALANCE_BOARD.COG_X);
             AddAssignItem(menu, "Balance Back / Forward (Y)", INPUT_NAMES.BALANCE_BOARD.COG_Y);
-            AddAssignItem(menu, "Board Weight (0–150 kg)", INPUT_NAMES.BALANCE_BOARD.WEIGHT_KG);
+            AddAssignItem(menu, "Board Weight", INPUT_NAMES.BALANCE_BOARD.WEIGHT_KG);
             menu.Items.Add(new Separator());
             AddAssignItem(menu, "Left Side", INPUT_NAMES.BALANCE_BOARD.LEFT);
             AddAssignItem(menu, "Right Side", INPUT_NAMES.BALANCE_BOARD.RIGHT);

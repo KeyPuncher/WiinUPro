@@ -30,6 +30,11 @@ namespace WiinUPro.Windows
 
         public bool Apply { get; private set; }
         public List<BalanceBoardRegion> Regions { get { return _regions.ToList(); } }
+        public float MinActiveKg { get { return numMinActive.Value; } }
+        public float BalanceDeadzone { get { return numBalanceDeadzone.Value / 100f; } }
+        public float WeightMinKg { get { return numWeightMin.Value; } }
+        public float WeightMaxKg { get { return Math.Max(numWeightMin.Value + 1, numWeightMax.Value); } }
+        public event Action OnZeroRequested;
 
         private ObservableCollection<BalanceBoardRegion> _regions;
         private readonly int _backgroundCount;
@@ -42,11 +47,21 @@ namespace WiinUPro.Windows
 
         private BalanceBoardRegion Selected { get { return lstRegions.SelectedItem as BalanceBoardRegion; } }
 
-        public BalanceBoardRegionsWindow(List<BalanceBoardRegion> current)
+        public BalanceBoardRegionsWindow(List<BalanceBoardRegion> current, BalanceBoard? initialBoard = null)
         {
             InitializeComponent();
             cboShape.ItemsSource = Enum.GetValues(typeof(BalanceBoardRegionShape));
             _backgroundCount = boardCanvas.Children.Count;
+
+            if (initialBoard.HasValue)
+            {
+                var bb = initialBoard.Value;
+                numMinActive.Value = (int)Math.Round(bb.EffectiveMinWeightKg);
+                numBalanceDeadzone.Value = (int)Math.Round(bb.EffectiveBalanceDeadzone * 100f);
+                numWeightMin.Value = (int)Math.Round(bb.EffectiveWeightMinKg);
+                numWeightMax.Value = (int)Math.Round(bb.EffectiveWeightMaxKg);
+            }
+            UpdateCalMarks();
 
             var source = (current != null && current.Count > 0) ? current : BalanceBoard.GetDefaultRegions();
             _regions = new ObservableCollection<BalanceBoardRegion>(source.Select(CloneRegion));
@@ -100,6 +115,32 @@ namespace WiinUPro.Windows
                 rawFill.Width = Clamp(bb.totalKg / 150.0 * 260.0, 0, 260);
                 outputFill.Width = 0;
             }
+
+            lblCalWeight.Text = $"Current Weight: {bb.totalKg:0.0} kg / {bb.totalLbs:0.0} lbs";
+            lblCalNow.Text = $"Now: {bb.totalKg:0.0} kg";
+            calRawFill.Width = Clamp(bb.totalKg / 150.0 * 320.0, 0, 320);
+
+            float wMin = numWeightMin.Value;
+            float wMax = Math.Max(wMin + 1f, numWeightMax.Value);
+            float wOut = bb.totalKg < numMinActive.Value ? 0f : (float)Clamp((bb.totalKg - wMin) / (wMax - wMin), 0, 1);
+            calOutputFill.Width = wOut * 320.0;
+        }
+
+        private void CalSetting_Changed(int value)
+        {
+            UpdateCalMarks();
+        }
+
+        private void UpdateCalMarks()
+        {
+            if (calMinMark == null || calMaxMark == null || numWeightMin == null || numWeightMax == null) return;
+            Canvas.SetLeft(calMinMark, Clamp(numWeightMin.Value / 150.0 * 320.0, 0, 317));
+            Canvas.SetLeft(calMaxMark, Clamp(numWeightMax.Value / 150.0 * 320.0, 0, 317));
+        }
+
+        private void BtnZero_Click(object sender, RoutedEventArgs e)
+        {
+            OnZeroRequested?.Invoke();
         }
 
         private void PressureBounds_Changed(int value)
