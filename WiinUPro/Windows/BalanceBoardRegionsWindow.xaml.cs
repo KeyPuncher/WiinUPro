@@ -92,11 +92,13 @@ namespace WiinUPro.Windows
                 float kg = Selected.GetSensorWeightKg(bb);
                 lblNow.Text = $"Now: {kg:0.0} kg";
                 rawFill.Width = Clamp(kg / 150.0 * 260.0, 0, 260);
+                outputFill.Width = Clamp(Selected.GetValue(bb) * 260.0, 0, 260);
             }
             else
             {
                 lblNow.Text = $"Now: {bb.totalKg:0.0} kg";
                 rawFill.Width = Clamp(bb.totalKg / 150.0 * 260.0, 0, 260);
+                outputFill.Width = 0;
             }
         }
 

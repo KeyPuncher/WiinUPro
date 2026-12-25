@@ -11,6 +11,9 @@ namespace NintrollerLib
 
     public class BalanceBoardRegion
     {
+        public const float DefaultMinKg = 5f;
+        public const float DefaultMaxKg = 30f;
+
         public string Id { get; set; } = "bbR1";
         public string Label { get; set; } = "Region";
         public string ColorHex { get; set; } = "#FF3497DB";
@@ -23,8 +26,8 @@ namespace NintrollerLib
         public float Width { get; set; } = 0.6f;
         public float Height { get; set; } = 0.6f;
         public float Threshold { get; set; } = 0.15f;
-        public float MinKg { get; set; } = 25f;
-        public float MaxKg { get; set; } = 45f;
+        public float MinKg { get; set; } = DefaultMinKg;
+        public float MaxKg { get; set; } = DefaultMaxKg;
 
         public bool Contains(float px, float py)
         {
@@ -98,20 +101,20 @@ namespace NintrollerLib
         {
             return new List<BalanceBoardRegion>
             {
-                new BalanceBoardRegion { Id = INPUT_NAMES.BALANCE_BOARD.CORNER_TL, Label = "Top Left", ColorHex = "#FF3497DB", Enabled = true, Shape = BalanceBoardRegionShape.Arc, Rotation = 0, Mode = BalanceBoardActivationMode.Weight, X = -0.6f, Y = 0.6f, Width = 0.8f, Height = 0.8f, Threshold = 0.15f, MinKg = 10f, MaxKg = 40f },
-                new BalanceBoardRegion { Id = INPUT_NAMES.BALANCE_BOARD.CORNER_TR, Label = "Top Right", ColorHex = "#FF2FCC71", Enabled = true, Shape = BalanceBoardRegionShape.Arc, Rotation = 90, Mode = BalanceBoardActivationMode.Weight, X = 0.6f, Y = 0.6f, Width = 0.8f, Height = 0.8f, Threshold = 0.15f, MinKg = 10f, MaxKg = 40f },
-                new BalanceBoardRegion { Id = INPUT_NAMES.BALANCE_BOARD.CORNER_BL, Label = "Bottom Left", ColorHex = "#FFE67F23", Enabled = true, Shape = BalanceBoardRegionShape.Arc, Rotation = 270, Mode = BalanceBoardActivationMode.Weight, X = -0.6f, Y = -0.6f, Width = 0.8f, Height = 0.8f, Threshold = 0.15f, MinKg = 10f, MaxKg = 40f },
-                new BalanceBoardRegion { Id = INPUT_NAMES.BALANCE_BOARD.CORNER_BR, Label = "Bottom Right", ColorHex = "#FFF1C40F", Enabled = true, Shape = BalanceBoardRegionShape.Arc, Rotation = 180, Mode = BalanceBoardActivationMode.Weight, X = 0.6f, Y = -0.6f, Width = 0.8f, Height = 0.8f, Threshold = 0.15f, MinKg = 10f, MaxKg = 40f }
+                new BalanceBoardRegion { Id = INPUT_NAMES.BALANCE_BOARD.CORNER_TL, Label = "Top Left", ColorHex = "#FF3497DB", Enabled = true, Shape = BalanceBoardRegionShape.Arc, Rotation = 0, Mode = BalanceBoardActivationMode.Weight, X = -0.6f, Y = 0.6f, Width = 0.8f, Height = 0.8f, Threshold = 0.15f, MinKg = BalanceBoardRegion.DefaultMinKg, MaxKg = BalanceBoardRegion.DefaultMaxKg },
+                new BalanceBoardRegion { Id = INPUT_NAMES.BALANCE_BOARD.CORNER_TR, Label = "Top Right", ColorHex = "#FF2FCC71", Enabled = true, Shape = BalanceBoardRegionShape.Arc, Rotation = 90, Mode = BalanceBoardActivationMode.Weight, X = 0.6f, Y = 0.6f, Width = 0.8f, Height = 0.8f, Threshold = 0.15f, MinKg = BalanceBoardRegion.DefaultMinKg, MaxKg = BalanceBoardRegion.DefaultMaxKg },
+                new BalanceBoardRegion { Id = INPUT_NAMES.BALANCE_BOARD.CORNER_BL, Label = "Bottom Left", ColorHex = "#FFE67F23", Enabled = true, Shape = BalanceBoardRegionShape.Arc, Rotation = 270, Mode = BalanceBoardActivationMode.Weight, X = -0.6f, Y = -0.6f, Width = 0.8f, Height = 0.8f, Threshold = 0.15f, MinKg = BalanceBoardRegion.DefaultMinKg, MaxKg = BalanceBoardRegion.DefaultMaxKg },
+                new BalanceBoardRegion { Id = INPUT_NAMES.BALANCE_BOARD.CORNER_BR, Label = "Bottom Right", ColorHex = "#FFF1C40F", Enabled = true, Shape = BalanceBoardRegionShape.Arc, Rotation = 180, Mode = BalanceBoardActivationMode.Weight, X = 0.6f, Y = -0.6f, Width = 0.8f, Height = 0.8f, Threshold = 0.15f, MinKg = BalanceBoardRegion.DefaultMinKg, MaxKg = BalanceBoardRegion.DefaultMaxKg }
             };
         }
 
         public float EffectiveMinWeightKg { get { return minWeightKg > 0f ? minWeightKg : 1.0f; } }
         public float EffectiveRegionThreshold { get { return regionThreshold > 0f ? regionThreshold : 0.15f; } }
 
-        public bool RegionTL { get { return totalKg >= EffectiveMinWeightKg && (kgTL / totalKg) >= EffectiveRegionThreshold; } }
-        public bool RegionTR { get { return totalKg >= EffectiveMinWeightKg && (kgTR / totalKg) >= EffectiveRegionThreshold; } }
-        public bool RegionBL { get { return totalKg >= EffectiveMinWeightKg && (kgBL / totalKg) >= EffectiveRegionThreshold; } }
-        public bool RegionBR { get { return totalKg >= EffectiveMinWeightKg && (kgBR / totalKg) >= EffectiveRegionThreshold; } }
+        public bool RegionTL { get { return totalKg >= EffectiveMinWeightKg && kgTL >= BalanceBoardRegion.DefaultMinKg; } }
+        public bool RegionTR { get { return totalKg >= EffectiveMinWeightKg && kgTR >= BalanceBoardRegion.DefaultMinKg; } }
+        public bool RegionBL { get { return totalKg >= EffectiveMinWeightKg && kgBL >= BalanceBoardRegion.DefaultMinKg; } }
+        public bool RegionBR { get { return totalKg >= EffectiveMinWeightKg && kgBR >= BalanceBoardRegion.DefaultMinKg; } }
 
         public bool SideLeft { get { return totalKg >= EffectiveMinWeightKg && cogX < -EffectiveRegionThreshold; } }
         public bool SideRight { get { return totalKg >= EffectiveMinWeightKg && cogX > EffectiveRegionThreshold; } }

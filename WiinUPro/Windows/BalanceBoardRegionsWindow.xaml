@@ -133,15 +133,18 @@
               <GroupBox.Style><Style TargetType="GroupBox" BasedOn="{StaticResource GroupBoxStyle}"><Setter Property="Visibility" Value="Visible"/><Style.Triggers><DataTrigger Binding="{Binding IsChecked, ElementName=chkBalance}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></GroupBox.Style>
               <StackPanel Margin="6">
                 <TextBlock x:Name="lblNow" Text="Now: 0.0 kg"/>
-                <Canvas Width="260" Height="28" Margin="0,4,0,8" Background="#FFD5DADD">
-                  <Rectangle x:Name="rawFill" Width="0" Height="28" Fill="{StaticResource GreenBrush}"/>
-                  <Rectangle x:Name="minMark" Canvas.Left="108" Width="3" Height="28" Fill="{StaticResource OrangeBrush}"/>
-                  <Rectangle x:Name="maxMark" Canvas.Left="195" Width="3" Height="28" Fill="Black"/>
+                <Canvas Width="260" Height="22" Margin="0,4,0,8" Background="#FFBEC3C7">
+                  <Rectangle x:Name="rawFill" Width="0" Height="22" Fill="#FFC1392B"/>
+                  <Rectangle x:Name="minMark" Canvas.Left="9" Width="3" Height="22" Fill="{StaticResource OrangeBrush}"/>
+                  <Rectangle x:Name="maxMark" Canvas.Left="52" Width="3" Height="22" Fill="#FF2B2B2B"/>
                 </Canvas>
                 <UniformGrid Columns="2">
-                  <StackPanel><TextBlock Text="Minimum (kg)" FontWeight="Bold" HorizontalAlignment="Center"/><WiinUPro:NumPicker x:Name="numMin" Max="150" Min="0" Value="25" OnValueUpdate="PressureBounds_Changed"/></StackPanel>
-                  <StackPanel><TextBlock Text="Maximum (kg)" FontWeight="Bold" HorizontalAlignment="Center"/><WiinUPro:NumPicker x:Name="numMax" Max="150" Min="0" Value="45" OnValueUpdate="PressureBounds_Changed"/></StackPanel>
+                  <StackPanel><TextBlock Text="Minimum (kg)" FontWeight="Bold" HorizontalAlignment="Center"/><WiinUPro:NumPicker x:Name="numMin" Max="150" Min="0" Value="5" OnValueUpdate="PressureBounds_Changed"/></StackPanel>
+                  <StackPanel><TextBlock Text="Maximum (kg)" FontWeight="Bold" HorizontalAlignment="Center"/><WiinUPro:NumPicker x:Name="numMax" Max="150" Min="0" Value="30" OnValueUpdate="PressureBounds_Changed"/></StackPanel>
                 </UniformGrid>
+                <Canvas Width="260" Height="14" Margin="0,8,0,0" Background="#FFBEC3C7">
+                  <Rectangle x:Name="outputFill" Width="0" Height="14" Fill="{StaticResource GreenBrush}"/>
+                </Canvas>
                 <TextBlock Text="Turns on at the minimum. Full analog output at the maximum." TextWrapping="Wrap" Margin="0,8,0,0"/>
               </StackPanel>
             </GroupBox>
