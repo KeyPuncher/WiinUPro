@@ -1,52 +1,223 @@
 <Window x:Class="WiinUPro.Windows.BalanceBoardRegionsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Balance Board Regions" Height="460" Width="788"
-        MinHeight="380" MinWidth="680"
-        Background="{StaticResource BackgroundMain}"
-        WindowStartupLocation="CenterOwner">
-    <Grid Background="{StaticResource BackgroundSub}" Margin="8">
+        xmlns:WiinUPro="clr-namespace:WiinUPro"
+        Title="Balance Board Calibration" Height="660" Width="960" MinHeight="620" MinWidth="940"
+        Background="{StaticResource BackgroundMain}" WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="8">
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" LastChildFill="False">
+      <Button Content="Load" Style="{StaticResource BasicButton}" Height="24" MinWidth="76" Padding="10,0" Margin="0,0,8,0" Click="BtnLoad_Click"/>
+      <Button Content="Save" Style="{StaticResource BasicButton}" Height="24" MinWidth="76" Padding="10,0" Margin="0,0,8,0" Click="BtnSave_Click"/>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <Button Content="Cancel" Style="{StaticResource WarningButton}" Height="24" MinWidth="76" Padding="10,0" Margin="0,0,8,0" Click="BtnCancel_Click"/>
+        <Button Content="Accept" Style="{StaticResource AcceptButton}" Height="24" MinWidth="76" Padding="10,0" Margin="0,0,8,0" Click="BtnAccept_Click"/>
+      </StackPanel>
+    </DockPanel>
+
+    <TabControl x:Name="tabs" Background="{StaticResource BackgroundSub}">
+      <TabControl.Resources>
+        <Style TargetType="TabItem">
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="TabItem">
+                <Border x:Name="b" Background="{StaticResource Tab}" BorderBrush="{StaticResource Outline}" BorderThickness="1,1,1,0" CornerRadius="3,3,0,0" Padding="14,4" Margin="0,0,2,0">
+                  <ContentPresenter ContentSource="Header" TextBlock.FontWeight="Bold"/>
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsSelected" Value="True">
+                    <Setter TargetName="b" Property="Background" Value="{StaticResource TabSelected}"/>
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
+      </TabControl.Resources>
+      <TabItem Header="Regions">
         <Grid Margin="10">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="300"/></Grid.ColumnDefinitions>
+          <DockPanel Margin="0,0,12,0">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+              <Button Content="Add region" Style="{StaticResource BasicButton}" Height="24" MinWidth="76" Padding="10,0" Margin="0,0,8,0" Click="BtnAdd_Click"/>
+              <Button Content="Duplicate" Style="{StaticResource BasicButton}" Height="24" MinWidth="76" Padding="10,0" Margin="0,0,8,0" x:Name="btnDuplicate"/>
+              <Button Content="Remove" Style="{StaticResource WarningButton}" Height="24" MinWidth="76" Padding="10,0" Margin="0,0,8,0" Click="BtnRemove_Click"/>
+            </StackPanel>
+            <ListBox x:Name="lstRegions" DockPanel.Dock="Bottom" Height="138" Margin="0,8,0,0"
+                     Background="#22000000" BorderBrush="{StaticResource Outline}" BorderThickness="1"
+                     SelectionMode="Single" HorizontalContentAlignment="Stretch">
+              <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                  <Setter Property="Padding" Value="6,4"/>
+                  <Setter Property="Margin" Value="2,1"/>
+                  <Setter Property="Foreground" Value="#FFEBF1F1"/>
+                  <Style.Triggers>
+                    <Trigger Property="IsSelected" Value="True">
+                      <Setter Property="Background" Value="{StaticResource BlueBrush}"/>
+                      <Setter Property="Foreground" Value="White"/>
+                    </Trigger>
+                  </Style.Triggers>
+                </Style>
+              </ListBox.ItemContainerStyle>
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <DockPanel>
+                    <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Enabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              Style="{StaticResource CheckBoxStyle}" VerticalAlignment="Center" Margin="0,0,8,0"
+                              Click="RegionEnabled_Click"/>
+                    <Border DockPanel.Dock="Left" Width="12" Height="12" CornerRadius="6" Margin="0,0,8,0"
+                            BorderBrush="#FF11151A" BorderThickness="1" VerticalAlignment="Center"
+                            Background="{Binding ColorHex}"/>
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                  </DockPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <Viewbox>
+              <Canvas x:Name="boardCanvas" Width="580" Height="340" Background="Transparent">
+                <Rectangle Width="580" Height="340" RadiusX="48" RadiusY="48" Fill="#FFE4E6E7" Stroke="White" StrokeThickness="3"/>
+                <Line X1="290" Y1="8" X2="290" Y2="332" Stroke="#FF99AAAA"/>
+                <Line X1="10" Y1="170" X2="570" Y2="170" Stroke="#FF99AAAA"/>
+                <Grid x:Name="liveBalanceDot" Width="22" Height="22" Canvas.Left="279" Canvas.Top="159" Panel.ZIndex="100" IsHitTestVisible="False">
+                  <Ellipse Fill="#55E54C3E" Stroke="#FFE54C3E" StrokeThickness="2"/>
+                  <Ellipse Width="8" Height="8" Fill="#FFFFFFFF" Stroke="#FFC1392B" StrokeThickness="1.5"/>
+                </Grid>
+              </Canvas>
+            </Viewbox>
+          </DockPanel>
 
-            <DockPanel Grid.Row="0" Margin="0,0,0,8">
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Content="Add Region" Style="{StaticResource BasicButton}" Height="24" Padding="10,0" Margin="0,0,6,0" Click="BtnAdd_Click"/>
-                    <Button Content="Remove" Style="{StaticResource WarningButton}" Height="24" Padding="10,0" Margin="0,0,6,0" Click="BtnRemove_Click"/>
-                    <Button Content="Reset Defaults" Style="{StaticResource BasicButton}" Height="24" Padding="10,0" Click="BtnReset_Click"/>
-                </StackPanel>
-                <TextBlock Text="Configure sensor/CoG activation regions (right-click the board to pick overlapping regions)" Foreground="{StaticResource TextHeader}" FontWeight="SemiBold" VerticalAlignment="Center"/>
-            </DockPanel>
+          <StackPanel Grid.Column="1" DataContext="{Binding SelectedItem, ElementName=lstRegions}">
+            <GroupBox Header="Region" Style="{StaticResource GroupBoxStyle}">
+              <StackPanel Margin="6">
+                <TextBlock Text="Name"/>
+                <TextBox Text="{Binding Label}" Margin="0,2,0,8"/>
+                <TextBlock Text="Shape"/>
+                <DockPanel Margin="0,2,0,8">
+                  <Button x:Name="btnRotate" DockPanel.Dock="Right" Content="Rotate" Height="24" Padding="10,0" Margin="8,0,0,0">
+                    <Button.Style>
+                      <Style TargetType="Button" BasedOn="{StaticResource BasicButton}">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding Text, ElementName=cboShape}" Value="Arc"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </Button.Style>
+                  </Button>
+                  <ComboBox x:Name="cboShape" SelectedItem="{Binding Shape}"/>
+                </DockPanel>
+                <CheckBox x:Name="chkBalance" Content="Use center of balance" Style="{StaticResource CheckBoxStyle}" FontWeight="Bold" Margin="0,0,0,8"/>
+                <ListBox x:Name="lstColors" SelectedValuePath="Tag" SelectedValue="{Binding ColorHex}" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                  <ListBox.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="5"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+                  <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                      <Setter Property="Template">
+                        <Setter.Value>
+                          <ControlTemplate TargetType="ListBoxItem">
+                            <Border x:Name="s" Height="28" Margin="2" Background="{TemplateBinding Background}" BorderBrush="{StaticResource Outline}" BorderThickness="1"/>
+                            <ControlTemplate.Triggers>
+                              <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="s" Property="BorderThickness" Value="3"/>
+                                <Setter TargetName="s" Property="BorderBrush" Value="Black"/>
+                              </Trigger>
+                            </ControlTemplate.Triggers>
+                          </ControlTemplate>
+                        </Setter.Value>
+                      </Setter>
+                    </Style>
+                  </ListBox.ItemContainerStyle>
+                  <ListBoxItem Tag="#FF3497DB" Background="#FF3497DB"/><ListBoxItem Tag="#FF2FCC71" Background="#FF2FCC71"/><ListBoxItem Tag="#FFE67F23" Background="#FFE67F23"/><ListBoxItem Tag="#FFF1C40F" Background="#FFF1C40F"/><ListBoxItem Tag="#FFE54C3E" Background="#FFE54C3E"/><ListBoxItem Tag="#FFF15354" Background="#FFF15354"/><ListBoxItem Tag="#FF9B59B6" Background="#FF9B59B6"/><ListBoxItem Tag="#FF2D848E" Background="#FF2D848E"/><ListBoxItem Tag="#FFA5C53C" Background="#FFA5C53C"/><ListBoxItem Tag="#FFFFFFFF" Background="#FFFFFFFF"/>
+                </ListBox>
+              </StackPanel>
+            </GroupBox>
 
-            <DataGrid x:Name="gridRegions" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" SelectionMode="Single">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="Id" Binding="{Binding Id}" Width="64" IsReadOnly="True"/>
-                    <DataGridTextColumn Header="Label" Binding="{Binding Label}" Width="110"/>
-                    <DataGridTextColumn Header="Color" Binding="{Binding ColorHex}" Width="88"/>
-                    <DataGridComboBoxColumn Header="Shape" SelectedItemBinding="{Binding Shape}" x:Name="colShape" Width="90"/>
-                    <DataGridComboBoxColumn Header="Mode" SelectedItemBinding="{Binding Mode}" x:Name="colMode" Width="74"/>
-                    <DataGridTextColumn Header="X (-1..1)" Binding="{Binding X, StringFormat=0.##}" Width="68"/>
-                    <DataGridTextColumn Header="Y (-1..1)" Binding="{Binding Y, StringFormat=0.##}" Width="68"/>
-                    <DataGridTextColumn Header="Width" Binding="{Binding Width, StringFormat=0.##}" Width="58"/>
-                    <DataGridTextColumn Header="Height" Binding="{Binding Height, StringFormat=0.##}" Width="58"/>
-                    <DataGridTextColumn Header="Threshold" Binding="{Binding Threshold, StringFormat=0.##}" Width="72"/>
-                </DataGrid.Columns>
-            </DataGrid>
+            <GroupBox Header="Pressure">
+              <GroupBox.Style><Style TargetType="GroupBox" BasedOn="{StaticResource GroupBoxStyle}"><Setter Property="Visibility" Value="Visible"/><Style.Triggers><DataTrigger Binding="{Binding IsChecked, ElementName=chkBalance}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></GroupBox.Style>
+              <StackPanel Margin="6">
+                <TextBlock x:Name="lblNow" Text="Now: 0.0 kg"/>
+                <Canvas Width="260" Height="28" Margin="0,4,0,8" Background="#FFD5DADD">
+                  <Rectangle x:Name="rawFill" Width="0" Height="28" Fill="{StaticResource GreenBrush}"/>
+                  <Rectangle x:Name="minMark" Canvas.Left="108" Width="3" Height="28" Fill="{StaticResource OrangeBrush}"/>
+                  <Rectangle x:Name="maxMark" Canvas.Left="195" Width="3" Height="28" Fill="Black"/>
+                </Canvas>
+                <UniformGrid Columns="2">
+                  <StackPanel><TextBlock Text="Minimum (kg)" FontWeight="Bold" HorizontalAlignment="Center"/><WiinUPro:NumPicker x:Name="numMin" Max="150" Min="0" Value="25" OnValueUpdate="PressureBounds_Changed"/></StackPanel>
+                  <StackPanel><TextBlock Text="Maximum (kg)" FontWeight="Bold" HorizontalAlignment="Center"/><WiinUPro:NumPicker x:Name="numMax" Max="150" Min="0" Value="45" OnValueUpdate="PressureBounds_Changed"/></StackPanel>
+                </UniformGrid>
+                <TextBlock Text="Turns on at the minimum. Full analog output at the maximum." TextWrapping="Wrap" Margin="0,8,0,0"/>
+              </StackPanel>
+            </GroupBox>
 
-            <DockPanel Grid.Row="2" Margin="0,10,0,0">
-                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                    <Button Content="Load" Style="{StaticResource BasicButton}" Height="24" MinWidth="76" Margin="0,0,8,0" Click="BtnLoad_Click"/>
-                    <Button Content="Save" Style="{StaticResource BasicButton}" Height="24" MinWidth="76" Click="BtnSave_Click"/>
-                </StackPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="Cancel" Style="{StaticResource WarningButton}" Height="24" MinWidth="76" Margin="0,0,8,0" Click="BtnCancel_Click"/>
-                    <Button Content="Accept" Style="{StaticResource AcceptButton}" Height="24" MinWidth="76" Click="BtnAccept_Click"/>
-                </StackPanel>
-            </DockPanel>
+            <GroupBox Header="Center of balance">
+              <GroupBox.Style><Style TargetType="GroupBox" BasedOn="{StaticResource GroupBoxStyle}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsChecked, ElementName=chkBalance}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></GroupBox.Style>
+              <TextBlock Margin="6" TextWrapping="Wrap" Text="Turns on while the red dot is inside this region. No amounts to set."/>
+            </GroupBox>
+          </StackPanel>
         </Grid>
-    </Grid>
+      </TabItem>
+            <TabItem Header="Layouts">
+                <StackPanel Margin="12">
+                    <TextBlock Text="Built-in" FontWeight="Bold" FontSize="15" Margin="0,0,0,6"/>
+                    <ListBox x:Name="lstBuiltIn" Background="Transparent" BorderThickness="0">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBoxItem x:Name="itemCorners">
+                            <StackPanel Margin="4">
+                                <Viewbox Width="220" Height="125">
+                                    <Canvas Width="580" Height="340">
+                                        <Rectangle Width="580" Height="340" RadiusX="48" RadiusY="48" Fill="#FFE4E6E7"/>
+                                        <Path Fill="#AA3497DB" Data="M34,28 L164,28 A130,120 0 0 1 34,148 Z"/>
+                                        <Path Fill="#AA2FCC71" Data="M546,28 L546,148 A130,120 0 0 1 416,28 Z"/>
+                                        <Path Fill="#AAE67F23" Data="M34,312 L34,192 A130,120 0 0 1 164,312 Z"/>
+                                        <Path Fill="#AAF1C40F" Data="M546,312 L416,312 A130,120 0 0 1 546,192 Z"/>
+                                    </Canvas>
+                                </Viewbox>
+                                <TextBlock Text="Four corners" FontWeight="Bold" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem x:Name="itemLean">
+                            <StackPanel Margin="4">
+                                <Viewbox Width="220" Height="125">
+                                    <Canvas Width="580" Height="340">
+                                        <Rectangle Width="580" Height="340" RadiusX="48" RadiusY="48" Fill="#FFE4E6E7"/>
+                                        <Rectangle Canvas.Left="200" Canvas.Top="20" Width="180" Height="90" Fill="#AA3497DB"/>
+                                        <Rectangle Canvas.Left="200" Canvas.Top="230" Width="180" Height="90" Fill="#AAE67F23"/>
+                                        <Rectangle Canvas.Left="20" Canvas.Top="110" Width="150" Height="120" Fill="#AA2FCC71"/>
+                                        <Rectangle Canvas.Left="410" Canvas.Top="110" Width="150" Height="120" Fill="#AAF1C40F"/>
+                                    </Canvas>
+                                </Viewbox>
+                                <TextBlock Text="Lean to steer" FontWeight="Bold" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem x:Name="itemFeet">
+                            <StackPanel Margin="4">
+                                <Viewbox Width="220" Height="125">
+                                    <Canvas Width="580" Height="340">
+                                        <Rectangle Width="580" Height="340" RadiusX="48" RadiusY="48" Fill="#FFE4E6E7"/>
+                                        <Rectangle Canvas.Left="30" Canvas.Top="30" Width="240" Height="280" Fill="#AA3497DB"/>
+                                        <Rectangle Canvas.Left="310" Canvas.Top="30" Width="240" Height="280" Fill="#AA2FCC71"/>
+                                    </Canvas>
+                                </Viewbox>
+                                <TextBlock Text="Left and right feet" FontWeight="Bold" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </ListBoxItem>
+                    </ListBox>
+                    <TextBlock Text="My layouts" FontWeight="Bold" FontSize="15" Margin="0,14,0,6"/>
+                    <ListBox x:Name="lstMyLayouts" Height="150" HorizontalContentAlignment="Stretch">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="4">
+                                    <Button x:Name="btnDeleteLayout" DockPanel.Dock="Right" Content="Delete" Tag="{Binding}" Style="{StaticResource WarningButton}" Height="22" Padding="10,0"/>
+                                    <TextBlock Text="{Binding Name}" FontWeight="Bold" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Text="Pick a layout, then adjust it on the Regions tab. Saving never overwrites a built-in layout." Margin="0,8,0,0"/>
+                </StackPanel>
+            </TabItem>
+
+        </TabControl>
+  </DockPanel>
 </Window>

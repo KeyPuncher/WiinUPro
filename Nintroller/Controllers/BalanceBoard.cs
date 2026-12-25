@@ -14,13 +14,17 @@ namespace NintrollerLib
         public string Id { get; set; } = "bbR1";
         public string Label { get; set; } = "Region";
         public string ColorHex { get; set; } = "#FF3497DB";
+        public bool Enabled { get; set; } = true;
         public BalanceBoardRegionShape Shape { get; set; } = BalanceBoardRegionShape.Rectangle;
+        public int Rotation { get; set; } = 0; // 0=TL, 90=TR, 180=BR, 270=BL (for Arc)
         public BalanceBoardActivationMode Mode { get; set; } = BalanceBoardActivationMode.CoG;
         public float X { get; set; }
         public float Y { get; set; }
         public float Width { get; set; } = 0.6f;
         public float Height { get; set; } = 0.6f;
         public float Threshold { get; set; } = 0.15f;
+        public float MinKg { get; set; } = 25f;
+        public float MaxKg { get; set; } = 45f;
 
         public bool Contains(float px, float py)
         {
@@ -36,22 +40,39 @@ namespace NintrollerLib
             return (dx * dx + dy * dy) <= 1f;
         }
 
+        public float GetSensorWeightKg(BalanceBoard bb)
+        {
+            if (X <= 0f && Y >= 0f) return bb.kgTL;
+            if (X > 0f && Y >= 0f) return bb.kgTR;
+            if (X <= 0f && Y < 0f) return bb.kgBL;
+            return bb.kgBR;
+        }
+
+        public float GetValue(BalanceBoard bb)
+        {
+            if (!Enabled || bb.totalKg < bb.EffectiveMinWeightKg)
+                return 0f;
+
+            if (Mode == BalanceBoardActivationMode.CoG)
+                return Contains(bb.cogX, bb.cogY) ? 1f : 0f;
+
+            float weight = GetSensorWeightKg(bb);
+            float minW = Math.Max(0f, MinKg);
+            float maxW = Math.Max(minW + 0.1f, MaxKg);
+            if (weight < minW)
+                return 0f;
+            return Math.Max(0f, Math.Min(1f, (weight - minW) / (maxW - minW)));
+        }
+
         public bool IsActive(BalanceBoard bb)
         {
-            if (bb.totalKg < bb.EffectiveMinWeightKg)
+            if (!Enabled || bb.totalKg < bb.EffectiveMinWeightKg)
                 return false;
 
             if (Mode == BalanceBoardActivationMode.CoG)
                 return Contains(bb.cogX, bb.cogY);
 
-            // Weight mode: check the nearest corner's share of total weight
-            float weight;
-            if (X <= 0f && Y >= 0f) weight = bb.kgTL;
-            else if (X > 0f && Y >= 0f) weight = bb.kgTR;
-            else if (X <= 0f && Y < 0f) weight = bb.kgBL;
-            else weight = bb.kgBR;
-
-            return (weight / bb.totalKg) >= Threshold;
+            return GetSensorWeightKg(bb) >= Math.Max(0f, MinKg);
         }
     }
 
@@ -77,10 +98,10 @@ namespace NintrollerLib
         {
             return new List<BalanceBoardRegion>
             {
-                new BalanceBoardRegion { Id = INPUT_NAMES.BALANCE_BOARD.CORNER_TL, Label = "TL", ColorHex = "#FF3497DB", Shape = BalanceBoardRegionShape.Arc, Mode = BalanceBoardActivationMode.Weight, X = -0.6f, Y = 0.6f, Width = 0.8f, Height = 0.8f, Threshold = 0.15f },
-                new BalanceBoardRegion { Id = INPUT_NAMES.BALANCE_BOARD.CORNER_TR, Label = "TR", ColorHex = "#FF2FCC71", Shape = BalanceBoardRegionShape.Arc, Mode = BalanceBoardActivationMode.Weight, X = 0.6f, Y = 0.6f, Width = 0.8f, Height = 0.8f, Threshold = 0.15f },
-                new BalanceBoardRegion { Id = INPUT_NAMES.BALANCE_BOARD.CORNER_BL, Label = "BL", ColorHex = "#FFE67F23", Shape = BalanceBoardRegionShape.Arc, Mode = BalanceBoardActivationMode.Weight, X = -0.6f, Y = -0.6f, Width = 0.8f, Height = 0.8f, Threshold = 0.15f },
-                new BalanceBoardRegion { Id = INPUT_NAMES.BALANCE_BOARD.CORNER_BR, Label = "BR", ColorHex = "#FFF1C40F", Shape = BalanceBoardRegionShape.Arc, Mode = BalanceBoardActivationMode.Weight, X = 0.6f, Y = -0.6f, Width = 0.8f, Height = 0.8f, Threshold = 0.15f }
+                new BalanceBoardRegion { Id = INPUT_NAMES.BALANCE_BOARD.CORNER_TL, Label = "Top Left", ColorHex = "#FF3497DB", Enabled = true, Shape = BalanceBoardRegionShape.Arc, Rotation = 0, Mode = BalanceBoardActivationMode.Weight, X = -0.6f, Y = 0.6f, Width = 0.8f, Height = 0.8f, Threshold = 0.15f, MinKg = 10f, MaxKg = 40f },
+                new BalanceBoardRegion { Id = INPUT_NAMES.BALANCE_BOARD.CORNER_TR, Label = "Top Right", ColorHex = "#FF2FCC71", Enabled = true, Shape = BalanceBoardRegionShape.Arc, Rotation = 90, Mode = BalanceBoardActivationMode.Weight, X = 0.6f, Y = 0.6f, Width = 0.8f, Height = 0.8f, Threshold = 0.15f, MinKg = 10f, MaxKg = 40f },
+                new BalanceBoardRegion { Id = INPUT_NAMES.BALANCE_BOARD.CORNER_BL, Label = "Bottom Left", ColorHex = "#FFE67F23", Enabled = true, Shape = BalanceBoardRegionShape.Arc, Rotation = 270, Mode = BalanceBoardActivationMode.Weight, X = -0.6f, Y = -0.6f, Width = 0.8f, Height = 0.8f, Threshold = 0.15f, MinKg = 10f, MaxKg = 40f },
+                new BalanceBoardRegion { Id = INPUT_NAMES.BALANCE_BOARD.CORNER_BR, Label = "Bottom Right", ColorHex = "#FFF1C40F", Enabled = true, Shape = BalanceBoardRegionShape.Arc, Rotation = 180, Mode = BalanceBoardActivationMode.Weight, X = 0.6f, Y = -0.6f, Width = 0.8f, Height = 0.8f, Threshold = 0.15f, MinKg = 10f, MaxKg = 40f }
             };
         }
 
@@ -203,7 +224,7 @@ namespace NintrollerLib
                 foreach (var r in customRegions)
                 {
                     if (r.Id == input)
-                        return r.IsActive(this) ? 1f : 0f;
+                        return r.GetValue(this);
                 }
             }
 
@@ -313,7 +334,7 @@ namespace NintrollerLib
                         r.Id != INPUT_NAMES.BALANCE_BOARD.CORNER_BL &&
                         r.Id != INPUT_NAMES.BALANCE_BOARD.CORNER_BR)
                     {
-                        yield return new KeyValuePair<string, float>(r.Id, r.IsActive(this) ? 1f : 0f);
+                        yield return new KeyValuePair<string, float>(r.Id, r.GetValue(this));
                     }
                 }
             }

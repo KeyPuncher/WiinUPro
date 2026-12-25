@@ -16,6 +16,7 @@ namespace WiinUPro
 
         private List<BalanceBoardRegion> _regions;
         private readonly Dictionary<string, FrameworkElement> _customVisuals = new Dictionary<string, FrameworkElement>();
+        private Windows.BalanceBoardRegionsWindow _openRegionsWindow;
 
         public BalanceBoardControl()
         {
@@ -36,7 +37,7 @@ namespace WiinUPro
             if (state is BalanceBoard bb)
             {
                 txtWeight.Text = $"{bb.totalKg:0.0} kg / {bb.totalLbs:0.0} lbs";
-                txtCoG.Text = $"CoG: ({bb.cogX:0.00}, {bb.cogY:0.00})";
+                txtCoG.Text = $"Balance: ({bb.cogX:0.00}, {bb.cogY:0.00})";
 
                 txtKgTL.Text = $"{bb.kgTL:0.0} kg";
                 txtKgTR.Text = $"{bb.kgTR:0.0} kg";
@@ -58,9 +59,12 @@ namespace WiinUPro
                     foreach (var r in _regions)
                     {
                         if (_customVisuals.TryGetValue(r.Id, out var el))
-                            el.Opacity = r.IsActive(bb) ? 0.85 : 0.30;
+                            el.Opacity = !r.Enabled ? 0.15 : (r.IsActive(bb) ? 0.85 : 0.30);
                     }
                 }
+
+                if (_openRegionsWindow != null)
+                    _openRegionsWindow.UpdateLiveBoard(bb);
             }
         }
 
@@ -68,19 +72,19 @@ namespace WiinUPro
         {
             switch (inputName)
             {
-                case INPUT_NAMES.BALANCE_BOARD.CORNER_TL: bbRegionTL.ToolTip = "TL: " + tooltip; break;
-                case INPUT_NAMES.BALANCE_BOARD.CORNER_TR: bbRegionTR.ToolTip = "TR: " + tooltip; break;
-                case INPUT_NAMES.BALANCE_BOARD.CORNER_BL: bbRegionBL.ToolTip = "BL: " + tooltip; break;
-                case INPUT_NAMES.BALANCE_BOARD.CORNER_BR: bbRegionBR.ToolTip = "BR: " + tooltip; break;
+                case INPUT_NAMES.BALANCE_BOARD.CORNER_TL: bbRegionTL.ToolTip = "Top Left: " + tooltip; break;
+                case INPUT_NAMES.BALANCE_BOARD.CORNER_TR: bbRegionTR.ToolTip = "Top Right: " + tooltip; break;
+                case INPUT_NAMES.BALANCE_BOARD.CORNER_BL: bbRegionBL.ToolTip = "Bottom Left: " + tooltip; break;
+                case INPUT_NAMES.BALANCE_BOARD.CORNER_BR: bbRegionBR.ToolTip = "Bottom Right: " + tooltip; break;
             }
         }
 
         public void ClearTooltips()
         {
-            bbRegionTL.ToolTip = "TL: UNSET";
-            bbRegionTR.ToolTip = "TR: UNSET";
-            bbRegionBL.ToolTip = "BL: UNSET";
-            bbRegionBR.ToolTip = "BR: UNSET";
+            bbRegionTL.ToolTip = "Top Left: UNSET";
+            bbRegionTR.ToolTip = "Top Right: UNSET";
+            bbRegionBL.ToolTip = "Bottom Left: UNSET";
+            bbRegionBR.ToolTip = "Bottom Right: UNSET";
         }
 
         public void ChangeLEDs(bool one, bool two, bool three, bool four)
@@ -100,7 +104,9 @@ namespace WiinUPro
         {
             var win = new Windows.BalanceBoardRegionsWindow(_regions);
             win.Owner = Window.GetWindow(this);
+            _openRegionsWindow = win;
             win.ShowDialog();
+            _openRegionsWindow = null;
             if (win.Apply)
             {
                 _regions = win.Regions;
@@ -120,28 +126,43 @@ namespace WiinUPro
             bbRegionTR.Visibility = defaultVis;
             bbRegionBL.Visibility = defaultVis;
             bbRegionBR.Visibility = defaultVis;
+            lblTL.Visibility = defaultVis;
+            lblTR.Visibility = defaultVis;
+            lblBL.Visibility = defaultVis;
+            lblBR.Visibility = defaultVis;
+            txtKgTL.Visibility = defaultVis;
+            txtKgTR.Visibility = defaultVis;
+            txtKgBL.Visibility = defaultVis;
+            txtKgBR.Visibility = defaultVis;
 
             if (!hasCustom)
                 return;
 
             foreach (var r in _regions)
             {
-                System.Windows.Media.Color color = System.Windows.Media.Colors.DeepSkyBlue;
-                try { color = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(r.ColorHex); } catch { }
-                var fill = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(0x66, color.R, color.G, color.B));
+                System.Windows.Media.Color color = r.Enabled ? System.Windows.Media.Colors.DeepSkyBlue : System.Windows.Media.Color.FromRgb(0x90, 0x98, 0x9E);
+                if (r.Enabled)
+                {
+                    try { color = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(r.ColorHex); } catch { }
+                }
+                var fill = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(r.Enabled ? (byte)0x66 : (byte)0x26, color.R, color.G, color.B));
                 var stroke = new System.Windows.Media.SolidColorBrush(color);
 
-                double w = Math.Max(40, r.Width * 560.0);
-                double h = Math.Max(40, r.Height * 300.0);
-                double left = 741.0 + r.X * 560.0 - w * 0.5;
-                double top = 456.0 - r.Y * 300.0 - h * 0.5;
+                double w = Math.Max(40, r.Width / 2.0 * 1482.0);
+                double h = Math.Max(40, r.Height / 2.0 * 912.0);
+                double left = (r.X + 1.0) / 2.0 * 1482.0 - w * 0.5;
+                double top = (1.0 - r.Y) / 2.0 * 912.0 - h * 0.5;
 
-                System.Windows.Shapes.Shape shape = r.Shape == BalanceBoardRegionShape.Rectangle
-                    ? (System.Windows.Shapes.Shape)new System.Windows.Shapes.Rectangle { Width = w, Height = h, Fill = fill, Stroke = stroke, StrokeThickness = 4 }
-                    : new System.Windows.Shapes.Ellipse { Width = w, Height = h, Fill = fill, Stroke = stroke, StrokeThickness = 4 };
+                var path = new System.Windows.Shapes.Path
+                {
+                    Data = Windows.BalanceBoardRegionsWindow.ShapeFor(r, new Rect(0, 0, w, h)),
+                    Fill = fill,
+                    Stroke = stroke,
+                    StrokeThickness = r.Enabled ? 4 : 2
+                };
 
-                var container = new Grid { Width = w, Height = h, Opacity = 0.30 };
-                container.Children.Add(shape);
+                var container = new Grid { Width = w, Height = h, Opacity = r.Enabled ? 0.30 : 0.15 };
+                container.Children.Add(path);
                 container.Children.Add(new TextBlock
                 {
                     Text = r.Label,
@@ -174,9 +195,9 @@ namespace WiinUPro
         private void OpenBoardMenu(object sender, MouseButtonEventArgs e)
         {
             var menu = new ContextMenu();
-            AddAssignItem(menu, "CoG X Axis", INPUT_NAMES.BALANCE_BOARD.COG_X);
-            AddAssignItem(menu, "CoG Y Axis", INPUT_NAMES.BALANCE_BOARD.COG_Y);
-            AddAssignItem(menu, "Total Weight", INPUT_NAMES.BALANCE_BOARD.WEIGHT_KG);
+            AddAssignItem(menu, "Balance Left / Right (X)", INPUT_NAMES.BALANCE_BOARD.COG_X);
+            AddAssignItem(menu, "Balance Back / Forward (Y)", INPUT_NAMES.BALANCE_BOARD.COG_Y);
+            AddAssignItem(menu, "Board Weight (0–150 kg)", INPUT_NAMES.BALANCE_BOARD.WEIGHT_KG);
             menu.Items.Add(new Separator());
             AddAssignItem(menu, "Left Side", INPUT_NAMES.BALANCE_BOARD.LEFT);
             AddAssignItem(menu, "Right Side", INPUT_NAMES.BALANCE_BOARD.RIGHT);
@@ -186,14 +207,17 @@ namespace WiinUPro
             if (_regions != null && _regions.Count > 0)
             {
                 foreach (var r in _regions)
-                    AddAssignItem(menu, $"{r.Label} ({r.Mode})", r.Id);
+                {
+                    string modeLabel = r.Mode == BalanceBoardActivationMode.CoG ? "Balance" : "Pressure";
+                    AddAssignItem(menu, $"{r.Label} ({modeLabel})", r.Id);
+                }
             }
             else
             {
-                AddAssignItem(menu, "Corner TL", INPUT_NAMES.BALANCE_BOARD.CORNER_TL);
-                AddAssignItem(menu, "Corner TR", INPUT_NAMES.BALANCE_BOARD.CORNER_TR);
-                AddAssignItem(menu, "Corner BL", INPUT_NAMES.BALANCE_BOARD.CORNER_BL);
-                AddAssignItem(menu, "Corner BR", INPUT_NAMES.BALANCE_BOARD.CORNER_BR);
+                AddAssignItem(menu, "Top Left", INPUT_NAMES.BALANCE_BOARD.CORNER_TL);
+                AddAssignItem(menu, "Top Right", INPUT_NAMES.BALANCE_BOARD.CORNER_TR);
+                AddAssignItem(menu, "Bottom Left", INPUT_NAMES.BALANCE_BOARD.CORNER_BL);
+                AddAssignItem(menu, "Bottom Right", INPUT_NAMES.BALANCE_BOARD.CORNER_BR);
             }
             menu.IsOpen = true;
             e.Handled = true;

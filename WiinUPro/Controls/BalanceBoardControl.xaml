@@ -10,13 +10,13 @@
         <Border Background="#33000000" BorderBrush="{StaticResource Outline}" BorderThickness="1" CornerRadius="6" Padding="14,8" Margin="0,0,0,10" Width="740">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Content="Regions..." Style="{StaticResource BasicButton}" Height="28" Padding="14,0" Margin="0,0,8,0" FontWeight="SemiBold" Click="BtnRegions_Click" ToolTip="Configure custom Balance Board activation regions"/>
+                    <Button Content="Regions" Style="{StaticResource BasicButton}" Height="28" Padding="14,0" Margin="0,0,8,0" FontWeight="SemiBold" Click="BtnRegions_Click" ToolTip="Configure custom Balance Board activation regions"/>
                     <Button Content="Zero Board" Style="{StaticResource BasicButton}" Height="28" Padding="14,0" FontWeight="SemiBold" Click="BtnZero_Click" ToolTip="Tare/zero the Balance Board using current sensor readings"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="Weight: " Foreground="#FFBEC3C7" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
                     <TextBlock x:Name="txtWeight" Text="0.0 kg / 0.0 lbs" Foreground="#FFEBF1F1" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" Margin="4,0,20,0"/>
-                    <TextBlock x:Name="txtCoG" Text="CoG: (0.00, 0.00)" Foreground="#FFCBD5E1" FontSize="13" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="txtCoG" Text="Balance: (0.00, 0.00)" Foreground="#FFCBD5E1" FontSize="13" VerticalAlignment="Center"/>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -27,40 +27,40 @@
                 <Image Source="/WiinUPro;component/Images/Controllers/BalanceBoard/bbBase.png" Width="1482" Height="912" IsHitTestVisible="False"/>
 
                 <!-- Board-wide right-click menu for CoG X/Y, Sides, Weight -->
-                <Rectangle x:Name="bbBoardHit" Width="1482" Height="912" Fill="Transparent" MouseLeftButtonUp="OpenBoardMenu" MouseRightButtonUp="OpenBoardMenu" ToolTip="Click to assign CoG X/Y, Weight, or Side regions"/>
+                <Rectangle x:Name="bbBoardHit" Width="1482" Height="912" Fill="Transparent" MouseLeftButtonUp="OpenBoardMenu" MouseRightButtonUp="OpenBoardMenu" ToolTip="Click to assign Balance X/Y, Weight, or Side regions"/>
 
                 <!-- Default 4 Corner Arc Regions -->
                 <Path x:Name="bbRegionTL" Data="M 105,115 L 430,115 A 325,325 0 0 1 105,440 Z"
                       Fill="#553497DB" Stroke="#FF3497DB" StrokeThickness="4" Opacity="0.35"
-                      Tag="bbTL" ToolTip="TL: UNSET"
+                      Tag="bbTL" ToolTip="Top Left: UNSET"
                       MouseEnter="Region_MouseEnter" MouseLeave="Region_MouseLeave"
                       MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp"/>
-                <TextBlock Canvas.Left="150" Canvas.Top="155" Text="TL" Foreground="#FFFFFFFF" FontSize="40" FontWeight="Bold" IsHitTestVisible="False"/>
-                <TextBlock x:Name="txtKgTL" Canvas.Left="150" Canvas.Top="205" Text="0.0 kg" Foreground="#FFE2E8F0" FontSize="28" IsHitTestVisible="False"/>
+                <TextBlock x:Name="lblTL" Canvas.Left="140" Canvas.Top="155" Text="Top Left" Foreground="#FFFFFFFF" FontSize="30" FontWeight="Bold" IsHitTestVisible="False"/>
+                <TextBlock x:Name="txtKgTL" Canvas.Left="140" Canvas.Top="200" Text="0.0 kg" Foreground="#FFE2E8F0" FontSize="26" IsHitTestVisible="False"/>
 
                 <Path x:Name="bbRegionTR" Data="M 1377,115 L 1377,440 A 325,325 0 0 1 1052,115 Z"
                       Fill="#552FCC71" Stroke="#FF2FCC71" StrokeThickness="4" Opacity="0.35"
-                      Tag="bbTR" ToolTip="TR: UNSET"
+                      Tag="bbTR" ToolTip="Top Right: UNSET"
                       MouseEnter="Region_MouseEnter" MouseLeave="Region_MouseLeave"
                       MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp"/>
-                <TextBlock Canvas.Left="1275" Canvas.Top="155" Text="TR" Foreground="#FFFFFFFF" FontSize="40" FontWeight="Bold" IsHitTestVisible="False"/>
-                <TextBlock x:Name="txtKgTR" Canvas.Left="1245" Canvas.Top="205" Text="0.0 kg" Foreground="#FFE2E8F0" FontSize="28" IsHitTestVisible="False"/>
+                <TextBlock x:Name="lblTR" Canvas.Left="1195" Canvas.Top="155" Text="Top Right" Foreground="#FFFFFFFF" FontSize="30" FontWeight="Bold" IsHitTestVisible="False"/>
+                <TextBlock x:Name="txtKgTR" Canvas.Left="1245" Canvas.Top="200" Text="0.0 kg" Foreground="#FFE2E8F0" FontSize="26" IsHitTestVisible="False"/>
 
                 <Path x:Name="bbRegionBL" Data="M 105,797 L 105,472 A 325,325 0 0 1 430,797 Z"
                       Fill="#55E67F23" Stroke="#FFE67F23" StrokeThickness="4" Opacity="0.35"
-                      Tag="bbBL" ToolTip="BL: UNSET"
+                      Tag="bbBL" ToolTip="Bottom Left: UNSET"
                       MouseEnter="Region_MouseEnter" MouseLeave="Region_MouseLeave"
                       MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp"/>
-                <TextBlock Canvas.Left="150" Canvas.Top="680" Text="BL" Foreground="#FFFFFFFF" FontSize="40" FontWeight="Bold" IsHitTestVisible="False"/>
-                <TextBlock x:Name="txtKgBL" Canvas.Left="150" Canvas.Top="642" Text="0.0 kg" Foreground="#FFE2E8F0" FontSize="28" IsHitTestVisible="False"/>
+                <TextBlock x:Name="lblBL" Canvas.Left="140" Canvas.Top="680" Text="Bottom Left" Foreground="#FFFFFFFF" FontSize="30" FontWeight="Bold" IsHitTestVisible="False"/>
+                <TextBlock x:Name="txtKgBL" Canvas.Left="140" Canvas.Top="642" Text="0.0 kg" Foreground="#FFE2E8F0" FontSize="26" IsHitTestVisible="False"/>
 
                 <Path x:Name="bbRegionBR" Data="M 1377,797 L 1052,797 A 325,325 0 0 1 1377,472 Z"
                       Fill="#55F1C40F" Stroke="#FFF1C40F" StrokeThickness="4" Opacity="0.35"
-                      Tag="bbBR" ToolTip="BR: UNSET"
+                      Tag="bbBR" ToolTip="Bottom Right: UNSET"
                       MouseEnter="Region_MouseEnter" MouseLeave="Region_MouseLeave"
                       MouseLeftButtonDown="Btn_MouseLeftButtonDown" MouseRightButtonUp="Btn_MouseRightButtonUp"/>
-                <TextBlock Canvas.Left="1275" Canvas.Top="680" Text="BR" Foreground="#FFFFFFFF" FontSize="40" FontWeight="Bold" IsHitTestVisible="False"/>
-                <TextBlock x:Name="txtKgBR" Canvas.Left="1245" Canvas.Top="642" Text="0.0 kg" Foreground="#FFE2E8F0" FontSize="28" IsHitTestVisible="False"/>
+                <TextBlock x:Name="lblBR" Canvas.Left="1145" Canvas.Top="680" Text="Bottom Right" Foreground="#FFFFFFFF" FontSize="30" FontWeight="Bold" IsHitTestVisible="False"/>
+                <TextBlock x:Name="txtKgBR" Canvas.Left="1245" Canvas.Top="642" Text="0.0 kg" Foreground="#FFE2E8F0" FontSize="26" IsHitTestVisible="False"/>
 
                 <!-- Dynamic custom region overlay (hidden when using default 4 corner arcs) -->
                 <Canvas x:Name="bbCustomOverlay" Width="1482" Height="912" IsHitTestVisible="False"/>
